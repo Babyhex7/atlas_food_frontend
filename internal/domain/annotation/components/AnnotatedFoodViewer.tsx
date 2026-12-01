@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { API_ASSET_ORIGIN } from "@/internal/pkg/api";
 import { areaColor } from "../constants/annotationStatus";
 import { polygonCentroid, toSvgPoints } from "../utils/polygonMath";
@@ -33,19 +33,45 @@ export function AnnotatedFoodViewer({
 }: AnnotatedFoodViewerProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
+  // Sentuhan (touch) tidak punya hover: tampilkan poligon sesaat setelah ditekan
+  const [pressId, setPressId] = useState<string | null>(null);
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [trackedSelectedId, setTrackedSelectedId] = useState(selectedAreaId);
+  if (trackedSelectedId !== selectedAreaId) {
+    setTrackedSelectedId(selectedAreaId);
+    if (selectedAreaId) setActiveId(selectedAreaId);
+  }
 
   useEffect(() => {
-    if (selectedAreaId) {
-      setActiveId(selectedAreaId);
-    }
-  }, [selectedAreaId]);
+    return () => {
+      if (pressTimer.current) clearTimeout(pressTimer.current);
+    };
+  }, []);
+
+  // Ganti foto = bersihkan sisa hover/tekan agar poligon tidak tertinggal menyala
+  const [trackedImageId, setTrackedImageId] = useState(image.id);
+  if (trackedImageId !== image.id) {
+    setTrackedImageId(image.id);
+    setHoverId(null);
+    setPressId(null);
+  }
+
+  function flashPress(areaId: string) {
+    if (pressTimer.current) clearTimeout(pressTimer.current);
+    setPressId(areaId);
+    pressTimer.current = setTimeout(() => setPressId(null), 1500);
+  }
 
   const src = image.image_url.startsWith("http")
     ? image.image_url
     : `${API_ASSET_ORIGIN}${image.image_url}`;
 
   const areas = image.areas ?? [];
-  const highlightedId = hoverId ?? selectedAreaId ?? activeId;
+  // Mode overlay (find-food & recall): hanya hover/tekan yang menyalakan poligon.
+  // Pilihan porsi (selectedAreaId) tetap disinkronkan, tetapi tidak membuat garis menempel.
+  const transientId = visiblePolygons ? (hoverId ?? pressId) : null;
+  const highlightedId = overlay ? transientId : hoverId ?? selectedAreaId ?? activeId;
   const highlighted = areas.find((area) => area.id === highlightedId) ?? null;
 
   function handleSelect(area: FoodImage["areas"][number]) {
@@ -76,9 +102,8 @@ export function AnnotatedFoodViewer({
           {areas.map((area, index) => {
             const color = areaColor(index);
             // Mode overlay: menyala saat kursor hover di atas makanan atau saat porsi dipilih dari tombol
-            const isHovered = hoverId === area.id;
             const isSelected = area.id === selectedAreaId || area.id === activeId;
-            const isHot = isHovered || isSelected;
+            const isHot = overlay ? area.id === transientId : hoverId === area.id || isSelected;
             const isVisible = overlay ? isHot : (visiblePolygons || isHot);
             const strokeOpacity = isVisible ? (isHot ? 1 : 0.85) : 0;
             const strokeWidth = isHot ? 3.5 : 2;
@@ -108,9 +133,17 @@ export function AnnotatedFoodViewer({
                 role="button"
                 aria-label={area.name}
                 aria-pressed={isSelected}
-                onMouseEnter={() => setHoverId(area.id)}
-                onMouseLeave={() => setHoverId(null)}
-                onFocus={() => setHoverId(area.id)}
+                onPointerEnter={(event) => {
+                  if (event.pointerType !== "touch") setHoverId(area.id);
+                }}
+                onPointerLeave={() => setHoverId(null)}
+                onPointerDown={(event) => {
+                  if (event.pointerType === "touch") flashPress(area.id);
+                }}
+                onFocus={(event) => {
+                  // Fokus dari klik mouse tidak dihitung; hanya navigasi keyboard
+                  if (event.currentTarget.matches(":focus-visible")) setHoverId(area.id);
+                }}
                 onBlur={() => setHoverId(null)}
                 onClick={() => handleSelect(area)}
                 onKeyDown={(event) => {
@@ -180,7 +213,7 @@ export function AnnotatedFoodViewer({
             })}
         </svg>
 
-        {overlay && highlighted && (hoverId || selectedAreaId) && (
+        {overlay && highlighted && (
           <div className="absolute left-3 bottom-3 z-10 pointer-events-none transition-all duration-200 animate-fade-in">
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 text-white text-xs font-semibold shadow-lg backdrop-blur-md border border-white/20">
               <span
