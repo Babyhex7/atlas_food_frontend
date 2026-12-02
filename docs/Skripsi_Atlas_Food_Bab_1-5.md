@@ -821,7 +821,7 @@ Catatan metodologis: sebagian data kinerja **tidak memerlukan instrumentasi tamb
 ```mermaid
 flowchart TB
     subgraph Klien["Lapis Presentasi — Peramban (Next.js SPA)"]
-        RW["Wizard Recall 6 langkah"]
+        RW["Alur Pengisian Recall 6 langkah"]
         CS["Konteks Kolaborasi"]
         AIP["Panel Rekomendasi AI"]
         ADM["Portal Admin & CMS Anotasi"]
