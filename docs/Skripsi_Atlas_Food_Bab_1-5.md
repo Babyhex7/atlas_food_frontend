@@ -166,9 +166,9 @@ Penulis
 
 ## ABSTRAK
 
-_Dietary recall_ 24 jam (R24J) merupakan metode baku penilaian asupan gizi individu, namun kualitas datanya sangat bergantung pada pendampingan enumerator terlatih yang mahal dan terbatas secara geografis. Sistem R24J terkomputerisasi yang telah mapan bersifat mandiri penuh sehingga menghilangkan peran pendampingan tersebut. Penelitian ini merancang dan membangun Atlas Food, sistem survei R24J berbasis web yang memungkinkan pendampingan jarak jauh secara real-time tanpa mengorbankan kepemilikan data responden. Sistem dikembangkan menggunakan kerangka _Design Research Methodology_ (DRM) yang mencakup empat tahap (_Research Clarification_, _Descriptive Study I_, _Prescriptive Study_, dan _Descriptive Study II_) serta diintegrasikan dengan enam sprint _Scrum_ pada tahap perancangan dan pembangunan, dengan arsitektur terpisah antara antarmuka berbasis Next.js dan layanan Go yang menyediakan REST API sekaligus _hub_ WebSocket. Tiga kontribusi teknis dihasilkan: (1) mekanisme sinkronisasi langkah _wizard_ lintas pengguna pada aplikasi satu halaman melalui perluasan atribut `step` pada pesan _viewport_; (2) model otorisasi peran per-ruang berlapis tiga yang menegakkan peran _owner_, _editor_, dan _viewer_ pada lapis antarmuka, klien, dan server secara _fail-closed_; serta (3) _pipeline_ rekomendasi gizi berbasis _large language model_ dengan keluaran berkendala skema, penyimpanan hasil per-_submission_, dan jejak audit model, token, serta latensi. Sebagai pendukung interaksi visual, sistem dilengkapi kanvas anotasi langsung di atas foto porsi serta fitur obrolan kursor efemeral sebagai sarana penunjuk bagi pendamping. Pengujian fungsional dan evaluasi artefak dilakukan melalui penelusuran alur _end-to-end_, 92 kasus uji kotak-hitam, benchmarking latensi, dan evaluasi kebergunaan terfokus bersama 5–7 orang evaluator pakar dari Pusat Riset Kesehatan Masyarakat dan Gizi BRIN.
+_Dietary recall_ 24 jam (R24J) merupakan metode baku penilaian asupan gizi individu, namun kualitas datanya sangat bergantung pada pendampingan enumerator terlatih yang mahal dan terbatas secara geografis. Sistem R24J terkomputerisasi yang telah mapan bersifat mandiri penuh sehingga menghilangkan peran pendampingan tersebut. Penelitian ini merancang dan membangun Atlas Food, sistem survei R24J berbasis web yang memungkinkan pendampingan jarak jauh secara _real-time_ tanpa mengorbankan kepemilikan data responden. Sistem dikembangkan menggunakan kerangka _Design Research Methodology_ (DRM) yang mencakup empat tahap (_Research Clarification_, _Descriptive Study I_, _Prescriptive Study_, dan _Descriptive Study II_) serta diintegrasikan dengan enam sprint _Scrum_ pada tahap perancangan dan pembangunan, dengan arsitektur terpisah antara antarmuka berbasis Next.js dan layanan Go yang menyediakan REST API sekaligus _hub_ WebSocket. Tiga kontribusi teknis dihasilkan: (1) mekanisme sinkronisasi langkah pengisian lintas pengguna pada aplikasi satu halaman melalui perluasan atribut `step` pada pesan _viewport_; (2) model otorisasi peran per-ruang berlapis tiga yang menegakkan peran _owner_, _editor_, dan _viewer_ pada lapis antarmuka, klien, dan server secara _fail-closed_; serta (3) _pipeline_ rekomendasi gizi berbasis _large language model_ dengan keluaran berkendala skema, penyimpanan hasil per-_submission_, dan jejak audit model, token, serta latensi. Sebagai pendukung interaksi visual, sistem dilengkapi kanvas anotasi langsung di atas foto porsi serta fitur obrolan kursor efemeral sebagai sarana penunjuk bagi pendamping. Pengujian fungsional dan evaluasi artefak dilakukan melalui penelusuran alur _end-to-end_, 92 kasus uji kotak-hitam, benchmarking latensi, dan evaluasi kebergunaan terfokus bersama 5–7 orang evaluator pakar dari Pusat Riset Kesehatan Masyarakat dan Gizi BRIN.
 
-**Kata kunci:** _design research methodology_, _dietary recall_ 24 jam, kolaborasi real-time, WebSocket, _large language model_, Atlas Makananku
+**Kata kunci:** _design research methodology_, _dietary recall_ 24 jam, kolaborasi _real-time_, WebSocket, _large language model_, Atlas Makananku
 
 ---
 
@@ -215,8 +215,10 @@ The 24-hour dietary recall (24HR) is a reference method for assessing individual
   - [2.10 _State of the Art_](#210-state-of-the-art)
 - [BAB III METODOLOGI PENELITIAN](#bab-iii-metodologi-penelitian)
   - [3.1 Desain Penelitian](#31-desain-penelitian)
-  - [3.2 Prosedur Penelitian](#32-prosedur-penelitian)
-  - [3.3 Lingkungan dan Alat Pengembangan](#33-lingkungan-dan-alat-pengembangan)
+  - [3.2 Subjek Evaluasi Penelitian (Partisipan Evaluasi Artefak)](#32-subjek-evaluasi-penelitian-partisipan-evaluasi-artefak)
+    - [3.2.1 Karakteristik dan Pembagian Peran Evaluator Internal](#321-karakteristik-dan-pembagian-peran-evaluator-internal)
+    - [3.2.2 Kriteria Pemilihan Evaluator (_Purposive Sampling_)](#322-kriteria-pemilihan-evaluator-purposive-sampling)
+  - [3.3 Alat dan Bahan Penelitian](#33-alat-dan-bahan-penelitian)
   - [3.4 Metode Pengumpulan Data](#34-metode-pengumpulan-data)
   - [3.5 Analisis Kebutuhan](#35-analisis-kebutuhan)
     - [3.5.1 Kebutuhan Fungsional](#351-kebutuhan-fungsional)
@@ -227,7 +229,7 @@ The 24-hour dietary recall (24HR) is a reference method for assessing individual
     - [3.6.3 Skenario _Use Case_](#363-skenario-use-case)
     - [3.6.4 _Activity Diagram_](#364-activity-diagram)
     - [3.6.5 _Sequence Diagram_](#365-sequence-diagram)
-    - [3.6.6 Diagram Keadaan _Wizard_ Enam Langkah](#366-diagram-keadaan-wizard-enam-langkah)
+    - [3.6.6 Diagram Keadaan Alur Pengisian Enam Langkah](#366-diagram-keadaan-alur-pengisian-enam-langkah)
     - [3.6.7 _Class Diagram_](#367-class-diagram)
     - [3.6.8 Perancangan Basis Data](#368-perancangan-basis-data)
     - [3.6.9 Perancangan Antarmuka](#369-perancangan-antarmuka)
@@ -272,8 +274,8 @@ The 24-hour dietary recall (24HR) is a reference method for assessing individual
 | No         | Judul Tabel                                                      | Bab |
 | ---------- | ---------------------------------------------------------------- | --- |
 | Tabel 2.1  | Perbandingan sistem _dietary recall_ terkomputerisasi            | II  |
-| Tabel 2.2  | _State of the art_ penelitian terdahulu                          | II  |
-| Tabel 2.3  | Klasifikasi tipe foto porsi pada sistem Atlas Food               | II  |
+| Tabel 2.2  | Klasifikasi tipe foto porsi pada sistem Atlas Food               | II  |
+| Tabel 2.3  | _State of the art_ penelitian terdahulu                          | II  |
 | Tabel 3.1  | Alat dan bahan penelitian                                        | III |
 | Tabel 3.2  | Kebutuhan fungsional sistem (termasuk modul katalog publik)      | III |
 | Tabel 3.3  | Kebutuhan non-fungsional sistem                                  | III |
@@ -284,19 +286,19 @@ The 24-hour dietary recall (24HR) is a reference method for assessing individual
 | Tabel 3.8  | Instrumen pengujian dan teknik analisis                          | III |
 | Tabel 3.9  | Interpretasi skor SUS                                            | III |
 | Tabel 3.10 | Jadwal penelitian                                                | III |
-| Tabel 4.1  | Kontrak API sistem                                               | IV  |
-| Tabel 4.2  | Protokol pesan WebSocket                                         | IV  |
-| Tabel 4.3  | Parameter kendali transport real-time                            | IV  |
-| Tabel 4.4  | Penegakan peran berlapis tiga                                    | IV  |
+| Tabel 4.1  | Protokol pesan WebSocket                                         | IV  |
+| Tabel 4.2  | Parameter kendali transport _real-time_                            | IV  |
+| Tabel 4.3  | Penegakan peran berlapis tiga                                    | IV  |
+| Tabel 4.4  | Kontrak API sistem                                               | IV  |
 | Tabel 4.5  | Hasil pengujian kotak-hitam modul recall                         | IV  |
 | Tabel 4.6  | Hasil pengujian kotak-hitam modul kolaborasi                     | IV  |
 | Tabel 4.7  | Hasil pengujian kotak-hitam modul AI                             | IV  |
 | Tabel 4.8  | Hasil pengujian kotak-hitam modul admin                          | IV  |
-| Tabel 4.9  | Temuan cacat dan perbaikan                                       | IV  |
-| Tabel 4.10 | Hasil pengujian kinerja real-time                                | IV  |
-| Tabel 4.11 | Karakteristik responden UAT                                      | IV  |
-| Tabel 4.12 | Hasil kuesioner SUS                                              | IV  |
-| Tabel 4.13 | Hasil pengujian kotak-hitam kanvas langsung, katalog, dan profil | IV  |
+| Tabel 4.9  | Hasil pengujian kotak-hitam kanvas langsung, katalog, dan profil | IV  |
+| Tabel 4.10 | Temuan cacat dan perbaikan                                       | IV  |
+| Tabel 4.11 | Hasil pengujian kinerja _real-time_                                | IV  |
+| Tabel 4.12 | Karakteristik responden UAT                                      | IV  |
+| Tabel 4.13 | Hasil kuesioner SUS                                              | IV  |
 | Tabel 5.1  | Pemetaan rumusan masalah dan kesimpulan                          | V   |
 
 ---
@@ -305,24 +307,24 @@ The 24-hour dietary recall (24HR) is a reference method for assessing individual
 
 | No               | Judul Gambar                                                                                                  | Bab |
 | ---------------- | ------------------------------------------------------------------------------------------------------------- | --- |
-| Gambar 3.1       | Alur Design Research Methodology (Blessing & Chakrabarti, 2009)                                               | III |
+| Gambar 3.1       | Alur _Design Research Methodology_ (Blessing & Chakrabarti, 2009)                                             | III |
 | Gambar 3.2       | Arsitektur sistem Atlas Food                                                                                  | III |
 | Gambar 3.3       | _Use case diagram_ sistem                                                                                     | III |
 | Gambar 3.4       | _Activity diagram_ pengisian recall                                                                           | III |
 | Gambar 3.5       | _Activity diagram_ sesi kolaborasi                                                                            | III |
 | Gambar 3.6       | _Sequence diagram_ pengisian hingga analisis AI                                                               | III |
 | Gambar 3.7       | _Sequence diagram_ mode ikut dan sinkronisasi langkah                                                         | III |
-| Gambar 3.8       | _Class diagram_ domain inti                                                                                   | III |
-| Gambar 3.9       | _Entity Relationship Diagram_                                                                                 | III |
-| Gambar 3.10      | Diagram keadaan _wizard_ enam langkah                                                                         | III |
-| Gambar 4.1       | Topologi _hub_–_room_–_client_                                                                                | IV  |
-| Gambar 4.2       | _Pipeline_ analisis gizi LLM pasca-laporan                                                                    | IV  |
-| Gambar 4.4–4.9   | Tangkapan layar langkah 1–6 _wizard recall_ `[⚠ LAMPIRKAN]`                                                   | IV  |
-| Gambar 4.10–4.11 | Tangkapan layar bilah kolaborasi, kehadiran, kursor, dan modal undangan `[⚠ LAMPIRKAN]`                       | IV  |
-| Gambar 4.12      | Tangkapan layar panel rekomendasi AI `[⚠ LAMPIRKAN]`                                                          | IV  |
-| Gambar 4.13–4.15 | Tangkapan layar modul _Find Your Food_ (halaman utama, detail mode series, detail mode range) `[⚠ LAMPIRKAN]` | IV  |
-| Gambar 4.16      | Tangkapan layar dasbor admin dan editor anotasi `[⚠ LAMPIRKAN]`                                               | IV  |
-| Gambar 4.17–4.18 | Tangkapan layar kanvas langsung di atas foto porsi dan obrolan kursor `[⚠ LAMPIRKAN]`                         | IV  |
+| Gambar 3.8       | Diagram keadaan alur pengisian enam langkah                                                                   | III |
+| Gambar 3.9       | _Class diagram_ domain inti                                                                                   | III |
+| Gambar 3.10      | _Entity Relationship Diagram_                                                                                 | III |
+| Gambar 4.1–4.6   | Tangkapan layar langkah 1–6 alur pengisian recall `[⚠ LAMPIRKAN]`                                             | IV  |
+| Gambar 4.7       | Topologi _hub_–_room_–_client_                                                                                | IV  |
+| Gambar 4.8–4.9   | Tangkapan layar bilah kolaborasi, kehadiran, kursor, dan modal undangan `[⚠ LAMPIRKAN]`                       | IV  |
+| Gambar 4.10–4.11 | Tangkapan layar kanvas langsung di atas foto porsi dan obrolan kursor `[⚠ LAMPIRKAN]`                         | IV  |
+| Gambar 4.12      | _Pipeline_ analisis gizi LLM pasca-laporan                                                                    | IV  |
+| Gambar 4.13      | Tangkapan layar panel rekomendasi AI `[⚠ LAMPIRKAN]`                                                          | IV  |
+| Gambar 4.14–4.16 | Tangkapan layar modul _Find Your Food_ (halaman utama, detail mode series, detail mode range) `[⚠ LAMPIRKAN]` | IV  |
+| Gambar 4.17      | Tangkapan layar dasbor admin dan editor anotasi `[⚠ LAMPIRKAN]`                                               | IV  |
 
 ---
 
@@ -357,16 +359,16 @@ Instrumen baku untuk menilai asupan gizi individu adalah _dietary recall_ 24 jam
 
 Sistem R24J terkomputerisasi yang telah mapan — Intake24 dan ASA24 — dirancang secara **mandiri penuh** (_self-administered_): satu responden, satu sesi, tanpa kehadiran pihak lain pada layar yang sama. Rancangan ini memang berhasil menekan biaya dan meningkatkan kelayakan pengumpulan data berkualitas (National Cancer Institute, 2012), tetapi sekaligus **menghapus sepenuhnya peran pendampingan** yang justru menjadi kekuatan metode wawancara. Uji lapangan Intake24 menunjukkan sistem tersebut mudah digunakan dan lebih dari 75% pengguna merasa asupannya tertangkap dengan akurat, namun hanya 60% peserta yang bersedia ikut berhasil menyelesaikan setidaknya satu _recall_ (Rowland et al., 2018) — mengindikasikan masih adanya hambatan penyelesaian yang berpotensi dibantu oleh pendampingan.
 
-Pada saat yang sama, teknologi kolaborasi multi-pengguna real-time telah matang di ranah perkakas produktivitas. Gutwin dan Greenberg (2002) merumuskan kerangka deskriptif _workspace awareness_ yang menjelaskan bahwa kesadaran akan kehadiran dan aktivitas rekan kerja membantu peserta berpindah antara aktivitas individual dan bersama, menyediakan konteks untuk menafsirkan ucapan orang lain, memungkinkan antisipasi tindakan, dan menurunkan usaha koordinasi. Mekanisme konkretnya — kursor bersama, daftar kehadiran, dan penyelarasan tampilan (_follow mode_) — kini menjadi hal lumrah pada perkakas desain dan dokumen daring. Namun **penerapan mekanisme tersebut pada instrumen pengumpulan data gizi belum lazim ditemukan**.
+Pada saat yang sama, teknologi kolaborasi multi-pengguna _real-time_ telah matang di ranah perkakas produktivitas. Gutwin dan Greenberg (2002) merumuskan kerangka deskriptif _workspace awareness_ yang menjelaskan bahwa kesadaran akan kehadiran dan aktivitas rekan kerja membantu peserta berpindah antara aktivitas individual dan bersama, menyediakan konteks untuk menafsirkan ucapan orang lain, memungkinkan antisipasi tindakan, dan menurunkan usaha koordinasi. Mekanisme konkretnya — kursor bersama, daftar kehadiran, dan penyelarasan tampilan (_follow mode_) — kini menjadi hal lumrah pada perkakas desain dan dokumen daring. Namun **penerapan mekanisme tersebut pada instrumen pengumpulan data gizi belum lazim ditemukan**.
 
-Celah inilah yang menjadi dasar penelitian ini. Pertanyaannya bukan sekadar apakah R24J dapat dikomputerisasi — hal itu sudah terjawab — melainkan **apakah pendampingan enumerator dapat dikembalikan ke dalam sistem R24J mandiri melalui teknologi kolaborasi real-time, tanpa mengorbankan kepemilikan dan validitas data responden**. Persoalan terakhir ini krusial: bila pendamping dapat menulis langsung ke laporan responden, validitas data sebagai laporan _self-report_ menjadi tercemar. Diperlukan model kolaborasi yang memungkinkan pendamping **melihat, mengarahkan, dan memverifikasi** tanpa **menulis**, disertai kontrol peran yang tegas dan tidak dapat ditembus.
+Celah inilah yang menjadi dasar penelitian ini. Pertanyaannya bukan sekadar apakah R24J dapat dikomputerisasi — hal itu sudah terjawab — melainkan **apakah pendampingan enumerator dapat dikembalikan ke dalam sistem R24J mandiri melalui teknologi kolaborasi _real-time_, tanpa mengorbankan kepemilikan dan validitas data responden**. Persoalan terakhir ini krusial: bila pendamping dapat menulis langsung ke laporan responden, validitas data sebagai laporan _self-report_ menjadi tercemar. Diperlukan model kolaborasi yang memungkinkan pendamping **melihat, mengarahkan, dan memverifikasi** tanpa **menulis**, disertai kontrol peran yang tegas dan tidak dapat ditembus.
 
 Selain itu, kemunculan _large language model_ (LLM) membuka peluang menutup hambatan ketiga — jeda umpan balik bagi responden. Penelitian mutakhir menunjukkan LLM tujuan umum mencapai tingkat akurasi estimasi gizi yang sebanding dengan metode _self-report_ tradisional tanpa membebani pengguna (Fridolfsson et al., 2025), namun lemah dalam menaksir berat porsi secara presisi. Oleh karena itu, perhitungan zat gizi tetap dilakukan secara deterministik di server mengacu pada Tabel Komposisi Pangan Indonesia (TKPI) 2020 (Kementerian Kesehatan Republik Indonesia, 2020) dan acuan Angka Kecukupan Gizi (AKG) Permenkes RI Nomor 28 Tahun 2019, sedangkan LLM berperan menyusun interpretasi naratif dan umpan balik edukatif pasca-laporan di atas angka agregat harian tersebut.
 
 Berdasarkan uraian tersebut, penelitian ini merancang dan membangun **Atlas Food**, sistem survei R24J berbasis web yang memadukan tiga pilar utama:
 
 1. **Alur pengisian terpandu enam langkah** berbasis estimasi porsi foto _as served_ (BRIN / Atlas Makananku) dan perhitungan gizi deterministik TKPI 2020.
-2. **Kolaborasi real-time multi-pengguna** dengan _workspace awareness_ dan kontrol peran berlapis (_owner_, _editor_, _viewer_) yang aman (_fail-closed_) untuk pendampingan jarak jauh.
+2. **Kolaborasi _real-time_ multi-pengguna** dengan _workspace awareness_ dan kontrol peran berlapis (_owner_, _editor_, _viewer_) yang aman (_fail-closed_) untuk pendampingan jarak jauh.
 3. **Rekomendasi gizi naratif berbasis LLM** berkendala skema JSON di atas kalkulasi deterministik dan acuan AKG PMK No. 28 Tahun 2019, lengkap dengan penyimpanan hasil dan jejak audit.
 
 ## 1.2 Rumusan Masalah
@@ -374,13 +376,13 @@ Berdasarkan uraian tersebut, penelitian ini merancang dan membangun **Atlas Food
 Berdasarkan latar belakang, rumusan masalah penelitian ini adalah:
 
 1. **RM-1.** Bagaimana merancang dan membangun sistem survei _dietary recall_ 24 jam berbasis web yang mengintegrasikan tiga tipe visualisasi foto porsi _as served_ terpadu (`series`, `range`, dan `guide`) beserta pengelolaan anotasi visual dan perhitungan asupan zat gizi makro secara deterministik?
-2. **RM-2.** Bagaimana menerapkan mekanisme kolaborasi real-time berbasis WebSocket untuk pendampingan jarak jauh — mencakup penyelarasan langkah pada aplikasi satu halaman serta penegakan kontrol peran berlapis tiga (`owner`, `editor`, `viewer`) secara _fail-closed_ — sehingga pendamping tidak dapat mengubah data responden?
+2. **RM-2.** Bagaimana menerapkan mekanisme kolaborasi _real-time_ berbasis WebSocket untuk pendampingan jarak jauh — mencakup penyelarasan langkah pada aplikasi satu halaman serta penegakan kontrol peran berlapis tiga (`owner`, `editor`, `viewer`) secara _fail-closed_ — sehingga pendamping tidak dapat mengubah data responden?
 3. **RM-3.** Bagaimana mengintegrasikan _large language model_ (LLM) berkendala skema JSON untuk menyusun rekomendasi gizi pasca-laporan mengacu pada Angka Kecukupan Gizi (Permenkes RI Nomor 28 Tahun 2019) tanpa mengambil alih kalkulasi deterministik, serta bagaimana hasil evaluasi fungsional, kinerja, dan kebergunaan sistem bersama tim ahli BRIN?
 
 ## 1.3 Tujuan Penelitian
 
 1. **T-1.** Merancang dan membangun sistem survei R24J berbasis web dengan alur enam langkah, tiga tipe foto porsi terpadu (`series`, `range`, `guide`), CMS anotasi poligon, dan kalkulasi gizi deterministik. _(menjawab RM-1)_
-2. **T-2.** Mengimplementasikan mekanisme kolaborasi real-time berbasis WebSocket (kehadiran, kursor bersama, mode ikut, penyelarasan langkah, kanvas bersama) dengan model otorisasi peran berlapis tiga yang bersifat _fail-closed_. _(menjawab RM-2)_
+2. **T-2.** Mengimplementasikan mekanisme kolaborasi _real-time_ berbasis WebSocket (kehadiran, kursor bersama, mode ikut, penyelarasan langkah, kanvas bersama) dengan model otorisasi peran berlapis tiga yang bersifat _fail-closed_. _(menjawab RM-2)_
 3. **T-3.** Membangun _pipeline_ rekomendasi gizi pasca-laporan berbasis LLM berkendala skema JSON sesuai acuan AKG Permenkes RI Nomor 28 Tahun 2019, serta mengevaluasi fungsionalitas, kinerja, dan kebergunaan (_System Usability Scale_) bersama tim ahli Pusat Riset Kesehatan Masyarakat dan Gizi BRIN. _(menjawab RM-3)_
 
 ## 1.4 Manfaat Penelitian
@@ -389,22 +391,22 @@ Berdasarkan latar belakang, rumusan masalah penelitian ini adalah:
 
 **Manfaat praktis:**
 
-- _Bagi peneliti gizi:_ tersedianya instrumen R24J yang dapat dijalankan jarak jauh dengan pendampingan real-time, menekan biaya perjalanan enumerator tanpa kehilangan kedalaman _probing_.
+- _Bagi peneliti gizi:_ tersedianya instrumen R24J yang dapat dijalankan jarak jauh dengan pendampingan _real-time_, menekan biaya perjalanan enumerator tanpa kehilangan kedalaman _probing_.
 - _Bagi responden:_ pengalaman pengisian terpandu foto porsi _as served_ serta umpan balik rekomendasi gizi personal langsung sesuai profil AKG PMK No. 28 Tahun 2019.
 - _Bagi pengelola basis data pangan:_ portal admin dan CMS anotasi foto porsi yang dapat dioperasikan secara visual tanpa kemampuan pemrograman.
-- _Bagi pengembang perangkat lunak:_ rujukan implementasi kolaborasi real-time berperan dan integrasi LLM interaktif pada arsitektur Next.js–Go.
+- _Bagi pengembang perangkat lunak:_ rujukan implementasi kolaborasi _real-time_ berperan dan integrasi LLM interaktif pada arsitektur Next.js–Go.
 
 ## 1.5 Batasan Penelitian
 
 1. Sistem berbasis web responsif; tidak dikembangkan aplikasi seluler _native_.
 2. Kolaborasi bersifat _awareness_ (kehadiran, kursor, _viewport_, langkah, aktivitas, kunci entitas) — **bukan** penyuntingan bersama satu dokumen. Isian _recall_ tidak direplikasi antar peserta demi validitas data _self-report_. Kanvas langsung (coretan, bentuk, dan penunjuk laser di atas foto porsi) termasuk lapisan _awareness_ ini: bersifat sementara di memori ruang dan tidak disimpan ke laporan final.
 3. _Hub_ kolaborasi, kunci entitas, dan token undangan disimpan di memori proses (_in-memory_); sistem belum mendukung penyebaran multi-instans.
-4. Fokus utama penelitian adalah alur pengisian _dietary recall_ 24 jam (termasuk kolaborasi real-time, kanvas anotasi di atas foto porsi `series`/`range`/`guide`, obrolan kursor, dan rekomendasi gizi LLM); modul katalog _Find Your Food_ berperan sebagai referensi pendukung di luar alur survei, sementara portal admin tidak dilengkapi kolaborasi real-time pada versi 1.
+4. Fokus utama penelitian adalah alur pengisian _dietary recall_ 24 jam (termasuk kolaborasi _real-time_, kanvas anotasi di atas foto porsi `series`/`range`/`guide`, obrolan kursor, dan rekomendasi gizi LLM); modul katalog _Find Your Food_ berperan sebagai referensi pendukung di luar alur survei, sementara portal admin tidak dilengkapi kolaborasi _real-time_ pada versi 1.
 5. Perhitungan nilai gizi terbatas pada empat zat gizi makro: energi, protein, karbohidrat, dan lemak, dengan data komposisi zat gizi per 100 gram bahan makanan untuk sementara mengadopsi data Tabel Komposisi Pangan Indonesia (TKPI) 2020 yang diterbitkan oleh Kementerian Kesehatan Republik Indonesia.
 6. Analisis rekomendasi gizi memanfaatkan model pihak ketiga melalui Groq API; penelitian tidak melakukan pelatihan atau _fine-tuning_ model mandiri. AI dilarang keras menghitung nilai kalori/makronutrien sendiri.
 7. Rekomendasi LLM bersifat edukatif/informatif dan tidak divalidasi sebagai diagnosis atau nasihat medis klinis.
 8. Validasi akurasi asupan terhadap metode penimbangan makanan (_weighed food record_) berada di luar cakupan.
-9. Sistem beroperasi secara daring penuh (_strictly online-only_) melalui peramban web modern dan mensyaratkan koneksi internet aktif untuk seluruh interaksi survei, sinkronisasi WebSocket real-time, maupun pemanggilan inferensi AI.
+9. Sistem beroperasi secara daring penuh (_strictly online-only_) melalui peramban web modern dan mensyaratkan koneksi internet aktif untuk seluruh interaksi survei, sinkronisasi WebSocket _real-time_, maupun pemanggilan inferensi AI.
 
 ## 1.6 Ruang Lingkup Penelitian
 
@@ -412,8 +414,8 @@ Berdasarkan latar belakang, rumusan masalah penelitian ini adalah:
 
 | Modul                             | Cakupan                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Modul Responden & _Wizard Recall_ | Autentikasi, pemilihan survei aktif, alur _wizard_ enam langkah terstruktur (waktu makan, pencarian pangan, estimasi porsi foto _as served_, bahan tambahan, reviu & kalkulasi TKPI, hasil), pengiriman laporan, penyimpanan sesi peramban, riwayat laporan pribadi, dan profil pengguna                                                                                                                                                    |
-| Modul Kolaborasi Real-Time        | Ruang sesi WebSocket, daftar kehadiran (_presence_), kursor bersama, mode ikut (_follow mode_), sinkronisasi langkah _wizard_, umpan aktivitas, undangan peran (_owner_, _editor_, _viewer_), **kanvas langsung** (pensil, bentuk, penunjuk laser) di atas foto porsi, dan obrolan kursor                                                                                                                                                   |
+| Modul Responden & Alur Pengisian _Recall_ | Autentikasi, pemilihan survei aktif, alur pengisian enam langkah terstruktur (waktu makan, pencarian pangan, estimasi porsi foto _as served_, bahan tambahan, reviu & kalkulasi TKPI, hasil), pengiriman laporan, penyimpanan sesi peramban, riwayat laporan pribadi, dan profil pengguna                                                                                                                                                    |
+| Modul Kolaborasi Real-Time        | Ruang sesi WebSocket, daftar kehadiran (_presence_), kursor bersama, mode ikut (_follow mode_), sinkronisasi langkah pengisian, umpan aktivitas, undangan peran (_owner_, _editor_, _viewer_), **kanvas langsung** (pensil, bentuk, penunjuk laser) di atas foto porsi, dan obrolan kursor                                                                                                                                                   |
 | Modul Kecerdasan Buatan (AI)      | **Rekomendasi Gizi Pasca-Laporan:** analisis asupan diet berbasis skema JSON tetap mengacu pada AKG PMK No. 28 Tahun 2019 (berdasarkan jenis kelamin dan tanggal lahir responden), penanganan kegagalan (_fallback_ aman), penyimpanan hasil, dan pencatatan jejak audit (token, model, latensi) |
 | Modul Katalog (_Find Your Food_)  | Katalog 13 kategori, pencarian _full-text_, penampil foto porsi interaktif tipe _series_ (A–H) dan _range_ (foto panduan), area anotasi poligon, informasi gizi per 100 g, navigasi antar makanan, dan penanda simpan (_bookmark_)                                                                                                                                                                                                          |
 | Modul Admin & CMS Anotasi         | Dasbor statistik, manajemen (CRUD) survei dan penggandaan, manajemen katalog makanan dan zat gizi, CMS anotasi foto porsi poligon dengan siklus _draft_–_published_ dan penyimpanan otomatis (_autosave_), serta peninjauan dan ekspor laporan ke CSV                                                                                                                                                                                       |
@@ -430,7 +432,8 @@ Untuk menyamakan pemahaman istilah yang digunakan dalam penelitian ini:
 2. **Foto Porsi _As Served_ (`Series`, `Range`, `Guide`):** Metode penaksiran porsi visual berbasis foto terstandar: `series` menyajikan satu menu dalam deret foto bertahap (A–H), `range` menyajikan satu menu dengan variasi ukuran/potongan dalam satu bingkai foto, dan `guide` menyajikan beberapa varian/jenis makanan dalam satu bingkai foto komposit.
 3. **Kolaborasi _Real-Time_ Berkesadaran Ruang:** Mekanisme pendampingan jarak jauh berbasis WebSocket yang menampilkan kehadiran peserta, kursor bersama, penyelarasan langkah pengisian, dan penunjuk kanvas tanpa menyalin atau mengubah isian laporan responden.
 4. **Otorisasi _Fail-Closed_:** Prinsip pengendalian akses yang secara bawaan menolak tindakan penyuntingan apabila peran pengguna belum terverifikasi atau hanya berstatus `viewer`.
-5. **Rekomendasi Gizi Berkendala Skema:** Keluaran naratif dari _large language model_ (LLM) yang dikunci ke struktur JSON tetap di atas hasil perhitungan gizi deterministik (TKPI 2020) dan acuan AKG (Permenkes RI Nomor 28 Tahun 2019).
+5. **Alur Pengisian (_Wizard_):** Antarmuka pengisian _recall_ bertahap dalam enam langkah (`select_meal`, `add_food`, `portion`, `additional`, `review`, `done`) yang berjalan pada satu halaman; posisi langkah aktif disebut `step` pada protokol kolaborasi.
+6. **Rekomendasi Gizi Berkendala Skema:** Keluaran naratif dari _large language model_ (LLM) yang dikunci ke struktur JSON tetap di atas hasil perhitungan gizi deterministik (TKPI 2020) dan acuan AKG (Permenkes RI Nomor 28 Tahun 2019).
 
 ## 1.8 Struktur Organisasi Skripsi
 
@@ -440,13 +443,13 @@ Penulisan skripsi ini disusun dalam lima bab dengan struktur dan sistematika pem
    Membahas latar belakang masalah terkait urgensi survei asupan gizi R24J di Indonesia, keterbatasan metode mandiri penuh, rumusan masalah, tujuan penelitian, manfaat teoretis dan praktis, batasan penelitian, ruang lingkup pengembangan sistem, serta struktur organisasi penulisan skripsi.
 
 2. **BAB II TINJAUAN PUSTAKA**  
-   Menguraikan landasan teori yang mendasari penelitian, meliputi metode _dietary recall_ 24 jam dan pendekatan lintasan berganda (_multiple-pass method_), telaah komparatif sistem terkomputerisasi terdahulu (ASA24, Intake24, myfood24), konsep _Computer-Supported Cooperative Work_ (CSCW) dan kerangka _workspace awareness_, protokol komunikasi real-time WebSocket, model konsistensi data kolaboratif, kontrol akses berbasis peran (RBAC), pemanfaatan _large language model_ (LLM) dan agen percakapan kontekstual berkendala skema, metode estimasi porsi visual foto _as served_, katalog pangan publik, serta tinjauan posisi kebaruan penelitian (_state of the art_).
+   Menguraikan landasan teori yang mendasari penelitian, meliputi metode _dietary recall_ 24 jam dan pendekatan lintasan berganda (_multiple-pass method_), telaah komparatif sistem terkomputerisasi terdahulu (ASA24, Intake24, myfood24), konsep _Computer-Supported Cooperative Work_ (CSCW) dan kerangka _workspace awareness_, protokol komunikasi _real-time_ WebSocket, model konsistensi data kolaboratif, kontrol akses berbasis peran (RBAC), pemanfaatan _large language model_ (LLM) dan agen percakapan kontekstual berkendala skema, metode estimasi porsi visual foto _as served_, katalog pangan publik, serta tinjauan posisi kebaruan penelitian (_state of the art_).
 
 3. **BAB III METODOLOGI PENELITIAN**  
-   Menjelaskan pendekatan _Design Research Methodology_ (DRM) yang diintegrasikan dengan kerangka kerja tangkas _Scrum_, lingkungan dan alat pengembangan, metode pengumpulan data, analisis kebutuhan fungsional dan non-fungsional, perancangan arsitektur sistem modular terpisah (Next.js dan Go), pemodelan sistem menggunakan diagram UML (_use case_, _activity_, _sequence_, _class_), _entity relationship diagram_ (ERD), diagram mesin keadaan _wizard_, perancangan basis data relasional MySQL, serta instrumen dan teknik pengujian sistem.
+   Menjelaskan pendekatan _Design Research Methodology_ (DRM) yang diintegrasikan dengan kerangka kerja tangkas _Scrum_, lingkungan dan alat pengembangan, metode pengumpulan data, analisis kebutuhan fungsional dan non-fungsional, perancangan arsitektur sistem modular terpisah (Next.js dan Go), pemodelan sistem menggunakan diagram UML (_use case_, _activity_, _sequence_, _class_), _entity relationship diagram_ (ERD), diagram mesin keadaan alur pengisian, perancangan basis data relasional MySQL, serta instrumen dan teknik pengujian sistem.
 
 4. **BAB IV HASIL DAN PEMBAHASAN**  
-   Menyajikan hasil implementasi sistem Atlas Food pada modul utama, hasil verifikasi fungsional melalui pengujian kotak-hitam (_black-box testing_) terhadap 92 kasus uji, temuan dan klasifikasi cacat logika hasil penelusuran _end-to-end_, hasil pengujian kinerja real-time, evaluasi kebergunaan menggunakan _System Usability Scale_ (SUS), penilaian pakar gizi terhadap keluaran rekomendasi AI, serta pembahasan komprehensif yang menjawab ketiga rumusan masalah penelitian.
+   Menyajikan hasil implementasi sistem Atlas Food pada modul utama, hasil verifikasi fungsional melalui pengujian kotak-hitam (_black-box testing_) terhadap 92 kasus uji, temuan dan klasifikasi cacat logika hasil penelusuran _end-to-end_, hasil pengujian kinerja _real-time_, evaluasi kebergunaan menggunakan _System Usability Scale_ (SUS), penilaian pakar gizi terhadap keluaran rekomendasi AI, serta pembahasan komprehensif yang menjawab ketiga rumusan masalah penelitian.
 
 5. **BAB V PENUTUP**  
    Memuat kesimpulan umum dan pemetaan jawaban spesifik atas setiap rumusan masalah yang diajukan, keterbatasan artefak yang dikembangkan, serta saran rekomendasi pengembangan teknis sistem dan arah penelitian lanjutan di masa mendatang.
@@ -475,7 +478,7 @@ Komputerisasi R24J bertujuan menghilangkan ketergantungan pada pewawancara sekal
 
 **Intake24** merupakan sistem R24J daring berbasis metode lintasan berganda otomatis yang menyediakan lebih dari 3.000 foto makanan, dengan ukuran porsi diturunkan dari _UK National Diet and Nutrition Surveys_ (Bradley et al., 2016). Studi pembandingan terhadap 180 responden berusia 11–24 tahun (168 di antaranya menyelesaikan sedikitnya satu pasang _recall_) menunjukkan rerata asupan energi dan makronutrien yang serupa dengan _recall_ yang dipandu pewawancara; energi rata-rata hanya 1% lebih rendah (Bradley et al., 2016). Uji lapangan berikutnya melaporkan sistem ini ramah pengguna, menyenangkan, serta mudah diikuti dan dipahami; lebih dari 75% pengguna merasa asupannya tertangkap akurat, meskipun hanya 60% peserta yang bersedia ikut berhasil menyelesaikan setidaknya satu _recall_ (Rowland et al., 2018). Validitas asupan energi Intake24 juga telah diuji terhadap pengukuran pengeluaran energi total menggunakan _doubly labelled water_ pada 98 orang dewasa Inggris berusia 40–65 tahun (Foster et al., 2019).
 
-**myfood24** (_Measure Your Food on One Day_) dikembangkan di University of Leeds sebagai perkakas R24J daring untuk populasi Britania Raya. Basis datanya memuat sekitar 45.000 pangan generik dan bermerek beserta ukuran kemasan dan porsinya; foto porsi (tujuh pilihan ukuran) disediakan untuk 100 jenis makanan yang paling sering dikonsumsi; daftar makanan disusun per waktu makan; dan umpan balik zat gizi kepada responden bersifat opsional. Skor SUS median versi rilisnya 73 pada remaja dan 80 pada dewasa (Carter et al., 2015). myfood24 juga menyediakan fungsi _take control_ yang memungkinkan peneliti mengambil alih pengisian atas nama responden (Carter et al., 2015) — berbeda dengan pendampingan real-time pada penelitian ini, yang membiarkan responden tetap menjadi satu-satunya pihak yang menulis laporan. Versi Jermannya kemudian divalidasi terhadap catatan makanan tertimbang dan biomarker urin, dengan validitas yang sebanding dengan metode konvensional (Koch et al., 2021). Sama seperti dua sistem sebelumnya, rancangannya berpusat pada pengisian oleh satu pengguna dalam satu sesi.
+**myfood24** (_Measure Your Food on One Day_) dikembangkan di University of Leeds sebagai perkakas R24J daring untuk populasi Britania Raya. Basis datanya memuat sekitar 45.000 pangan generik dan bermerek beserta ukuran kemasan dan porsinya; foto porsi (tujuh pilihan ukuran) disediakan untuk 100 jenis makanan yang paling sering dikonsumsi; daftar makanan disusun per waktu makan; dan umpan balik zat gizi kepada responden bersifat opsional. Skor SUS median versi rilisnya 73 pada remaja dan 80 pada dewasa (Carter et al., 2015). myfood24 juga menyediakan fungsi _take control_ yang memungkinkan peneliti mengambil alih pengisian atas nama responden (Carter et al., 2015) — berbeda dengan pendampingan _real-time_ pada penelitian ini, yang membiarkan responden tetap menjadi satu-satunya pihak yang menulis laporan. Versi Jermannya kemudian divalidasi terhadap catatan makanan tertimbang dan biomarker urin, dengan validitas yang sebanding dengan metode konvensional (Koch et al., 2021). Sama seperti dua sistem sebelumnya, rancangannya berpusat pada pengisian oleh satu pengguna dalam satu sesi.
 
 **Perkembangan terkini.** Tinjauan cakupan atas 17 studi menyimpulkan bahwa selisih dan korelasi asupan yang diperoleh melalui penilaian diet berbasis web — baik _recall_ 24 jam maupun catatan makanan — dapat diterima dibandingkan metode tatap muka atau kertas, dan pada tiga dari empat studi yang melaporkan kebergunaan, lebih dari separuh peserta lebih memilih versi web (Murai et al., 2023). Sejumlah negara telah mengembangkan atau mengadaptasi R24J berbasis web untuk pola makan lokalnya: adaptasi untuk orang dewasa dan anak sekolah di Rusia menunjukkan reliabilitas sedang hingga sangat baik terhadap _recall_ berpewawancara (Pigat et al., 2023); Web24HR di Jepang menunjukkan korelasi sedang dengan catatan makanan tertimbang dan bias di bawah ±10% untuk sebagian besar zat gizi (Nakadate et al., 2024); dan Intake24 telah diadaptasi untuk Selandia Baru — 84% peserta menilainya mudah digunakan, tetapi pencarian makanan dan estimasi porsi masih menjadi kendala (Follong et al., 2024) — serta untuk Asia Selatan, dengan basis data 2.283 jenis makanan, dievaluasi pada 29.113 orang dewasa, dan dijalankan oleh pewawancara terlatih (Bhagtani et al., 2025). Temuan terakhir ini relevan bagi penelitian ini: pada populasi dengan ragam pangan lokal yang tinggi, keterlibatan pewawancara tetap dipertahankan meskipun perkakasnya sudah terkomputerisasi.
 
@@ -486,7 +489,7 @@ Komputerisasi R24J bertujuan menghilangkan ketergantungan pada pewawancara sekal
 | Pengembang                                     | National Cancer Institute (AS)                           | Newcastle Univ. / Cambridge Univ. (Britania Raya)                                | University of Leeds / Dietary Assessment Ltd                             | Penelitian ini                                                                              |
 | Arsitektur _Backend_                           | Terpusat terkelola NCI (Java/.NET, basis data FNDDS)     | Layanan API _open-source_ (Scala/Play Framework, Kotlin, PostgreSQL)             | _Cloud SaaS_ terkelola komersial (API berbasis web, McCance & Widdowson) | Layanan modular Go (Gin) + _hub_ WebSocket _in-memory_ + MySQL (TKPI 2020)                  |
 | Mode pengisian                                 | Mandiri penuh                                            | Mandiri penuh (atau wawancara tatap muka)                                        | Mandiri penuh (fitur _take control_ ambil alih layar)                    | Mandiri **atau** berpendamping _real-time_                                                  |
-| Alur wawancara                                 | Lintasan berganda (adaptasi AMPM)                        | Lintasan berganda otomatis                                                       | Pencarian dan pencatatan per waktu makan                                 | _Wizard_ enam langkah yang memetakan lintasan berganda                                      |
+| Alur wawancara                                 | Lintasan berganda (adaptasi AMPM)                        | Lintasan berganda otomatis                                                       | Pencarian dan pencatatan per waktu makan                                 | Alur pengisian enam langkah yang memetakan lintasan berganda                                      |
 | Estimasi porsi                                 | Foto deret & ukuran rumah tangga                         | > 3.000 foto porsi (_as served_ & _guide images_)                                | Foto porsi & ukuran kemasan                                              | Foto _as served_ tipe `series`, `range`, `guide` + berat manual                             |
 | Pengodean gizi                                 | Otomatis                                                 | Otomatis                                                                         | Otomatis                                                                 | Otomatis (tabel komposisi internal, dihitung ulang di server)                               |
 | Kolaborasi _real-time_                         | Tidak ada                                                | Tidak ada                                                                        | Tidak ada                                                                | **Ada** (kehadiran, kursor, mode ikut, langkah)                                             |
@@ -511,16 +514,16 @@ Unsur pengetahuan dalam kerangka tersebut lazim diringkas sebagai pertanyaan _si
 | ----------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Kehadiran         | Siapa yang ada di sini?         | Daftar `presence_list`, avatar peserta                                                                       |
 | Identitas         | Siapa yang melakukan itu?       | `user_id` + warna deterministik per pengguna                                                                 |
-| Lokasi            | Di mana mereka bekerja?         | Kursor bersama, `viewport_sync`, **langkah _wizard_**                                                        |
+| Lokasi            | Di mana mereka bekerja?         | Kursor bersama, `viewport_sync`, **langkah pengisian**                                                        |
 | Aksi              | Apa yang sedang mereka lakukan? | Indikator "sedang mencari", umpan aktivitas, coretan dan penunjuk laser pada kanvas langsung, obrolan kursor |
 | Jangkauan         | Apa yang dapat mereka lihat?    | Mode ikut (_follow mode_)                                                                                    |
 | Kepemilikan       | Siapa yang boleh mengubah?      | Peran per-ruang _owner_/_editor_/_viewer_                                                                    |
 
-Baris **Lokasi** memuat kontribusi penelitian ini: pada aplikasi berbasis dokumen, "di mana" cukup diwakili posisi gulir dan URL; pada _wizard_ aplikasi satu halaman, "di mana" harus mencakup **langkah aktif**, yang tidak tercermin pada URL.
+Baris **Lokasi** memuat kontribusi penelitian ini: pada aplikasi berbasis dokumen, "di mana" cukup diwakili posisi gulir dan URL; pada alur pengisian di aplikasi satu halaman, "di mana" harus mencakup **langkah aktif**, yang tidak tercermin pada URL.
 
 ## 2.4 Komunikasi Real-Time Berbasis WebSocket
 
-Protokol HTTP bersifat _request–response_ dan tidak memungkinkan server mengirim data atas inisiatif sendiri. Teknik terdahulu seperti _polling_ dan _long polling_ menimbulkan beban jaringan dan latensi yang tidak sesuai untuk kolaborasi real-time.
+Protokol HTTP bersifat _request–response_ dan tidak memungkinkan server mengirim data atas inisiatif sendiri. Teknik terdahulu seperti _polling_ dan _long polling_ menimbulkan beban jaringan dan latensi yang tidak sesuai untuk kolaborasi _real-time_.
 
 WebSocket (RFC 6455) menyediakan kanal komunikasi dua arah penuh (_full-duplex_) di atas satu koneksi TCP, diawali _handshake_ HTTP yang kemudian ditingkatkan (_upgrade_) menjadi koneksi WebSocket (Fette & Melnikov, 2011). Setelah _handshake_, kedua pihak dapat mengirim bingkai data kapan saja dengan _overhead_ protokol yang jauh lebih kecil dibanding HTTP.
 
@@ -576,7 +579,7 @@ Penelitian ini mengacu pada klasifikasi visual dalam buku **Atlas Makananku** (d
 
 Dalam implementasi arsitektur perangkat lunak sistem Atlas Food, tipe `Range` dan `Guide` memiliki kesamaan struktural pada ranah antarmuka: keduanya dirender menggunakan **satu foto induk tunggal** (_single master image_) dengan penumpangan lapisan koordinat anotasi (_overlay polygon_ dan _label badges_). Oleh sebab itu, di tingkat basis data dan antarmuka, perancangan dipetakan secara terpadu:
 
-**Tabel 2.3 Tipe foto porsi: perbandingan konsep `Atlas Makananku` dan implementasi sistem**
+**Tabel 2.2 Tipe foto porsi: perbandingan konsep `Atlas Makananku` dan implementasi sistem**
 
 | Tipe Konsep (_Atlas Makananku_) | Karakteristik Visual & Domain                                                                                             | Pemetaan di Basis Data (`photo_type` / `method_type`)    | Perilaku Antarmuka Pengguna (`PortionPhotoViewer` & CMS)                                                                                                         |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -596,24 +599,24 @@ Penelitian ini menjawab celah tersebut dengan modul **Find Your Food** — katal
 
 ## 2.10 _State of the Art_
 
-**Tabel 2.2 _State of the art_ penelitian terdahulu**
+**Tabel 2.3 _State of the art_ penelitian terdahulu**
 
 | No     | Penulis & Tahun                  | Fokus                                        | Metode/Teknologi                                                     | Hasil Utama                                                                                                                    | Celah yang Tersisa                                                                             |
 | ------ | -------------------------------- | -------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| 1      | National Cancer Institute (2012) | ASA24 sebagai sumber daya riset              | Aplikasi web, pengodean otomatis, dua aplikasi terpisah              | R24J berbiaya rendah dan layak untuk skala besar                                                                               | Sepenuhnya mandiri; tidak ada pendampingan jarak jauh real-time                                |
-| 2      | Bradley et al. (2016)            | Validasi Intake24 pada remaja                | Lintasan berganda otomatis, > 3.000 foto porsi                       | Rerata energi & makronutrien serupa dengan _recall_ berpewawancara (n = 180, usia 11–24)                                       | Tidak ada dukungan kolaborasi real-time dan umpan balik naratif LLM                            |
+| 1      | National Cancer Institute (2012) | ASA24 sebagai sumber daya riset              | Aplikasi web, pengodean otomatis, dua aplikasi terpisah              | R24J berbiaya rendah dan layak untuk skala besar                                                                               | Sepenuhnya mandiri; tidak ada pendampingan jarak jauh _real-time_                                |
+| 2      | Bradley et al. (2016)            | Validasi Intake24 pada remaja                | Lintasan berganda otomatis, > 3.000 foto porsi                       | Rerata energi & makronutrien serupa dengan _recall_ berpewawancara (n = 180, usia 11–24)                                       | Tidak ada dukungan kolaborasi _real-time_ dan umpan balik naratif LLM                            |
 | 3      | Rowland et al. (2018)            | Uji lapangan Intake24                        | Survei nasional Skotlandia                                           | Ramah pengguna; > 75% merasa asupan tertangkap akurat; **60%** menyelesaikan ≥ 1 _recall_                                      | Hambatan penyelesaian (drop-off 40%) belum ditangani lewat pendampingan kolaboratif jarak jauh |
 | 4      | Foster et al. (2019)             | Validitas & reliabilitas Intake24            | _Doubly labelled water_, n = 98 dewasa                               | Validitas asupan energi terukur terhadap standar emas                                                                          | Ranah validasi gizi, bukan rekayasa sistem interaktif                                          |
-| 5      | Carter et al. (2015)             | Pengembangan myfood24                        | Perkakas R24J daring, ± 45.000 pangan generik & bermerek, foto porsi | Layak dipakai remaja dan dewasa Britania Raya (SUS median 73 dan 80)                                                           | Satu pengguna per sesi; tidak ada pendampingan real-time                                       |
+| 5      | Carter et al. (2015)             | Pengembangan myfood24                        | Perkakas R24J daring, ± 45.000 pangan generik & bermerek, foto porsi | Layak dipakai remaja dan dewasa Britania Raya (SUS median 73 dan 80)                                                           | Satu pengguna per sesi; tidak ada pendampingan _real-time_                                       |
 | 6      | Gutwin & Greenberg (2002)        | Kerangka _workspace awareness_               | Teori deskriptif CSCW                                                | Kerangka tiga bagian; _awareness_ menurunkan usaha koordinasi                                                                  | Diterapkan pada _groupware_ berbasis dokumen, bukan instrumen survei diet                      |
 | 7      | Shapiro et al. (2011)            | CRDT                                         | Tipe data replikasi bebas konflik                                    | Jaminan konvergensi tanpa sinkronisasi jarak jauh                                                                              | Ditujukan untuk _co-editing_; tidak sesuai instrumen _self-report_                             |
 | 8      | Fette & Melnikov (2011)          | Protokol WebSocket                           | RFC 6455                                                             | Kanal dua arah penuh di atas satu koneksi TCP                                                                                  | Protokol dasar; pola penerapan domain survei belum ada                                         |
 | 9      | Fridolfsson et al. (2025)        | Evaluasi 3 LLM untuk estimasi gizi dari foto | ChatGPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro                        | Akurasi setara _self-report_ tradisional; _underestimation_ sistematis pada porsi besar                                        | LLM belum layak untuk kuantifikasi presisi → perlu pembagian peran yang tepat                  |
-| **10** | **Penelitian ini (2026)**        | **R24J Kolaboratif + Rekomendasi LLM**       | **Next.js, Go, WebSocket, Groq, MySQL**                              | **Sinkronisasi langkah wizard; otorisasi tiga lapis; rekomendasi LLM berkendala skema (PMK 28/2019); kanvas anotasi foto porsi** | **—**                                                                                          |
+| **10** | **Penelitian ini (2026)**        | **R24J Kolaboratif + Rekomendasi LLM**       | **Next.js, Go, WebSocket, Groq, MySQL**                              | **Sinkronisasi langkah pengisian; otorisasi tiga lapis; rekomendasi LLM berkendala skema (PMK 28/2019); kanvas anotasi foto porsi** | **—**                                                                                          |
 
-**Posisi penelitian.** Baris 1–5 menegaskan bahwa komputerisasi R24J telah mapan dan tervalidasi, namun seluruhnya bersifat mandiri penuh dengan tingkat _drop-off_ yang signifikan. Baris 6–8 menyediakan landasan teknis kolaborasi real-time yang matang, tetapi belum pernah diterapkan pada instrumen survei gizi. Baris 9 menetapkan batas peran yang tepat bagi LLM di ranah gizi. Penelitian ini menggabungkan ketiga aliran tersebut dan menyumbang tiga kebaruan:
+**Posisi penelitian.** Baris 1–5 menegaskan bahwa komputerisasi R24J telah mapan dan tervalidasi, namun seluruhnya bersifat mandiri penuh dengan tingkat _drop-off_ yang signifikan. Baris 6–8 menyediakan landasan teknis kolaborasi _real-time_ yang matang, tetapi belum pernah diterapkan pada instrumen survei gizi. Baris 9 menetapkan batas peran yang tepat bagi LLM di ranah gizi. Penelitian ini menggabungkan ketiga aliran tersebut dan menyumbang tiga kebaruan:
 
-- **K-1.** Sinkronisasi langkah _wizard_ lintas pengguna pada aplikasi satu halaman — persoalan yang tidak muncul pada _groupware_ berbasis dokumen karena setiap keadaan di sana memiliki representasi URL atau posisi gulir.
+- **K-1.** Sinkronisasi langkah pengisian lintas pengguna pada aplikasi satu halaman — persoalan yang tidak muncul pada _groupware_ berbasis dokumen karena setiap keadaan di sana memiliki representasi URL atau posisi gulir.
 - **K-2.** Model otorisasi peran per-ruang berlapis tiga yang bersifat _fail-closed_ dan tahan terhadap upaya kenaikan hak akses melalui navigasi ulang.
 - **K-3.** Pembagian peran yang tegas antara perhitungan gizi deterministik (TKPI 2020 & gramasi BRIN) dan interpretasi naratif LLM (acuan AKG PMK No. 28 Tahun 2019), disertai keluaran berkendala skema, penyimpanan hasil per-_submission_, dan jejak audit yang memungkinkan evaluasi _post-hoc_.
 
@@ -647,9 +650,9 @@ flowchart TD
 | Tahap DRM                               | Kegiatan Penelitian                                                                                                                                                                           | Luaran / Artefak                                                                     |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | **1. _Research Clarification_ (RC)**    | Analisis disparitas data stunting, bias metode R24J konvensional, ketiadaan pendampingan pada sistem mandiri, dan perumusan kriteria keberhasilan                                             | Rumusan masalah Bab I & kriteria keberhasilan                                        |
-| **2. _Descriptive Study I_ (DS-I)**     | Tinjauan literatur, analisis sistem pembanding (ASA24, Intake24, myfood24), serta penurunan daftar kebutuhan fungsional (F-01 s.d. F-48) dan nonfungsional                                       | Sintesis literatur Bab II (Tabel 2.1–2.2) & spesifikasi kebutuhan (Tabel 3.2–3.3)   |
-| **3. _Prescriptive Study_ (PS)**        | Merancang dan membangun arsitektur sistem 3-tier, pemodelan UML, skema DB, protokol kolaborasi WebSocket, CMS anotasi poligon, dan pipeline LLM terstruktur melalui 6 sprint Scrum           | Kode sumber backend Go, frontend Next.js, dan basis data MySQL (Gambar 3.2–3.11)     |
-| **4. _Descriptive Study II_ (DS-II)**   | Evaluasi aplikasi meliputi 92 uji kotak-hitam, pengukuran kinerja latensi WebSocket (2–20 concurrent clients), uji kebergunaan SUS, dan validasi rekomendasi gizi bersama 5–7 evaluator pakar BRIN | Data hasil uji, temuan cacat & perbaikan (Tabel 4.5–4.12), serta naskah Bab IV–V     |
+| **2. _Descriptive Study I_ (DS-I)**     | Tinjauan literatur, analisis sistem pembanding (ASA24, Intake24, myfood24), serta penurunan daftar kebutuhan fungsional (F-01 s.d. F-48) dan nonfungsional                                       | Sintesis literatur Bab II (Tabel 2.1 dan 2.3) & spesifikasi kebutuhan (Tabel 3.2–3.3)   |
+| **3. _Prescriptive Study_ (PS)**        | Merancang dan membangun arsitektur sistem 3-tier, pemodelan UML, skema DB, protokol kolaborasi WebSocket, CMS anotasi poligon, dan pipeline LLM terstruktur melalui 6 sprint Scrum           | Kode sumber backend Go, frontend Next.js, dan basis data MySQL (Gambar 3.2–3.10)     |
+| **4. _Descriptive Study II_ (DS-II)**   | Evaluasi aplikasi meliputi 92 uji kotak-hitam, pengukuran kinerja latensi WebSocket (2–20 concurrent clients), uji kebergunaan SUS, dan validasi rekomendasi gizi bersama 5–7 evaluator pakar BRIN | Data hasil uji, temuan cacat & perbaikan (Tabel 4.5–4.13), serta naskah Bab IV–V     |
 
 ## 3.2 Subjek Evaluasi Penelitian (Partisipan Evaluasi Artefak)
 
@@ -663,8 +666,8 @@ Sebanyak 5–7 orang evaluator dari tim BRIN menjalankan skenario evaluasi artef
 
 | Peran Skenario                 | Jumlah Partisipan | Latar Belakang / Kualifikasi                             | Fokus Pengujian Artefak                                                                                                                                                                |
 | ------------------------------ | ----------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Responden Uji**              | 2–3 orang         | Peneliti gizi BRIN (berperan sebagai responden awam)     | Menguji kemudahan pengisian alur _wizard_ R24J, kejelasan estimasi porsi visual (_series_, _range_, _guide_), dan responsivitas aplikasi web pada perangkat bergerak                      |
-| **Pendamping (Enumerator)**    | 2 orang           | Tenaga riset survei gizi BRIN berpengalaman R24J         | Menguji efektivitas pendampingan jarak jauh real-time: sinkronisasi langkah _wizard_, obrolan kursor, kanvas penunjuk interaktif, serta penegakan hak akses peran _editor_ vs _viewer_ |
+| **Responden Uji**              | 2–3 orang         | Peneliti gizi BRIN (berperan sebagai responden awam)     | Menguji kemudahan pengisian alur pengisian R24J, kejelasan estimasi porsi visual (_series_, _range_, _guide_), dan responsivitas aplikasi web pada perangkat bergerak                      |
+| **Pendamping (Enumerator)**    | 2 orang           | Tenaga riset survei gizi BRIN berpengalaman R24J         | Menguji efektivitas pendampingan jarak jauh _real-time_: sinkronisasi langkah pengisian, obrolan kursor, kanvas penunjuk interaktif, serta penegakan hak akses peran _editor_ vs _viewer_ |
 | **Administrator & Pakar Gizi** | 2 orang           | Peneliti utama/pengelola data gizi dan porsi pangan BRIN | Menguji fungsionalitas CMS anotasi poligon foto porsi, manajemen survei, serta memvalidasi keakuratan hitungan zat gizi deterministik dan kelayakan narasi rekomendasi AI              |
 
 ### 3.2.2 Kriteria Pemilihan Evaluator (_Purposive Sampling_)
@@ -750,8 +753,8 @@ Catatan metodologis: sebagian data kinerja **tidak memerlukan instrumentasi tamb
 | F-14  | Sistem dapat menyimpan progres pengisian sehingga tidak hilang saat halaman dimuat ulang                                                                                                                      | Sistem                | Wajib                       |
 | F-15  | Sistem dapat membuat ruang kolaborasi untuk sesi _recall_                                                                                                                                                     | Sistem                | Wajib                       |
 | F-16  | Sistem dapat menampilkan daftar peserta yang sedang aktif di ruang                                                                                                                                            | Semua                 | Wajib                       |
-| F-17  | Sistem dapat menampilkan kursor peserta lain secara real-time                                                                                                                                                 | Semua                 | Wajib                       |
-| F-18  | Sistem dapat menyelaraskan posisi gulir, halaman, **dan langkah _wizard_** peserta yang diikuti                                                                                                               | Semua                 | Wajib                       |
+| F-17  | Sistem dapat menampilkan kursor peserta lain secara _real-time_                                                                                                                                                 | Semua                 | Wajib                       |
+| F-18  | Sistem dapat menyelaraskan posisi gulir, halaman, **dan langkah pengisian** peserta yang diikuti                                                                                                               | Semua                 | Wajib                       |
 | F-19  | Sistem dapat menerbitkan tautan undangan berperan _editor_ atau _viewer_ dengan masa berlaku terbatas                                                                                                         | Pemilik ruang         | Wajib                       |
 | F-20  | Sistem dapat mencegah peserta berperan _viewer_ mengubah data melalui antarmuka, klien, maupun server                                                                                                         | Sistem                | Wajib                       |
 | F-21  | Sistem dapat menampilkan umpan aktivitas peserta di ruang                                                                                                                                                     | Semua                 | Opsional                    |
@@ -791,7 +794,7 @@ Catatan metodologis: sebagian data kinerja **tidak memerlukan instrumentasi tamb
 | Kode  | Kategori       | Kebutuhan                                                                            | Kriteria keberhasilan                                                      |
 | ----- | -------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
 | NF-01 | Kinerja        | Latensi sinkronisasi kursor antar peserta                                            | ≤ 300 ms pada jaringan lokal `[⚠ VERIFIKASI]`                              |
-| NF-02 | Kinerja        | Latensi sinkronisasi langkah _wizard_                                                | ≤ 500 ms `[⚠ VERIFIKASI]`                                                  |
+| NF-02 | Kinerja        | Latensi sinkronisasi langkah pengisian                                                | ≤ 500 ms `[⚠ VERIFIKASI]`                                                  |
 | NF-03 | Kinerja        | Sistem menahan beban pesan tanpa kehilangan data                                     | Tidak ada _drop_ pada ≤ 50 pesan/detik/klien                               |
 | NF-04 | Kinerja        | Waktu tanggap analisis LLM                                                           | ≤ 60 detik (batas waktu klien)                                             |
 | NF-05 | Keandalan      | Sistem memulihkan koneksi otomatis setelah putus                                     | Rekoneksi berhasil dengan _backoff_ maksimal 30 detik                      |
@@ -850,7 +853,7 @@ flowchart TB
     MON -->|scrape| MET
 ```
 
-Sistem menerapkan arsitektur **tiga lapis** dengan pemisahan tegas antara presentasi, aplikasi, dan data. Layanan Go menyediakan dua kanal komunikasi dalam satu proses: REST untuk operasi permintaan–tanggapan dan WebSocket untuk komunikasi dua arah real-time.
+Sistem menerapkan arsitektur **tiga lapis** dengan pemisahan tegas antara presentasi, aplikasi, dan data. Layanan Go menyediakan dua kanal komunikasi dalam satu proses: REST untuk operasi permintaan–tanggapan dan WebSocket untuk komunikasi dua arah _real-time_.
 
 Struktur kode kedua sisi disusun **per domain bisnis** (_domain-driven modular_), bukan per jenis berkas, sehingga setiap fitur dapat ditelusuri sebagai satu unit. Di sisi layanan, tiap domain memuat `model.go`, `dto.go`, `repository.go`, `service.go`, dan `handler.go`. Di sisi antarmuka, tiap domain memuat `components/`, `hooks/`, `services/`, `store/`, dan `types/`. Aturan ketergantungan bersifat searah: `app/` → `internal/domain/*` → `internal/lib|pkg`, tanpa ketergantungan melingkar antar domain (memenuhi NF-14).
 
@@ -925,7 +928,7 @@ flowchart LR
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Kode / Nama**          | UC-08 / Mengikuti layar rekan (_follow mode_)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | **Aktor**                | Pendamping                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| **Deskripsi**            | Pendamping menyelaraskan tampilannya dengan peserta lain, termasuk langkah _wizard_ aktif                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Deskripsi**            | Pendamping menyelaraskan tampilannya dengan peserta lain, termasuk langkah pengisian aktif                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | **Prakondisi**           | Pendamping berada di ruang kolaborasi yang sama dan koneksi berstatus tersambung                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | **Pascakondisi**         | Tampilan pendamping mengikuti halaman, posisi gulir, dan langkah pemimpin                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | **Alur utama**           | 1. Pendamping menekan avatar peserta yang ingin diikuti<br/>2. Sistem mengirim `follow_user`<br/>3. _Hub_ menetapkan pemimpin dan memberitahu kedua pihak melalui `follow_started`<br/>4. _Hub_ menyiarkan `follow_state` ke seluruh ruang<br/>5. _Hub_ mengirim _viewport_ terakhir pemimpin yang tersimpan<br/>6. Sistem memindahkan pendamping ke halaman, posisi gulir, dan **langkah** pemimpin<br/>7. Setiap perubahan pemimpin dikirim sebagai `viewport_update` dan diteruskan sebagai `viewport_sync` hanya kepada pengikutnya |
@@ -1086,9 +1089,9 @@ sequenceDiagram
     H-->>P: follow_stopped
 ```
 
-### 3.6.6 Diagram Keadaan _Wizard_
+### 3.6.6 Diagram Keadaan Alur Pengisian Enam Langkah
 
-**Gambar 3.10 Diagram keadaan _wizard_ enam langkah**
+**Gambar 3.8 Diagram keadaan alur pengisian enam langkah**
 
 ```mermaid
 stateDiagram-v2
@@ -1112,7 +1115,7 @@ Pemetaan enam langkah ini terhadap metode lintasan berganda (Subbab 2.1): langka
 
 ### 3.6.7 _Class Diagram_
 
-**Gambar 3.8 _Class diagram_ domain inti**
+**Gambar 3.9 _Class diagram_ domain inti**
 
 ```mermaid
 classDiagram
@@ -1225,7 +1228,7 @@ classDiagram
 
 ### 3.6.8 Perancangan Basis Data
 
-**Gambar 3.9 _Entity Relationship Diagram_**
+**Gambar 3.10 _Entity Relationship Diagram_**
 
 ```mermaid
 erDiagram
@@ -1270,7 +1273,7 @@ erDiagram
 
 | Penyimpanan    | Isi                                                       | Masa hidup                |
 | -------------- | --------------------------------------------------------- | ------------------------- |
-| `localStorage` | Sesi pengisian _wizard_ (`RecallSession`)                 | 24 jam                    |
+| `localStorage` | Sesi alur pengisian (`RecallSession`)                 | 24 jam                    |
 | _Cookie_       | Token akses dan token penyegar; daftar _bookmark_ katalog | 24 jam / 30 hari; 1 tahun |
 
 **Catatan migrasi basis data.** Skema dibangun melalui sebelas berkas migrasi bernomor (`001`–`011`). Kolom `photo_type ENUM('series', 'range') DEFAULT 'series'` dan indeks `FULLTEXT` pada (`name`, `local_name`) ditambahkan ke tabel `foods` melalui `007_update_foods_photo_type.sql`, sehingga nilai lama secara otomatis dianggap bertipe `series` tanpa pembaruan data massal. Pencarian pada _endpoint_ publik menggunakan `MATCH(name, local_name) AGAINST(? IN BOOLEAN MODE)` untuk memanfaatkan indeks tersebut. Kata kunci pengguna dibersihkan lebih dahulu dari operator mode Boolean (`+ - > < ( ) ~ * : " & | @`) dan setiap kata dijadikan pencocokan awalan (`nasi*`); tanpa pembersihan ini, tanda kutip yang tidak berpasangan membuat MySQL melempar galat sintaks dan pencarian membalas 500. Karakter _wildcard_ `%` dan `_` pada cabang `LIKE` juga di-_escape_.
@@ -1279,11 +1282,11 @@ erDiagram
 
 ### 3.6.9 Perancangan Antarmuka
 
-`[⚠ LAMPIRKAN wireframe/mockup untuk: (1) halaman daftar survei, (2) enam layar wizard, (3) bilah kolaborasi + avatar kehadiran, (4) modal berbagi undangan, (5) panel rekomendasi AI, (6) dasbor admin, (7) editor anotasi]`
+`[⚠ LAMPIRKAN wireframe/mockup untuk: (1) halaman daftar survei, (2) enam layar alur pengisian, (3) bilah kolaborasi + avatar kehadiran, (4) modal berbagi undangan, (5) panel rekomendasi AI, (6) dasbor admin, (7) editor anotasi]`
 
 Prinsip perancangan antarmuka yang diterapkan:
 
-1. **Satu keputusan per layar.** Setiap langkah _wizard_ meminta satu jenis keputusan untuk menekan beban kognitif responden.
+1. **Satu keputusan per layar.** Setiap langkah pengisian meminta satu jenis keputusan untuk menekan beban kognitif responden.
 2. **Progres selalu terlihat.** Bilah progres, penomoran langkah, dan bilah samping menunjukkan posisi responden dalam alur.
 3. **Umpan balik segera atas kegagalan.** Pencarian yang gagal, pemuatan porsi yang gagal, dan validasi yang tidak lolos ditampilkan sebagai pesan spesifik — bukan kegagalan senyap.
 4. **Kolaborasi tidak mengganggu.** Elemen kolaborasi ditempatkan pada bilah terpisah di atas konten agar tidak menutupi alur pengisian.
@@ -1297,7 +1300,7 @@ Prinsip perancangan antarmuka yang diterapkan:
 | ------------------------ | ------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------- |
 | Kotak-hitam              | Tabel kasus uji berbasis kebutuhan fungsional F-01…F-48 (kecuali F-22 dan F-44) | Sistem                         | Persentase kasus uji berstatus "Sesuai"        |
 | Penelusuran _end-to-end_ | Skenario alur lengkap responden dan pendamping                                  | Sistem                         | Klasifikasi cacat berdasarkan jenis            |
-| Kinerja real-time        | Instrumentasi waktu pada klien dan `/collab/stats`                              | 2, 5, 10, 20 klien             | Statistik deskriptif: rerata, p50, p95         |
+| Kinerja _real-time_        | Instrumentasi waktu pada klien dan `/collab/stats`                              | 2, 5, 10, 20 klien             | Statistik deskriptif: rerata, p50, p95         |
 | Penerimaan pengguna      | Kuesioner SUS 10 butir                                                          | ≥ 20 responden, ≥ 5 pendamping | Perhitungan skor SUS                           |
 | Penilaian pakar          | Lembar penilaian keluaran LLM                                                   | 2–3 ahli gizi                  | Rerata skor Likert + kesepakatan antar-penilai |
 
@@ -1384,7 +1387,7 @@ Sistem berhasil diimplementasikan sesuai rancangan pada BAB III. Verifikasi tekn
 
 ### 4.1.1 Implementasi Modul Responden
 
-Modul ini diwujudkan sebagai _wizard_ enam langkah dalam satu rute (`/surveys/{accessToken}/recall`) dengan keadaan langkah dikelola oleh _hook_ `useRecallSession`.
+Modul ini diwujudkan sebagai alur pengisian enam langkah dalam satu rute (`/surveys/{accessToken}/recall`) dengan keadaan langkah dikelola oleh _hook_ `useRecallSession`.
 
 **Pengelolaan keadaan.** Seluruh keadaan sesi disimpan dalam satu objek `RecallSession` yang memuat identitas survei, langkah aktif, waktu makan aktif, indeks porsi, daftar waktu makan beserta makanannya, daftar makanan yang tidak ditemukan, dan `submission_id`. Setiap mutasi menulis ulang objek tersebut ke `localStorage` dalam _envelope_ `{savedAt, session}` ber-TTL 24 jam (memenuhi F-14 dan NF-06).
 
@@ -1400,11 +1403,11 @@ dibulatkan satu desimal, kemudian diakumulasi menjadi total per waktu makan dan 
 
 **Validasi (F-12).** Tiga aturan ditegakkan sebelum pengiriman: `survey_id` harus ada; minimal satu waktu makan berisi makanan; seluruh makanan pada waktu makan terisi wajib memiliki `portion_gram > 0`.
 
-`[⚠ LAMPIRKAN Gambar 4.3–4.8: tangkapan layar keenam langkah wizard]`
+`[⚠ LAMPIRKAN Gambar 4.1–4.6: tangkapan layar keenam langkah pengisian recall]`
 
 ### 4.1.2 Implementasi Modul Kolaborasi
 
-**Gambar 4.1 Topologi _hub_–_room_–_client_**
+**Gambar 4.7 Topologi _hub_–_room_–_client_**
 
 ```mermaid
 flowchart LR
@@ -1420,7 +1423,7 @@ flowchart LR
     H --> INV["InviteStore (TTL 24 jam)"]
 ```
 
-**Tabel 4.2 Protokol pesan WebSocket**
+**Tabel 4.1 Protokol pesan WebSocket**
 
 | Arah | Tipe pesan                                                                                                                             | Muatan utama                                                         | Mutasi data   |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------- |
@@ -1457,7 +1460,7 @@ Kolom "Mutasi data" menandai pesan yang melewati gerbang peran: pesan bertanda *
 
 ⚠ Tipe pesan `db_edit_*` beserta pasangannya `db_locked`/`db_unlocked`/`db_edit_saved` **tersedia dan tertangani pada protokol maupun _hub_, tetapi belum ada klien yang mengirimkannya** pada versi 1 karena penguncian entitas belum diintegrasikan ke portal admin (catatan status F-22, Subbab 3.5.1).
 
-**Tabel 4.3 Parameter kendali transport real-time**
+**Tabel 4.2 Parameter kendali transport _real-time_**
 
 | Mekanisme                   | Nilai                                                                                       | Justifikasi                                                                                                     |
 | --------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -1484,7 +1487,7 @@ Kolom "Mutasi data" menandai pesan yang melewati gerbang peran: pesan bertanda *
 
 **Implementasi otorisasi berlapis (F-20, kontribusi K-2).**
 
-**Tabel 4.4 Penegakan peran berlapis tiga**
+**Tabel 4.3 Penegakan peran berlapis tiga**
 
 | Lapis         | Mekanisme                                                                                                                                                                        | Sifat      |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
@@ -1496,28 +1499,28 @@ Pemilihan atribut `inert` dan bukan `pointer-events: none` didasari kenyataan ba
 
 **Ketahanan peran (NF-10).** Ruang mengingat peran per-`user_id`. Tanpa mekanisme ini, peserta _viewer_ yang berpindah halaman — sehingga parameter `invite` hilang dari URL — akan naik menjadi `editor` pada koneksi berikutnya. Selain itu, tab kedua milik pengguna yang sama mewarisi peran tab pertama, dan _socket_ lama tidak ditendang karena penendangan memicu siklus rekoneksi saling-tendang tanpa henti.
 
-**Kanvas langsung di atas foto porsi (F-40, F-41, F-42).** Pendampingan estimasi porsi sering kali berbentuk kalimat "yang ini, bukan yang itu" — sesuatu yang sulit disampaikan hanya dengan kursor. Komponen `LiveCanvasOverlay` menumpangkan elemen kanvas transparan di atas foto porsi pada langkah 3 _wizard_ dan pada halaman detail katalog, sedangkan `CanvasToolbar` menyediakan lima perkakas: pensil, persegi, lingkaran, penunjuk laser, dan penghapus, beserta pilihan warna dan ketebalan. Empat keputusan rancangan menentukan perilakunya:
+**Kanvas langsung di atas foto porsi (F-40, F-41, F-42).** Pendampingan estimasi porsi sering kali berbentuk kalimat "yang ini, bukan yang itu" — sesuatu yang sulit disampaikan hanya dengan kursor. Komponen `LiveCanvasOverlay` menumpangkan elemen kanvas transparan di atas foto porsi pada langkah 3 alur pengisian dan pada halaman detail katalog, sedangkan `CanvasToolbar` menyediakan lima perkakas: pensil, persegi, lingkaran, penunjuk laser, dan penghapus, beserta pilihan warna dan ketebalan. Empat keputusan rancangan menentukan perilakunya:
 
 1. **Koordinat ternormalisasi.** Setiap titik disimpan sebagai pecahan 0–1 terhadap lebar dan tinggi foto, bukan piksel, sehingga coretan jatuh di tempat yang sama pada layar berukuran berbeda.
 2. **Terikat pada foto.** Setiap coretan membawa `target_image_id`; kanvas suatu foto hanya merender coretan miliknya, dan penghapusan dapat dibatasi pada satu foto.
 3. **Laser bukan coretan.** Posisi laser di-_coalesce_ seperti kursor, memudar sendiri dalam 1,5 detik, dan tidak masuk riwayat.
 4. **Cuplikan bagi yang datang belakangan.** Ruang menyimpan 50 coretan terakhir di memori dan menyertakannya pada pesan `state_sync` (medan `canvas_strokes`) bagi peserta yang baru tersambung.
 
-Coretan tidak pernah ditulis ke basis data dan tidak ikut terkirim dalam laporan; kanvas adalah sarana komunikasi, bukan data penelitian. Seluruh pesan kanvas melewati gerbang peran yang sama dengan pesan mutasi lain, sehingga _viewer_ tidak dapat menggambar melalui ketiga lapis pada Tabel 4.4.
+Coretan tidak pernah ditulis ke basis data dan tidak ikut terkirim dalam laporan; kanvas adalah sarana komunikasi, bukan data penelitian. Seluruh pesan kanvas melewati gerbang peran yang sama dengan pesan mutasi lain, sehingga _viewer_ tidak dapat menggambar melalui ketiga lapis pada Tabel 4.3.
 
 **Obrolan kursor (F-43).** Menekan tombol `/` di luar kolom isian memunculkan gelembung teks yang menempel pada posisi kursor saat itu (_hook_ `useCursorChat`). Teks disiarkan ke peserta lain selagi diketik, dibatasi 200 karakter di klien maupun server, dan gelembung ditutup oleh Enter, Esc, atau setelah 7 detik tanpa ketikan. Server menyimpan keadaan gelembung per koneksi dan mengabaikan pembaruan teks yang tidak didahului pembukaan. Fitur ini sengaja tidak menyimpan riwayat percakapan.
 
 **Perubahan peran selama sesi (F-44, sebagian).** _Hub_ menyediakan `UpdateUserRole`: hanya _owner_ yang boleh memanggilnya, peran sasaran terbatas pada _editor_ atau _viewer_, perubahan diterapkan ke seluruh koneksi aktif milik peserta sasaran sekaligus ke peta peran ruang, lalu daftar kehadiran dan umpan aktivitas disiarkan ulang. Klien menerapkan `user_role_updated` begitu diterima sehingga kunci antarmuka _viewer_ langsung aktif atau lepas. Kontrol antarmuka untuk memicunya belum tersedia pada versi 1.
 
-`[⚠ LAMPIRKAN Gambar 4.9–4.10: tangkapan layar bilah kolaborasi, avatar kehadiran, kursor peserta, dan modal berbagi undangan]`
+`[⚠ LAMPIRKAN Gambar 4.8–4.9: tangkapan layar bilah kolaborasi, avatar kehadiran, kursor peserta, dan modal berbagi undangan]`
 
-`[⚠ LAMPIRKAN Gambar 4.17–4.18: tangkapan layar kanvas langsung di atas foto porsi (dua peserta) dan gelembung obrolan kursor]`
+`[⚠ LAMPIRKAN Gambar 4.10–4.11: tangkapan layar kanvas langsung di atas foto porsi (dua peserta) dan gelembung obrolan kursor]`
 
-### 4.1.3 Implementasi Modul Kecerdasan Buatan (AI) (F-23 s.d. F-26)
+### 4.1.3 Implementasi Modul Kecerdasan Buatan (AI)
 
 Setelah laporan _recall_ dikirim dan seluruh zat gizi (termasuk bahan tambahan/`additionals` dengan konversi URT ke gram) dihitung secara deterministik oleh server dari tabel TKPI 2020 dan gramasi porsi BRIN, sistem menyediakan fasilitas analisis gizi pasca-laporan berbasis LLM.
 
-**Gambar 4.2 _Pipeline_ analisis gizi LLM pasca-laporan**
+**Gambar 4.12 _Pipeline_ analisis gizi LLM pasca-laporan**
 
 ```mermaid
 flowchart LR
@@ -1541,7 +1544,7 @@ flowchart LR
 
 **Keputusan pemicuan manual.** Analisis dijalankan hanya atas penekanan tombol oleh responden, bukan otomatis, agar tidak menghabiskan kuota token dan tidak menahan pengguna bila hanya ingin menyelesaikan pencatatan cepat.
 
-`[⚠ LAMPIRKAN Gambar 4.11: tangkapan layar panel rekomendasi AI dalam keadaan belum dianalisis, memuat, berhasil, dan gagal]`
+`[⚠ LAMPIRKAN Gambar 4.13: tangkapan layar panel rekomendasi AI dalam keadaan belum dianalisis, memuat, berhasil, dan gagal]`
 
 ### 4.1.4 Implementasi Modul Katalog Publik (_Find Your Food_)
 
@@ -1558,7 +1561,7 @@ Modul ini diimplementasikan sebagai tiga rute Next.js — `/find-food` (beranda 
 - **Navigasi prev/next** — halaman detail menyediakan navigasi ke makanan sebelumnya dan berikutnya dalam kategori yang sama tanpa memuat ulang halaman penuh.
 - **Fitur Simpan (_Bookmark_)** — daftar makanan tersimpan dicatat di _cookie_ peramban (`atlas_bookmarks`, masa berlaku satu tahun) tanpa tabel di server; data lama dari `localStorage` dimigrasikan otomatis saat pertama kali dibaca.
 
-`[⚠ LAMPIRKAN Gambar 4.13–4.15: tangkapan layar halaman Find Your Food (landing), detail makanan mode series, detail makanan mode range]`
+`[⚠ LAMPIRKAN Gambar 4.14–4.16: tangkapan layar halaman Find Your Food (landing), detail makanan mode series, detail makanan mode range]`
 
 ### 4.1.5 Implementasi Modul Admin
 
@@ -1574,7 +1577,7 @@ Portal admin mengimplementasikan F-27 sampai F-33, F-47, dan F-48 melalui dasbor
 
 **Pemisahan draf dan terbitan.** _Endpoint_ publik hanya menyajikan anotasi berstatus _published_ — ditegakkan pada lapis repositori melalui `FindPublishedByID` dan `ListPublished` yang menyaring `status = published`, bukan sekadar disembunyikan di antarmuka.
 
-`[⚠ LAMPIRKAN Gambar 4.12: tangkapan layar dasbor admin dan editor anotasi]`
+`[⚠ LAMPIRKAN Gambar 4.17: tangkapan layar dasbor admin dan editor anotasi]`
 
 ### 4.1.6 Implementasi Profil, Autentikasi, dan Pemantauan
 
@@ -1584,7 +1587,7 @@ Portal admin mengimplementasikan F-27 sampai F-33, F-47, dan F-48 melalui dasbor
 
 **Pemantauan (NF-20).** Layanan mengekspos `/health` dan `/metrics`. Metrik HTTP (jumlah permintaan, durasi, permintaan lambat) dikumpulkan oleh _middleware_ `gin-metrics` dalam format Prometheus; berkas Docker Compose menyertakan Prometheus dan Grafana untuk mengikis dan menampilkannya. Metrik ini melengkapi `/collab/stats` (keadaan _hub_) dan tabel `ai_result_logs` (latensi LLM) sebagai sumber data pengujian kinerja pada Subbab 4.4.
 
-**Tabel 4.1 Kontrak API sistem**
+**Tabel 4.4 Kontrak API sistem**
 
 | Kelompok             | Metode & _Endpoint_                                                                                                                                                                                              | Kebutuhan              |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
@@ -1611,7 +1614,7 @@ Seluruh _endpoint_ berada di bawah awalan `/api/v1`, kecuali `/health`, `/metric
 | Kode  | Kebutuhan | Skenario                               | Masukan                                                          | Hasil Diharapkan                                                          | Hasil Diperoleh | Status |
 | ----- | --------- | -------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------- | ------ |
 | UK-01 | F-02      | Menampilkan survei aktif               | Login sebagai responden                                          | Daftar survei berstatus aktif tampil                                      |                 |        |
-| UK-02 | F-03      | Bergabung ke survei                    | Tekan tombol "Mulai"                                             | Sesi _recall_ terbentuk, diarahkan ke _wizard_                            |                 |        |
+| UK-02 | F-03      | Bergabung ke survei                    | Tekan tombol "Mulai"                                             | Sesi _recall_ terbentuk, diarahkan ke alur pengisian                            |                 |        |
 | UK-03 | F-04      | Pilihan waktu makan sesuai konfigurasi | Survei dengan `meals_config` berisi 3 waktu makan                | Hanya 3 pilihan tampil, jam bawaan sesuai                                 |                 |        |
 | UK-04 | F-04      | Konversi jam 12/24                     | Setel jam ke 19:30                                               | Tampil "07:30 PM", nilai tersimpan "19:30"                                |                 |        |
 | UK-05 | F-05      | Pencarian kurang dari 3 karakter       | Ketik "na"                                                       | Muncul petunjuk minimal 3 karakter, tidak ada permintaan ke server        |                 |        |
@@ -1694,7 +1697,7 @@ Seluruh _endpoint_ berada di bawah awalan `/api/v1`, kecuali `/health`, `/metric
 | UK-67 | F-33      | _Flush_ sebelum terbit       | Ubah area lalu langsung tekan "Terbitkan"            | Perubahan terakhir ikut tersimpan sebelum penerbitan               |                 |        |
 | UK-68 | F-31      | Draf tidak bocor ke publik   | Akses _endpoint_ publik untuk anotasi berstatus draf | Ditolak/tidak ditemukan                                            |                 |        |
 
-**Tabel 4.13 Hasil pengujian kotak-hitam kanvas langsung, katalog, dan profil**
+**Tabel 4.9 Hasil pengujian kotak-hitam kanvas langsung, katalog, dan profil**
 
 | Kode  | Kebutuhan   | Skenario                               | Masukan                                                                                       | Hasil Diharapkan                                                                             | Hasil Diperoleh | Status |
 | ----- | ----------- | -------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------- | ------ |
@@ -1742,7 +1745,7 @@ Catatan: kebutuhan F-22 (penguncian entitas) dan F-44 (perubahan peran selama se
 
 Selain pengujian kotak-hitam berbasis kebutuhan, dilakukan penelusuran alur _end-to-end_ yang menelaah keterhubungan antar modul. Metode ini menemukan sebelas cacat yang tidak terdeteksi oleh pemeriksaan tipe maupun proses _build_, karena seluruhnya bersifat kesalahan logika lintas-komponen, bukan kesalahan sintaksis.
 
-**Tabel 4.9 Temuan cacat dan perbaikan**
+**Tabel 4.10 Temuan cacat dan perbaikan**
 
 | Kode | Modul      | Gejala                                                                                               | Akar masalah                                                                                                                     | Klasifikasi                     | Perbaikan                                                                                                        |
 | ---- | ---------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -1753,7 +1756,7 @@ Selain pengujian kotak-hitam berbasis kebutuhan, dilakukan penelusuran alur _end
 | D-05 | Recall     | Takaran bahan tambahan hilang saat menekan "Kembali"                                                 | Persistensi hanya dilakukan pada aksi maju                                                                                       | Kehilangan data senyap          | Persistensi juga pada aksi mundur                                                                                |
 | D-06 | Kolaborasi | Tautan undangan sesi _recall_ selalu berakhir di `/surveys`                                          | Gerbang halaman menolak pengguna yang token akses pada URL bukan miliknya, padahal tautan undangan memang membawa URL pengundang | Kontrol akses terlalu ketat     | Gerbang mengizinkan tamu bila terdapat parameter `room`, disertai panel penjelas                                 |
 | D-07 | Kolaborasi | Tamu yang lolos gerbang tetap sendirian di ruangnya                                                  | Ruang bawaan selalu diprioritaskan di atas parameter `room`                                                                      | Kesalahan prioritas konfigurasi | Parameter `room` diprioritaskan pada halaman _recall_                                                            |
-| D-08 | Kolaborasi | Mode ikut tidak pernah menyelaraskan langkah                                                         | _Wizard_ berbagi satu URL; atribut `step` didukung protokol tetapi tidak pernah diisi klien                                      | Fitur tidak lengkap             | Penyiaran dan penerapan `step`; langkah disimpan pada _store_ agar setiap `viewport_update` membawanya           |
+| D-08 | Kolaborasi | Mode ikut tidak pernah menyelaraskan langkah                                                         | Alur pengisian berbagi satu URL; atribut `step` didukung protokol tetapi tidak pernah diisi klien                                      | Fitur tidak lengkap             | Penyiaran dan penerapan `step`; langkah disimpan pada _store_ agar setiap `viewport_update` membawanya           |
 | D-09 | Kolaborasi | Umpan aktivitas menampilkan jenis pencarian, bukan waktu makan                                       | `meal_add` mengirim `"food"`/`"drink"` pada medan `meal_type`                                                                    | Pelanggaran kontrak pesan       | Mengirim nama waktu makan yang sebenarnya                                                                        |
 | D-10 | Kolaborasi | Indikator "sedang mencari" saling tumpang tindih                                                     | Peserta yang sedang mengikuti tetap menyiarkan pencariannya                                                                      | Inkonsistensi antar-halaman     | Penyiaran ditahan saat mode ikut aktif                                                                           |
 | D-11 | Kolaborasi | _Viewer_ masih dapat mengirim pesan mutasi pada jeda _handshake_                                     | Peran kosong dianggap "boleh"                                                                                                    | Celah otorisasi                 | Penerapan prinsip _fail-closed_: peran kosong berarti tolak                                                      |
@@ -1767,11 +1770,11 @@ Selain pengujian kotak-hitam berbasis kebutuhan, dilakukan penelusuran alur _end
 | Pelanggaran kontrak/konsistensi         | 2 (D-09, D-10)                   | 18,2%      |
 | Integritas data                         | 1 (D-03)                         | 9,1%       |
 
-Temuan yang layak dibahas: hampir separuh cacat tergolong **kehilangan data senyap atau kebuntuan alur** — jenis cacat yang tidak menimbulkan pesan galat apa pun sehingga tidak terdeteksi oleh pemeriksaan otomatis maupun oleh pengguna yang tidak membandingkan hasil dengan harapannya. Hal ini menunjukkan bahwa untuk sistem dengan keadaan berlapis (keadaan lokal _wizard_, keadaan tersimpan di peramban, dan keadaan bersama di server), **penelusuran alur end-to-end tetap diperlukan** dan tidak tergantikan oleh pemeriksaan tipe maupun proses _build_ yang berhasil.
+Temuan yang layak dibahas: hampir separuh cacat tergolong **kehilangan data senyap atau kebuntuan alur** — jenis cacat yang tidak menimbulkan pesan galat apa pun sehingga tidak terdeteksi oleh pemeriksaan otomatis maupun oleh pengguna yang tidak membandingkan hasil dengan harapannya. Hal ini menunjukkan bahwa untuk sistem dengan keadaan berlapis (keadaan lokal alur pengisian, keadaan tersimpan di peramban, dan keadaan bersama di server), **penelusuran alur end-to-end tetap diperlukan** dan tidak tergantikan oleh pemeriksaan tipe maupun proses _build_ yang berhasil.
 
 ## 4.4 Hasil Pengujian Kinerja
 
-**Tabel 4.10 Hasil pengujian kinerja real-time**
+**Tabel 4.11 Hasil pengujian kinerja _real-time_**
 
 `[⚠ ISI SETELAH PENGUJIAN — jangan mengisi dengan angka perkiraan]`
 
@@ -1804,7 +1807,7 @@ Temuan yang layak dibahas: hampir separuh cacat tergolong **kehilangan data seny
 
 ## 4.5 Hasil Pengujian Penerimaan Pengguna
 
-**Tabel 4.11 Karakteristik responden UAT**
+**Tabel 4.12 Karakteristik responden UAT**
 
 `[⚠ ISI SETELAH PENGUJIAN]`
 
@@ -1815,7 +1818,7 @@ Temuan yang layak dibahas: hampir separuh cacat tergolong **kehilangan data seny
 | Peran uji                         | Responden / Pendamping / Admin |        |            |
 | Pengalaman aplikasi survei daring | Pernah / Belum pernah          |        |            |
 
-**Tabel 4.12 Hasil kuesioner SUS**
+**Tabel 4.13 Hasil kuesioner SUS**
 
 `[⚠ ISI SETELAH PENGUJIAN]`
 
@@ -1874,7 +1877,7 @@ Sistem berhasil dibangun dengan alur enam langkah yang memetakan metode lintasan
 
 ### 4.7.2 Menjawab RM-2 — Kolaborasi Real-Time dan Kontrol Peran _Fail-Closed_
 
-Persoalan inti yang ditemukan adalah bahwa mekanisme _follow_ konvensional — yang memantulkan _path_ dan posisi gulir — **tidak memadai** untuk _wizard_ pada aplikasi satu halaman, karena seluruh langkah berbagi satu URL. Solusi yang diterapkan memperluas unsur "lokasi" dalam kerangka _workspace awareness_ (Gutwin & Greenberg, 2002) menjadi **posisi dalam alur kerja** melalui atribut `step` pada setiap pesan _viewport_, dilengkapi kanvas penunjuk foto porsi dan obrolan kursor.
+Persoalan inti yang ditemukan adalah bahwa mekanisme _follow_ konvensional — yang memantulkan _path_ dan posisi gulir — **tidak memadai** untuk alur pengisian pada aplikasi satu halaman, karena seluruh langkah berbagi satu URL. Solusi yang diterapkan memperluas unsur "lokasi" dalam kerangka _workspace awareness_ (Gutwin & Greenberg, 2002) menjadi **posisi dalam alur kerja** melalui atribut `step` pada setiap pesan _viewport_, dilengkapi kanvas penunjuk foto porsi dan obrolan kursor.
 
 Selain itu, model otorisasi tiga lapis berhasil diterapkan untuk menjawab **mengapa tiga lapis diperlukan padahal lapis server sudah otoritatif**. Lapis server menjamin keamanan data, tetapi tanpa lapis antarmuka (`inert`) dan lapis klien (_fail-closed_), peserta `viewer` akan menekan tombol lalu menerima galat beruntun. Cacat D-11 dan NF-10 memperlihatkan pentingnya prinsip _fail-closed_ sejak koneksi dibuka serta penyimpanan peran per-pengguna di sisi ruang agar tidak bergantung pada parameter URL.
 
@@ -1884,7 +1887,7 @@ Selain itu, model otorisasi tiga lapis berhasil diterapkan untuk menjawab **meng
 
 _Pipeline_ rekomendasi gizi pasca-laporan yang dibangun menempatkan LLM pada peran interpretasi naratif di atas angka deterministik tabel TKPI 2020 dan gramasi porsi BRIN, dibandingkan terhadap acuan AKG dinamis Permenkes RI Nomor 28 Tahun 2019 (berdasarkan jenis kelamin dan tanggal lahir responden). Tiga mekanisme mendukung reproduktibilitas dan auditabilitas: keluaran berkendala skema JSON dengan _temperature_ rendah; normalisasi dua lapis yang memperlakukan keluaran model sebagai masukan tidak tepercaya; serta penyimpanan hasil per-_submission_ yang sekaligus berfungsi sebagai jejak audit (model, token, latensi).
 
-Pada aspek evaluasi DS-II, pengujian sistem yang memadukan verifikasi kotak-hitam (92 kasus uji), penelusuran alur _end-to-end_ (menemukan sebelas cacat logika yang seluruhnya telah dimitigasi), pengukuran kinerja real-time WebSocket, evaluasi kebergunaan SUS, dan validasi pakar gizi BRIN disiapkan untuk membuktikan kesiapan sistem pada skenario penggunaan terbatas.
+Pada aspek evaluasi DS-II, pengujian sistem yang memadukan verifikasi kotak-hitam (92 kasus uji), penelusuran alur _end-to-end_ (menemukan sebelas cacat logika yang seluruhnya telah dimitigasi), pengukuran kinerja _real-time_ WebSocket, evaluasi kebergunaan SUS, dan validasi pakar gizi BRIN disiapkan untuk membuktikan kesiapan sistem pada skenario penggunaan terbatas.
 
 `[⚠ ISI SETELAH SELURUH PENGUJIAN SELESAI: rangkum tingkat keberhasilan kotak-hitam, hasil kinerja terhadap target NF, skor SUS dan predikatnya, serta penilaian pakar Subbab 4.6]`
 
@@ -1908,9 +1911,9 @@ Keputusan menggolongkan pesan kanvas sebagai pesan yang digerbangi peran patut d
 
 | Aspek                                     | ASA24                   | Intake24                      | myfood24                                             | Atlas Food                                                                                        |
 | ----------------------------------------- | ----------------------- | ----------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Pendampingan jarak jauh di dalam aplikasi | Tidak                   | Tidak                         | Tidak                                                | **Ya** (kolaborasi real-time)                                                                     |
+| Pendampingan jarak jauh di dalam aplikasi | Tidak                   | Tidak                         | Tidak                                                | **Ya** (kolaborasi _real-time_)                                                                     |
 | Kontrol peran sesi                        | —                       | —                             | —                                                    | **Tiga lapis, _fail-closed_**                                                                     |
-| Penyelarasan langkah _wizard_             | —                       | —                             | —                                                    | **Ya**                                                                                            |
+| Penyelarasan langkah pengisian             | —                       | —                             | —                                                    | **Ya**                                                                                            |
 | Penunjuk visual bersama pada foto porsi   | Tidak                   | Tidak                         | Tidak                                                | **Ya** (kanvas langsung, laser)                                                                   |
 | Umpan balik ke responden                  | Terbatas                | Terbatas                      | Ringkasan gizi                                       | **Rekomendasi LLM berkendala skema**                                                              |
 | Katalog porsi di luar alur survei         | Tidak ada               | Tidak ada                     | Tidak ada                                            | **Ada** (_Find Your Food_; API tanpa token, halaman web v1 memerlukan login)                      |
@@ -1937,14 +1940,14 @@ Perbandingan ini harus disampaikan secara berimbang: Atlas Food unggul pada dime
 
 | Rumusan | Kesimpulan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| RM-1    | Sistem survei R24J berbasis web berhasil dirancang dan dibangun dengan alur _wizard_ enam langkah, tiga tipe foto porsi _as served_ terpadu (`series`, `range`, dan `guide`), CMS anotasi poligon, perhitungan gizi deterministik (TKPI 2020 & gramasi BRIN) termasuk bahan tambahan, penyimpanan progres 24 jam, dan validasi ulang di server. `[⚠ TAMBAHKAN tingkat keberhasilan uji]`                                    |
-| RM-2    | Mekanisme kolaborasi real-time berbasis WebSocket berhasil diterapkan (kehadiran, kursor bersama, penyelarasan langkah `step`, mode ikut, kanvas foto porsi, dan obrolan kursor) disertai penegakan kontrol peran `owner`/`editor`/`viewer` tiga lapis secara _fail-closed_ sehingga pendamping tidak dapat mengubah data responden. `[⚠ TAMBAHKAN hasil uji & latensi]` |
+| RM-1    | Sistem survei R24J berbasis web berhasil dirancang dan dibangun dengan alur pengisian enam langkah, tiga tipe foto porsi _as served_ terpadu (`series`, `range`, dan `guide`), CMS anotasi poligon, perhitungan gizi deterministik (TKPI 2020 & gramasi BRIN) termasuk bahan tambahan, penyimpanan progres 24 jam, dan validasi ulang di server. `[⚠ TAMBAHKAN tingkat keberhasilan uji]`                                    |
+| RM-2    | Mekanisme kolaborasi _real-time_ berbasis WebSocket berhasil diterapkan (kehadiran, kursor bersama, penyelarasan langkah `step`, mode ikut, kanvas foto porsi, dan obrolan kursor) disertai penegakan kontrol peran `owner`/`editor`/`viewer` tiga lapis secara _fail-closed_ sehingga pendamping tidak dapat mengubah data responden. `[⚠ TAMBAHKAN hasil uji & latensi]` |
 | RM-3    | Generator rekomendasi gizi pasca-laporan berbasis LLM berkendala skema JSON berhasil diintegrasikan mengacu pada AKG dinamis PMK No. 28 Tahun 2019 dengan penyimpanan hasil dan jejak audit (model, token, latensi), serta `[⚠ ISI hasil uji kotak-hitam 92 kasus, skor SUS, dan penilaian pakar BRIN]`.                                                                                                                                                                                                       |
 
-**Kesimpulan umum.** Penelitian ini menunjukkan bahwa tantangan klasik R24J mandiri (beban kognitif estimasi porsi, ketiadaan pendampingan langsung, dan bias pengukuran asupan gizi) dapat diatasi secara komprehensif melalui sinergi tiga pilar utama:
+**Kesimpulan umum.** Penelitian ini menunjukkan bahwa tantangan klasik R24J mandiri (beban kognitif estimasi porsi, ketiadaan pendampingan langsung, dan bias pengukuran asupan gizi) dapat diatasi melalui tiga komponen utama berikut:
 
 1. **Metode _Recall_ Terstruktur & Estimasi Porsi Visual:** Alur enam langkah terpandu metode lintasan berganda dengan penaksiran porsi visual foto _as served_ bertipe _series_, _range_, dan _guide images_ (gramasi BRIN × gizi TKPI 2020).
-2. **Kolaborasi Real-Time Multi-Peran:** Pendampingan jarak jauh interaktif via WebSocket hub dengan penyelarasan langkah alur kerja (_wizard step synchronization_), mode ikut (_follow mode_), obrolan kursor, kanvas anotasi langsung ternormalisasi, serta penegakan hak akses tiga lapis _fail-closed_ (_owner_, _editor_, _viewer_).
+2. **Kolaborasi Real-Time Multi-Peran:** Pendampingan jarak jauh interaktif via WebSocket hub dengan penyelarasan langkah pengisian (atribut `step`), mode ikut (_follow mode_), obrolan kursor, kanvas anotasi langsung ternormalisasi, serta penegakan hak akses tiga lapis _fail-closed_ (_owner_, _editor_, _viewer_).
 3. **Rekomendasi Hasil Berbasis LLM:** Pemisahan tegas antara komputasi gizi makro deterministik berbasis Tabel Komposisi Pangan Indonesia (TKPI) 2020 dengan generasi interpretasi naratif rekomendasi berbasis Large Language Model berkendala skema JSON terstruktur mengacu pada AKG PMK No. 28 Tahun 2019.
 
 ## 5.2 Saran
@@ -1957,7 +1960,7 @@ Perbandingan ini harus disampaikan secara berimbang: Atlas Food unggul pada dime
 4. **Integrasi penguncian entitas ke portal admin (F-22).** `LockManager`, tipe pesan `db_edit_*`, dan komponen `LockIndicator` sudah tersedia tetapi belum terhubung. Menyematkan `CollabSession` pada rute admin dan mengirim `db_edit_start` saat formulir dibuka akan melengkapi kebutuhan ini dengan pekerjaan yang relatif kecil, karena seluruh lapis pendukungnya sudah ada.
 5. **Pengujian otomatis.** Sisi layanan telah memiliki enam berkas uji (uji asap perutean, anotasi, _hub_ dan konkurensi kolaborasi, pembersihan kueri pencarian, serta _middleware_), tetapi belum terdapat berkas uji pada sisi antarmuka, dan belum ada uji untuk idempotensi pengiriman. Disarankan menambahkan uji unit untuk `SyncEngine` dan jalur idempotensi `local_id`, uji unit untuk mesin keadaan `useRecallSession` dan perutean pesan kolaborasi, serta uji _end-to-end_ berbasis Playwright agar cacat sejenis D-01 hingga D-08 terdeteksi otomatis.
 6. **Privasi data pada layanan LLM.** Laporan dikirim ke penyedia pihak ketiga. Disarankan menganonimkan nama responden sebelum pengiriman, atau mengevaluasi penggunaan model yang dijalankan secara lokal.
-7. **Pembersihan rute lama.** Terdapat rute _wizard_ versi terdahulu yang tidak tertaut dari mana pun namun masih dapat dibuka langsung dan berperilaku berbeda; disarankan dihapus atau dialihkan.
+7. **Pembersihan rute lama.** Terdapat rute alur pengisian versi terdahulu yang tidak tertaut dari mana pun namun masih dapat dibuka langsung dan berperilaku berbeda; disarankan dihapus atau dialihkan.
 8. **Pengembangan kapabilitas luring (_offline-first_ PWA).** Sistem versi ini beroperasi secara daring penuh (_strictly online-only_). Pada pengembangan lanjutan, sistem dapat ditingkatkan dengan kapabilitas luring berbasis _Progressive Web App_ (PWA) dan antrean sinkronisasi lokal (IndexedDB) agar pengumpulan data di wilayah dengan konektivitas buruk dapat tetap berjalan tanpa kehilangan data.
 9. **Pembukaan katalog dan kontrol peran.** Mengeluarkan `/find-food` dari rute terlindung agar katalog benar-benar publik (catatan pada Subbab 4.1.4), serta menambahkan kontrol antarmuka bagi pemilik ruang untuk mengubah peran peserta selama sesi (F-44), yang lapis layanannya sudah tersedia.
 10. **Persistensi kanvas.** Coretan kini hanya hidup di memori ruang dan hilang saat layanan dimulai ulang. Bila kelak dibutuhkan sebagai bukti proses pendampingan, coretan dapat disimpan terpisah dari laporan, dengan persetujuan responden.
@@ -1967,7 +1970,7 @@ Perbandingan ini harus disampaikan secara berimbang: Atlas Food unggul pada dime
 ### 5.2.2 Saran Penelitian Lanjutan
 
 1. **Validasi gizi terhadap standar emas.** Membandingkan estimasi asupan sistem dengan metode penimbangan makanan (_weighed food record_) atau _doubly labelled water_, sebagaimana dilakukan pada Intake24 (Foster et al., 2019).
-2. **Eksperimen efektivitas pendampingan.** Menguji hipotesis bahwa pendampingan real-time menurunkan proporsi `missing_foods` dan proporsi porsi yang diisi manual, menggunakan rancangan antar-subjek dua kelompok. Seluruh variabel terikatnya sudah terekam sistem.
+2. **Eksperimen efektivitas pendampingan.** Menguji hipotesis bahwa pendampingan _real-time_ menurunkan proporsi `missing_foods` dan proporsi porsi yang diisi manual, menggunakan rancangan antar-subjek dua kelompok. Seluruh variabel terikatnya sudah terekam sistem.
 3. **Evaluasi mendalam keluaran LLM.** Melibatkan panel ahli gizi berjumlah lebih besar dan sampel laporan yang lebih beragam, termasuk pengujian terhadap laporan ekstrem (asupan sangat rendah atau sangat tinggi) untuk menguji keamanan rekomendasi.
 4. **Penerapan pada populasi khusus.** Menguji kebergunaan sistem pada kelompok lanjut usia dan kelompok dengan literasi digital rendah, yang justru paling membutuhkan pendampingan.
 5. **Estimasi porsi berbantu penglihatan komputer.** Mengembangkan anotasi otomatis untuk mengurangi beban pengelolaan aset foto porsi.
@@ -2062,8 +2065,8 @@ Thirunavukarasu, A. J., Ting, D. S. J., Elangovan, K., Gutierrez, L., Tan, T. F.
 
 | Fungsi                                                | Berkas                                                                                                                           |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Mesin keadaan _wizard_                                | `internal/domain/recall/hooks/useRecallSession.ts`                                                                               |
-| Kerangka _wizard_ + sinkronisasi langkah              | `internal/domain/recall/components/RecallWizard.tsx`                                                                             |
+| Mesin keadaan alur pengisian                                | `internal/domain/recall/hooks/useRecallSession.ts`                                                                               |
+| Kerangka alur pengisian + sinkronisasi langkah              | `internal/domain/recall/components/RecallWizard.tsx`                                                                             |
 | Langkah 1–6                                           | `internal/domain/recall/components/Step1SelectMeal.tsx` … `Step6Result.tsx`                                                      |
 | Persistensi sesi                                      | `internal/domain/recall/services/recallStorage.ts`                                                                               |
 | Perhitungan gizi                                      | `internal/domain/recall/utils/nutrients.ts`                                                                                      |
@@ -2142,15 +2145,15 @@ Berkas pada paruh atas tabel berada di repositori antarmuka (`atlas_food_fronten
 
 ## Lampiran E — Tangkapan Layar Sistem
 
-`[⚠ LAMPIRKAN minimal: (1) halaman login, (2) daftar survei aktif, (3) enam layar wizard, (4) bilah kolaborasi dengan avatar kehadiran, (5) kursor peserta lain, (6) modal berbagi undangan, (7) tampilan mode viewer terkunci, (8) panel AI empat keadaan, (9) halaman ringkasan akhir, (10) dasbor admin, (11) editor anotasi, (12) daftar submission, (14) kanvas langsung di atas foto porsi, (15) obrolan kursor, (16) katalog Find Your Food mode series dan range, (17) halaman profil dan riwayat laporan]`
+`[⚠ LAMPIRKAN minimal: (1) halaman login, (2) daftar survei aktif, (3) enam layar alur pengisian, (4) bilah kolaborasi dengan avatar kehadiran, (5) kursor peserta lain, (6) modal berbagi undangan, (7) tampilan mode viewer terkunci, (8) panel AI empat keadaan, (9) halaman ringkasan akhir, (10) dasbor admin, (11) editor anotasi, (12) daftar submission, (14) kanvas langsung di atas foto porsi, (15) obrolan kursor, (16) katalog Find Your Food mode series dan range, (17) halaman profil dan riwayat laporan]`
 
 ## Lampiran F — Kode Sumber Terpilih
 
-`[⚠ LAMPIRKAN potongan kode kunci sesuai permintaan pembimbing — umumnya: mesin keadaan wizard, penanganan viewport_update di hub, penegakan peran tiga lapis, pipeline analisis LLM]`
+`[⚠ LAMPIRKAN potongan kode kunci sesuai permintaan pembimbing — umumnya: mesin keadaan alur pengisian, penanganan viewport_update di hub, penegakan peran tiga lapis, pipeline analisis LLM]`
 
 ---
 
-_Draf ini disusun berdasarkan pembacaan langsung kode sumber sistem Atlas Food. Seluruh nilai konfigurasi, nama endpoint, struktur data, dan perilaku sistem yang disebutkan dapat diverifikasi pada berkas yang dirujuk di Lampiran A._
+_Draf ini disusun berdasarkan pembacaan langsung kode sumber sistem Atlas Food. Seluruh nilai konfigurasi, nama _endpoint_, struktur data, dan perilaku sistem yang disebutkan dapat diverifikasi pada berkas yang dirujuk di Lampiran A._
 
 # PEDOMAN FORMAT DAN TATA TULIS SKRIPSI
 
