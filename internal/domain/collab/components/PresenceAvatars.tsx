@@ -1,19 +1,20 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Eye, MoreHorizontal } from "lucide-react";
+import { Eye, MoreHorizontal, Pencil } from "lucide-react";
 import { useCollabStore } from "../store/collabStore";
 import { cn } from "@/internal/lib/cn";
 
 type Props = {
   onFollow?: (userId: string) => void;
   onUnfollow?: () => void;
+  onUpdateRole?: (userId: string, newRole: "editor" | "viewer") => void;
 };
 
 /**
- * Presence stack ala Figma: klik avatar → menu Follow / Stop following.
+ * Presence stack ala Figma: klik avatar → menu Follow / Stop following (+ ubah izin untuk owner).
  */
-export function PresenceAvatars({ onFollow, onUnfollow }: Props) {
+export function PresenceAvatars({ onFollow, onUnfollow, onUpdateRole }: Props) {
   const users = useCollabStore((s) => s.users);
   const selfUserId = useCollabStore((s) => s.selfUserId);
   const followingUserId = useCollabStore((s) => s.followingUserId);
@@ -117,6 +118,29 @@ export function PresenceAvatars({ onFollow, onUnfollow }: Props) {
                         Follow
                       </button>
                     )}
+                    {onUpdateRole && u.roomRole !== "owner" ? (
+                      <button
+                        type="button"
+                        className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-xs text-text-primary hover:bg-surface-alt cursor-pointer border-none bg-transparent font-sans"
+                        onClick={() => {
+                          const nextRole = u.roomRole === "editor" ? "viewer" : "editor";
+                          onUpdateRole(u.userId, nextRole);
+                          setMenuUserId(null);
+                        }}
+                      >
+                        {u.roomRole === "editor" ? (
+                          <>
+                            <Eye className="h-3.5 w-3.5 text-warning" />
+                            Ubah ke Can view
+                          </>
+                        ) : (
+                          <>
+                            <Pencil className="h-3.5 w-3.5 text-primary" />
+                            Ubah ke Can edit
+                          </>
+                        )}
+                      </button>
+                    ) : null}
                     <p className="m-0 px-2 py-1.5 text-[10px] text-text-muted flex items-center gap-1">
                       <MoreHorizontal className="h-3 w-3" />
                       Mirror viewport seperti Figma

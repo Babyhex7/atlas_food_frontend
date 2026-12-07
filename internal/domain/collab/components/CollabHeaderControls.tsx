@@ -28,8 +28,17 @@ export function CollabHeaderControls({ className }: { className?: string }) {
   const mounted = useIsMounted();
 
   const loginHref = useLoginHref();
-  const { roomId, status, enableCollab, leaveRoom, canStart, followUser, unfollow, isViewer } =
-    useCollab();
+  const {
+    roomId,
+    status,
+    enableCollab,
+    leaveRoom,
+    canStart,
+    followUser,
+    unfollow,
+    updateUserRole,
+    isViewer,
+  } = useCollab();
 
   const feedOpen = useCollabStore((s) => s.feedOpen);
   const setFeedOpen = useCollabStore((s) => s.setFeedOpen);
@@ -99,7 +108,11 @@ export function CollabHeaderControls({ className }: { className?: string }) {
         </button>
       ) : null}
 
-      <PresenceAvatars onFollow={followUser} onUnfollow={unfollow} />
+      <PresenceAvatars
+        onFollow={followUser}
+        onUnfollow={unfollow}
+        onUpdateRole={updateUserRole}
+      />
 
       {connecting ? (
         <span className="hidden items-center gap-1.5 text-[11px] text-text-muted sm:inline-flex">

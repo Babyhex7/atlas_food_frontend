@@ -12,6 +12,12 @@ import { useState } from "react";
 import Link from "next/link";
 import type { FoodSearchResult } from "@/internal/types/food.types";
 import { isGuideType, isRangeType, isSeriesType } from "@/internal/lib/image";
+import {
+  useCollab,
+  VIEWER_LOCK_CLASS,
+  VIEWER_LOCK_HINT,
+  viewerLockLinkProps,
+} from "@/internal/domain/collab";
 
 type ViewMode = "grid" | "list";
 
@@ -20,6 +26,7 @@ export default function CategoryFoodsPage() {
   const router = useRouter();
   const categoryCode = params.code as string;
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const { isViewer } = useCollab();
 
   const { data: categories = [] } = useQuery({
     queryKey: ["public-categories"],
@@ -107,12 +114,14 @@ export default function CategoryFoodsPage() {
               <div className="flex rounded-lg border border-border overflow-hidden">
                 <button
                   type="button"
+                  disabled={isViewer}
                   onClick={() => setViewMode("grid")}
                   className={cn(
                     "p-2 transition-colors",
                     viewMode === "grid"
                       ? "bg-primary text-white"
-                      : "bg-surface text-text-muted hover:bg-surface-alt"
+                      : "bg-surface text-text-muted hover:bg-surface-alt",
+                    isViewer && "opacity-50 cursor-not-allowed"
                   )}
                   aria-label="Tampilan grid"
                   aria-pressed={viewMode === "grid"}
@@ -121,12 +130,14 @@ export default function CategoryFoodsPage() {
                 </button>
                 <button
                   type="button"
+                  disabled={isViewer}
                   onClick={() => setViewMode("list")}
                   className={cn(
                     "p-2 transition-colors",
                     viewMode === "list"
                       ? "bg-primary text-white"
-                      : "bg-surface text-text-muted hover:bg-surface-alt"
+                      : "bg-surface text-text-muted hover:bg-surface-alt",
+                    isViewer && "opacity-50 cursor-not-allowed"
                   )}
                   aria-label="Tampilan list"
                   aria-pressed={viewMode === "list"}
@@ -136,6 +147,12 @@ export default function CategoryFoodsPage() {
               </div>
             </div>
           </div>
+
+          {isViewer && (
+            <p className="mb-4 mt-0 rounded-lg border border-warning-border bg-warning-light px-3 py-2 text-xs text-warning">
+              {VIEWER_LOCK_HINT}
+            </p>
+          )}
 
           {/* Loading */}
           {isLoading && (
@@ -156,7 +173,12 @@ export default function CategoryFoodsPage() {
 
           {/* Grid view — FoodPhotoCard */}
           {!isLoading && foods.length > 0 && viewMode === "grid" && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            <div
+              className={cn(
+                "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4",
+                isViewer && VIEWER_LOCK_CLASS
+              )}
+            >
               {foods.map((food) => (
                 <FoodPhotoCard key={food.id} food={food} />
               ))}
@@ -170,7 +192,14 @@ export default function CategoryFoodsPage() {
                 <Link
                   key={food.id}
                   href={`/find-food/${food.id}`}
-                  className="flex items-center gap-4 p-4 rounded-xl border-[1.5px] border-border bg-surface no-underline transition-base hover:border-primary-border hover:shadow-md hover:-translate-y-px"
+                  {...viewerLockLinkProps(isViewer)}
+                  onClick={(e) => {
+                    if (isViewer) e.preventDefault();
+                  }}
+                  className={cn(
+                    "flex items-center gap-4 p-4 rounded-xl border-[1.5px] border-border bg-surface no-underline transition-base hover:border-primary-border hover:shadow-md hover:-translate-y-px",
+                    isViewer && VIEWER_LOCK_CLASS
+                  )}
                 >
                   <div className="w-12 h-12 rounded-lg bg-primary-light flex items-center justify-center text-xl shrink-0 overflow-hidden">
                     {food.category?.icon

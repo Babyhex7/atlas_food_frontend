@@ -341,8 +341,27 @@ export function routeCollabMessage(msg: CollabIncomingMessage) {
     case "user_role_updated": {
       const targetUserId = String(payload.target_user_id ?? msg.user_id ?? "");
       const newRole = String(payload.new_role ?? "");
-      if (targetUserId && targetUserId === store.selfUserId && newRole) {
-        store.setSelfRoomRole(newRole as any);
+      if (targetUserId && newRole) {
+        if (targetUserId === store.selfUserId) {
+          store.setSelfRoomRole(newRole as any);
+          // Bersihkan invite lama agar refresh tidak mengirim token usang
+          if (typeof window !== "undefined") {
+            if (msg.room_id) {
+              window.sessionStorage.removeItem(`collab:invite:${msg.room_id}`);
+            }
+            const url = new URL(window.location.href);
+            if (url.searchParams.has("invite")) {
+              url.searchParams.delete("invite");
+              const qs = url.searchParams.toString();
+              window.history.replaceState(null, "", `${url.pathname}${qs ? `?${qs}` : ""}`);
+            }
+          }
+        }
+        // Perbarui badge role peserta di daftar presence secara langsung
+        const nextUsers = store.users.map((u) =>
+          u.userId === targetUserId ? { ...u, roomRole: newRole } : u
+        );
+        store.setUsers(nextUsers);
       }
       break;
     }

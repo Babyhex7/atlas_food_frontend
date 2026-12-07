@@ -13,6 +13,7 @@ import { getRecallSession } from "../services/recallStorage";
 import {
   CollabHeaderControls,
   CollabStatusStrip,
+  ViewerLock,
   useCollab,
   useCollabStore,
 } from "@/internal/domain/collab";
@@ -181,7 +182,7 @@ export function RecallWizard({ guest = false }: WizardProps) {
   // tanpa broadcast `step`, follower ikut ke halaman recall tapi tetap terpaku di
   // langkah miliknya sendiri. Field `step` sudah didukung protokol viewport_update
   // di backend, di sini tinggal diisi dan dipakai.
-  const { send, isConnected, isFollowing } = useCollab();
+  const { send, isConnected, isFollowing, isViewer } = useCollab();
   const leaderStep = useCollabStore((s) => s.leaderViewport?.step);
   const setLocalStep = useCollabStore((s) => s.setLocalStep);
 
@@ -262,7 +263,7 @@ export function RecallWizard({ guest = false }: WizardProps) {
                 icon={isFinalStep ? Send : ArrowRight}
                 iconPosition="right"
                 onClick={handleHeaderNext}
-                disabled={!canContinueHeader}
+                disabled={!canContinueHeader || isViewer}
                 className="shrink-0"
               >
                 {isFinalStep ? "Kirim" : "Lanjut"}
@@ -405,81 +406,83 @@ export function RecallWizard({ guest = false }: WizardProps) {
 
         {/* ── Main ─────────────────────────────────────────────────────────── */}
         <main ref={mainRef} className="min-w-0 flex-1 overflow-y-auto">
-          {currentStep === "select_meal" && (
-            <Step1SelectMeal
-              mealType={session.current_meal.type}
-              mealTime={session.current_meal.time}
-              mealOptions={mealOptions}
-              onMealTypeChange={setMealType}
-              onMealTimeChange={setMealTime}
-              onContinue={nextStep}
-              onBack={() => router.push("/surveys")}
-              hasExistingMeals={session.meals.length > 0}
-              existingMealsCount={session.meals.length}
-              onGoToReview={() => goToStep("review")}
-            />
-          )}
+          <ViewerLock hint={false}>
+            {currentStep === "select_meal" && (
+              <Step1SelectMeal
+                mealType={session.current_meal.type}
+                mealTime={session.current_meal.time}
+                mealOptions={mealOptions}
+                onMealTypeChange={setMealType}
+                onMealTimeChange={setMealTime}
+                onContinue={nextStep}
+                onBack={() => router.push("/surveys")}
+                hasExistingMeals={session.meals.length > 0}
+                existingMealsCount={session.meals.length}
+                onGoToReview={() => goToStep("review")}
+              />
+            )}
 
-          {currentStep === "add_food" && (
-            <Step2AddFood
-              mealType={session.current_meal.type || "waktu makan ini"}
-              addedFoods={foods}
-              missingFoods={session.missing_foods}
-              onAddFood={addFood}
-              onRemoveFood={removeFood}
-              onAddMissing={addMissingFood}
-              onRemoveMissing={removeMissingFood}
-              onContinue={() => {
-                if (foods.length === 0 && session.missing_foods.length > 0) {
-                  goToStep("review");
-                } else {
-                  nextStep();
-                }
-              }}
-              onBack={prevStep}
-            />
-          )}
+            {currentStep === "add_food" && (
+              <Step2AddFood
+                mealType={session.current_meal.type || "waktu makan ini"}
+                addedFoods={foods}
+                missingFoods={session.missing_foods}
+                onAddFood={addFood}
+                onRemoveFood={removeFood}
+                onAddMissing={addMissingFood}
+                onRemoveMissing={removeMissingFood}
+                onContinue={() => {
+                  if (foods.length === 0 && session.missing_foods.length > 0) {
+                    goToStep("review");
+                  } else {
+                    nextStep();
+                  }
+                }}
+                onBack={prevStep}
+              />
+            )}
 
-          {currentStep === "portion" && (
-            <Step3Portion
-              foods={foods}
-              foodIndex={session.portion_food_index}
-              portionNextRef={portionNextRef}
-              onPortionSelected={setPortion}
-              onFoodIndexChange={setPortionFoodIndex}
-              onContinue={nextStep}
-              onBack={prevStep}
-            />
-          )}
+            {currentStep === "portion" && (
+              <Step3Portion
+                foods={foods}
+                foodIndex={session.portion_food_index}
+                portionNextRef={portionNextRef}
+                onPortionSelected={setPortion}
+                onFoodIndexChange={setPortionFoodIndex}
+                onContinue={nextStep}
+                onBack={prevStep}
+              />
+            )}
 
-          {currentStep === "additional" && (
-            <Step4Additional
-              foods={foods}
-              onSetAdditionals={setAdditionals}
-              onContinue={nextStep}
-              onBack={prevStep}
-            />
-          )}
+            {currentStep === "additional" && (
+              <Step4Additional
+                foods={foods}
+                onSetAdditionals={setAdditionals}
+                onContinue={nextStep}
+                onBack={prevStep}
+              />
+            )}
 
-          {currentStep === "review" && (
-            <Step5Review
-              session={session}
-              submitRef={submitRef}
-              onSubmitted={(submissionId) => {
-                setSubmissionId(submissionId);
-                router.push(`/surveys/${accessToken}/done`);
-              }}
-              onBack={prevStep}
-              onEditPortions={() => goToStep("portion")}
-              onAddMealTime={() => goToStep("select_meal")}
-            />
-          )}
+            {currentStep === "review" && (
+              <Step5Review
+                session={session}
+                submitRef={submitRef}
+                onSubmitted={(submissionId) => {
+                  setSubmissionId(submissionId);
+                  router.push(`/surveys/${accessToken}/done`);
+                }}
+                onBack={prevStep}
+                onEditPortions={() => goToStep("portion")}
+                onAddMealTime={() => goToStep("select_meal")}
+              />
+            )}
 
-          {currentStep === "done" && (
-            <div className="flex h-64 items-center justify-center">
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-            </div>
-          )}
+            {currentStep === "done" && (
+              <div className="flex h-64 items-center justify-center">
+                <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+              </div>
+            )}
+          </ViewerLock>
         </main>
       </div>
     </div>
