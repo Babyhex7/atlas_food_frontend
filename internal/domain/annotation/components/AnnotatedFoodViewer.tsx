@@ -16,6 +16,8 @@ type AnnotatedFoodViewerProps = {
   showLabels?: boolean;
   /** ID area yang sedang disorot/dipilih dari komponen luar (misal chip list) */
   selectedAreaId?: string | null;
+  /** Override warna garis & indikator hover (misal berdasarkan tipe foto: series/guide/range) */
+  highlightColor?: string;
   onAreaSelect?: (area: FoodImage["areas"][number]) => void;
 };
 
@@ -29,6 +31,7 @@ export function AnnotatedFoodViewer({
   visiblePolygons = true,
   showLabels = true,
   selectedAreaId = null,
+  highlightColor,
   onAreaSelect,
 }: AnnotatedFoodViewerProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -100,7 +103,7 @@ export function AnnotatedFoodViewer({
           )}
 
           {areas.map((area, index) => {
-            const color = areaColor(index);
+            const color = highlightColor ?? areaColor(index);
             // Mode overlay: menyala saat kursor hover di atas makanan atau saat porsi dipilih dari tombol
             const isSelected = area.id === selectedAreaId || area.id === activeId;
             const isHot = overlay ? area.id === transientId : hoverId === area.id || isSelected;
@@ -167,7 +170,7 @@ export function AnnotatedFoodViewer({
 
               if (!isLabelVisible) return null;
 
-              const color = areaColor(index);
+              const color = highlightColor ?? areaColor(index);
               const labelText =
                 area.weight_gram != null && area.weight_gram > 0
                   ? `${area.name} (${area.weight_gram}g)`
@@ -219,14 +222,17 @@ export function AnnotatedFoodViewer({
               <span
                 className="w-2.5 h-2.5 rounded-full"
                 style={{
-                  backgroundColor: areaColor(
-                    Math.max(0, areas.findIndex((a) => a.id === highlighted.id))
-                  ),
+                  backgroundColor:
+                    highlightColor ??
+                    areaColor(Math.max(0, areas.findIndex((a) => a.id === highlighted.id))),
                 }}
               />
               <span>{highlighted.name}</span>
               {highlighted.weight_gram != null && highlighted.weight_gram > 0 && (
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-primary text-white font-bold">
+                <span
+                  className="text-[11px] px-2 py-0.5 rounded-full text-white font-bold"
+                  style={{ backgroundColor: highlightColor ?? "var(--color-primary)" }}
+                >
                   {highlighted.weight_gram} g
                 </span>
               )}

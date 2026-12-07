@@ -10,6 +10,7 @@ type AnnotationHoverOverlayProps = {
   foodId?: string | null;
   visiblePolygons?: boolean;
   selectedAreaId?: string | null;
+  highlightColor?: string;
   onAreaSelect?: (area: FoodImage["areas"][number]) => void;
   onLoadedAreas?: (areas: FoodImage["areas"]) => void;
 };
@@ -22,6 +23,7 @@ export function AnnotationHoverOverlay({
   foodImageId,
   visiblePolygons = true,
   selectedAreaId,
+  highlightColor,
   onAreaSelect,
   onLoadedAreas,
 }: AnnotationHoverOverlayProps) {
@@ -46,6 +48,7 @@ export function AnnotationHoverOverlay({
       overlay
       visiblePolygons={visiblePolygons}
       selectedAreaId={selectedAreaId}
+      highlightColor={highlightColor}
       onAreaSelect={onAreaSelect}
     />
   );

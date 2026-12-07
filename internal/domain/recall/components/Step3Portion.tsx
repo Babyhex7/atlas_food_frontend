@@ -660,6 +660,7 @@ export function Step3Portion({
                   foodImageId={effectiveFoodImageId}
                   foodId={currentFoodId}
                   selectedAreaId={selectedAreaId}
+                  highlightColor={isRange ? "#059669" : isGuide ? "#D97706" : "#2563EB"}
                   onAreaSelect={handleAreaSelect}
                   onLoadedAreas={setCurrentAreas}
                 />
