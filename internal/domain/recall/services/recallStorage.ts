@@ -1,4 +1,5 @@
 import type { RecallSession, RecallMealOption } from "../types/recall";
+import { getCurrentUserId } from "@/internal/lib/currentUser";
 
 const storageKey = "atlas-food-recall-session";
 // Progress recall bisa diisi bertahap sepanjang hari (mis. di HP, antar tab/app
@@ -8,6 +9,8 @@ const TTL_MS = 24 * 60 * 60 * 1000; // 24 jam
 
 type StoredEnvelope = {
   savedAt: number;
+  /** Id user pemilik sesi — satu browser bisa dipakai bergantian beberapa akun. */
+  owner?: string | null;
   session: RecallSession;
 };
 
@@ -17,7 +20,7 @@ function getStorage(): Storage | null {
 }
 
 export function saveRecallSession(session: RecallSession) {
-  const envelope: StoredEnvelope = { savedAt: Date.now(), session };
+  const envelope: StoredEnvelope = { savedAt: Date.now(), owner: getCurrentUserId(), session };
   getStorage()?.setItem(storageKey, JSON.stringify(envelope));
 }
 
@@ -32,10 +35,28 @@ export function getRecallSession() {
       clearRecallSession();
       return null;
     }
+    // Sesi milik akun lain di browser yang sama tidak boleh terbaca — tanpa ini
+    // akun kedua melanjutkan (dan bisa mengirim) recall milik akun pertama.
+    const currentUser = getCurrentUserId();
+    if (envelope.owner && currentUser && envelope.owner !== currentUser) {
+      return null;
+    }
     return envelope.session;
   } catch {
     clearRecallSession();
     return null;
+  }
+}
+
+/** Kapan sesi lokal terakhir disimpan (ms epoch); 0 bila tidak ada. */
+export function getRecallSessionSavedAt(): number {
+  const value = getStorage()?.getItem(storageKey);
+  if (!value) return 0;
+  try {
+    const envelope = JSON.parse(value) as StoredEnvelope;
+    return typeof envelope?.savedAt === "number" ? envelope.savedAt : 0;
+  } catch {
+    return 0;
   }
 }
 

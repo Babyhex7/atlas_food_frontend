@@ -6,8 +6,11 @@ import {
   Loader2, User, Shield, Camera, LogOut, Settings, Search,
   X, Upload, Image as ImageIcon, Eye, EyeOff, Lock, CheckCircle2,
   Info, ArrowRight, AlertCircle, ClipboardList, Calendar, Flame, Utensils,
-  ChevronRight, FileText, ZoomIn, ZoomOut, RotateCcw, Move,
+  ChevronRight, FileText, ZoomIn, ZoomOut, RotateCcw, Move, PencilLine,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { prepareEditSubmission } from "@/internal/domain/recall/services/recallLauncher";
+import { getApiErrorMessage } from "@/internal/pkg/utils/apiError";
 import { useAuth } from "../hooks/useAuth";
 import { useLogout } from "../hooks/useLogout";
 import { authRoles } from "../constants/authRoles";
@@ -610,6 +613,10 @@ function PasswordSuccessModal({ onClose }: { onClose: () => void }) {
 }
 
 function RecallHistorySection() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const [editing, setEditing] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
   const [submissions, setSubmissions] = useState<SurveySubmission[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -652,7 +659,27 @@ function RecallHistorySection() {
     return dateStr.includes(q) || idStr.includes(q) || energyStr.includes(q);
   });
 
+  // Buka laporan di wizard recall (mode edit, langsung ke langkah Tinjau).
+  // Hanya bisa selama periode survei masih berjalan — backend menolak bila
+  // survei sudah ditutup, dan pesannya ditampilkan apa adanya.
+  const handleEdit = async () => {
+    if (!detailData) return;
+    setEditing(true);
+    setEditError(null);
+    try {
+      const alias = user?.name?.trim() || user?.email?.split("@")[0] || "Responden";
+      const accessToken = await prepareEditSubmission(detailData, alias);
+      router.push(`/surveys/${accessToken}/recall`);
+    } catch (err) {
+      setEditError(
+        getApiErrorMessage(err, "Laporan ini tidak bisa diedit. Periode survei mungkin sudah berakhir.")
+      );
+      setEditing(false);
+    }
+  };
+
   const handleOpenDetail = async (id: string) => {
+    setEditError(null);
     setSelectedId(id);
     setLoadingDetail(true);
     setDetailData(null);
@@ -875,18 +902,49 @@ function RecallHistorySection() {
                 </div>
                 <div>
                   <h3 className="font-bold text-lg text-text-primary m-0">Detail Riwayat Recall</h3>
-                  <p className="text-xs text-text-muted m-0">ID: {selectedId}</p>
+                  <p className="text-xs text-text-muted m-0">
+                    ID: {selectedId}
+                    {detailData?.edited_at ? (
+                      <span className="ml-2 rounded-full bg-warning-light px-2 py-0.5 font-semibold text-warning">
+                        Diedit{" "}
+                        {new Date(detailData.edited_at.replace(" ", "T")).toLocaleDateString("id-ID", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </span>
+                    ) : null}
+                  </p>
                 </div>
               </div>
-              <button
-                onClick={() => setSelectedId(null)}
-                className="p-1 rounded-md text-text-muted hover:bg-surface-alt"
-              >
-                <X size={20} />
-              </button>
+              <div className="flex items-center gap-2">
+                {detailData && !loadingDetail ? (
+                  <button
+                    type="button"
+                    onClick={handleEdit}
+                    disabled={editing}
+                    className="btn btn-secondary btn-sm flex items-center gap-1.5"
+                  >
+                    {editing ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      <PencilLine size={14} />
+                    )}
+                    <span>Edit</span>
+                  </button>
+                ) : null}
+                <button
+                  onClick={() => setSelectedId(null)}
+                  aria-label="Tutup"
+                  className="p-1 rounded-md text-text-muted hover:bg-surface-alt"
+                >
+                  <X size={20} />
+                </button>
+              </div>
             </div>
 
             <div className="p-6 flex flex-col gap-6">
+              {editError ? <ErrorBanner message={editError} /> : null}
               {loadingDetail ? (
                 <div className="py-12 flex flex-col items-center justify-center gap-2 text-text-muted">
                   <Loader2 size={24} className="animate-spin text-primary" />
@@ -998,6 +1056,28 @@ function RecallHistorySection() {
                           </div>
                         </div>
                       ))}
+                    </div>
+                  ) : null}
+
+                  {Array.isArray(detailData.missing_foods) && detailData.missing_foods.length > 0 ? (
+                    <div className="flex flex-col gap-2">
+                      <h4 className="font-semibold text-text-primary text-sm m-0">
+                        Dicatat manual (tanpa nilai gizi)
+                      </h4>
+                      <div className="flex flex-wrap gap-2">
+                        {detailData.missing_foods.map((mf) => (
+                          <span
+                            key={mf.name}
+                            className="rounded-full border border-border bg-surface-alt px-3 py-1 text-xs text-text-secondary"
+                          >
+                            {mf.name}
+                            {mf.estimated_gram
+                              ? ` · ≈${mf.estimated_gram} ${mf.food_type === "drink" ? "ml" : "g"}`
+                              : ""}
+                            {mf.category_name ? ` · ${mf.category_name}` : ""}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   ) : null}
 

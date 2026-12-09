@@ -20,10 +20,16 @@ export type AdditionalItem = {
   source?: "recommendation" | "search" | "custom";
 };
 
-/** Makanan yang tidak ditemukan di DB */
+/** Makanan/minuman yang tidak ditemukan di DB (dicatat manual) */
 export type MissingFood = {
   name: string;
   description?: string;
+  /** Jenis kotak pencarian asal: menentukan satuan estimasi (g / ml). */
+  food_type?: "food" | "drink";
+  /** Estimasi berat (g) atau volume (ml) yang dikonsumsi. */
+  estimated_gram?: number;
+  category_id?: string;
+  category_name?: string;
 };
 
 /** Makanan yang ditambahkan user di Step 2 */
@@ -77,4 +83,9 @@ export type RecallSession = {
    * analisis gizi AI ke POST /ai/nutrition-analysis.
    */
   submission_id?: string;
+  /**
+   * Terisi saat recall dibuka dari Riwayat untuk diperbaiki. Kirim di Step 5
+   * menjadi PUT ke submission ini, bukan submission baru.
+   */
+  editing_submission_id?: string;
 };

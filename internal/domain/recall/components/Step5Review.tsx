@@ -15,7 +15,10 @@ import {
   UtensilsCrossed,
   Wheat,
 } from "lucide-react";
-import { submitSurvey } from "@/internal/domain/submission/services/submissionService";
+import {
+  submitSurvey,
+  updateMySubmission,
+} from "@/internal/domain/submission/services/submissionService";
 import type { CreateSubmissionRequest } from "@/internal/domain/submission/types/submission";
 import type { RecallSession, RecallFood, AdditionalItem } from "../types/recall";
 import { calcNutrientsForPortion } from "../utils/nutrients";
@@ -134,6 +137,7 @@ export function Step5Review({
   onAddMealTime,
   submitRef,
 }: Props) {
+  const isEditing = Boolean(session.editing_submission_id);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { send, isConnected } = useCollab();
@@ -178,7 +182,11 @@ export function Step5Review({
     setSubmitting(true);
     setError(null);
     try {
-      const result = await submitSurvey(buildSubmitPayload(session));
+      const payload = buildSubmitPayload(session);
+      // Dibuka dari Riwayat → perbarui laporan yang sama, jangan buat baru.
+      const result = session.editing_submission_id
+        ? await updateMySubmission(session.editing_submission_id, payload)
+        : await submitSurvey(payload);
       if (isConnected) {
         send("review_submit", { survey_id: session.survey_id });
       }
@@ -186,11 +194,16 @@ export function Step5Review({
       // analisis gizi AI karena endpoint-nya mewajibkan submission_id.
       onSubmitted(result.submission_id);
     } catch (e) {
-      setError(getApiErrorMessage(e, "Gagal mengirim. Silakan coba lagi."));
+      setError(
+        getApiErrorMessage(
+          e,
+          isEditing ? "Gagal menyimpan perubahan. Silakan coba lagi." : "Gagal mengirim. Silakan coba lagi."
+        )
+      );
     } finally {
       setSubmitting(false);
     }
-  }, [session, isConnected, send, onSubmitted]);
+  }, [session, isEditing, isConnected, send, onSubmitted]);
 
   useEffect(() => {
     if (submitRef) {
@@ -204,8 +217,12 @@ export function Step5Review({
   return (
     <StepShell>
       <StepHeader
-        title="Tinjau Laporan Recall"
-        subtitle="Rincian makanan dan perkiraan kandungan gizi berdasarkan data yang Anda isi."
+        title={isEditing ? "Ubah Laporan Recall" : "Tinjau Laporan Recall"}
+        subtitle={
+          isEditing
+            ? "Perbaiki isian yang salah, lalu simpan. Total gizi akan dihitung ulang."
+            : "Rincian makanan dan perkiraan kandungan gizi berdasarkan data yang Anda isi."
+        }
       />
 
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
@@ -290,14 +307,25 @@ export function Step5Review({
                 Dicatat manual · tanpa nilai gizi
               </span>
               <div className="flex flex-wrap gap-2">
-                {session.missing_foods.map((mf) => (
-                  <span
-                    key={mf.name}
-                    className="rounded-full border border-warning-border bg-surface px-3 py-1 text-xs font-medium text-text-secondary"
-                  >
-                    {mf.name}
-                  </span>
-                ))}
+                {session.missing_foods.map((mf) => {
+                  const details = [
+                    mf.estimated_gram
+                      ? `≈${mf.estimated_gram} ${mf.food_type === "drink" ? "ml" : "g"}`
+                      : null,
+                    mf.category_name || null,
+                  ].filter(Boolean);
+                  return (
+                    <span
+                      key={mf.name}
+                      className="rounded-full border border-warning-border bg-surface px-3 py-1 text-xs font-medium text-text-secondary"
+                    >
+                      {mf.name}
+                      {details.length > 0 ? (
+                        <span className="ml-1 text-text-muted">· {details.join(" · ")}</span>
+                      ) : null}
+                    </span>
+                  );
+                })}
               </div>
             </div>
           ) : null}
@@ -402,7 +430,13 @@ export function Step5Review({
           disabled={!canSubmit || submitting}
           className={submitting ? "[&>svg]:animate-spin" : undefined}
         >
-          {submitting ? "Mengirim..." : "Kirim Laporan Recall"}
+          {submitting
+            ? isEditing
+              ? "Menyimpan..."
+              : "Mengirim..."
+            : isEditing
+              ? "Simpan Perubahan"
+              : "Kirim Laporan Recall"}
         </Button>
       </StepNav>
     </StepShell>

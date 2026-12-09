@@ -32,6 +32,43 @@ import {
 } from "./ui/Primitives";
 import { cn } from "@/internal/lib/cn";
 
+/**
+ * Satuan takaran bahan tambahan beserta perkiraan gramnya. Konversi ini harus
+ * sama dengan additionalToGram di backend (submission/service.go) — backend yang
+ * menghitung gizi final, di sini hanya untuk menampilkan perkiraan berat.
+ */
+const ADDITIONAL_UNITS: { value: string; label: string; gram: number }[] = [
+  { value: "g", label: "gram", gram: 1 },
+  { value: "ml", label: "ml", gram: 1 },
+  { value: "sdt", label: "sdt", gram: 5 },
+  { value: "sdm", label: "sdm", gram: 15 },
+  { value: "gelas", label: "gelas", gram: 240 },
+  { value: "buah", label: "buah", gram: 15 },
+  { value: "potong", label: "potong", gram: 15 },
+  { value: "porsi", label: "porsi", gram: 15 },
+];
+
+function gramPerUnit(unit: string): number {
+  return ADDITIONAL_UNITS.find((u) => u.value === unit)?.gram ?? 15;
+}
+
+/** Satuan berat langsung (g/ml) memakai rentang & langkah yang lebih besar. */
+function amountBounds(unit: string) {
+  return unit === "g" || unit === "ml"
+    ? { min: 1, max: 2000, step: 5 }
+    : { min: 0.5, max: 50, step: 0.5 };
+}
+
+function clampAmount(value: number, unit: string): number {
+  const { min, max } = amountBounds(unit);
+  if (!Number.isFinite(value) || value <= 0) return min;
+  return Math.min(max, Math.max(min, Math.round(value * 2) / 2));
+}
+
+function formatAmount(value: number, unit: string): string {
+  return `${value} ${unit}`;
+}
+
 function useDebounce<T>(value: T, delay: number): T {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {
@@ -317,15 +354,18 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
         if (existing.some((a) => a.name.toLowerCase() === item.name.toLowerCase())) {
           return prev;
         }
-        const isSearch = item.source === "search" || item.source === "custom";
+        // Semua sumber (rekomendasi, pencarian, kustom) punya takaran yang bisa
+        // diatur — dulu item hasil pencarian tercatat "Secukupnya" tanpa berat.
+        const unit = item.unit || "porsi";
+        const amountValue = clampAmount(item.amount_value, unit);
         const nextItems: AdditionalItem[] = [
           ...existing,
           {
             food_id: item.food_id,
             name: item.name,
-            amount: isSearch ? "Secukupnya" : `${item.amount_value} ${item.unit}`,
-            amount_value: item.amount_value,
-            unit: item.unit,
+            amount: formatAmount(amountValue, unit),
+            amount_value: amountValue,
+            unit,
             source: item.source ?? "recommendation",
           },
         ];
@@ -341,11 +381,12 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
 
   const updateAmount = (foodId: string, name: string, value: string) => {
     const parsed = Number.parseFloat(value);
-    const numVal = Number.isFinite(parsed) && parsed > 0 ? Math.min(50, Math.max(0.5, parsed)) : 1;
     setFoodAdditionals((prev) => {
-      const nextItems = (prev[foodId] ?? []).map((a) =>
-        a.name === name ? { ...a, amount_value: numVal, amount: `${numVal} ${a.unit}` } : a
-      );
+      const nextItems = (prev[foodId] ?? []).map((a) => {
+        if (a.name !== name) return a;
+        const numVal = clampAmount(parsed, a.unit);
+        return { ...a, amount_value: numVal, amount: formatAmount(numVal, a.unit) };
+      });
       onSetAdditionals(foodId, nextItems);
       return {
         ...prev,
@@ -356,9 +397,13 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
 
   const updateUnit = (foodId: string, name: string, newUnit: string) => {
     setFoodAdditionals((prev) => {
-      const nextItems = (prev[foodId] ?? []).map((a) =>
-        a.name === name ? { ...a, unit: newUnit, amount: `${a.amount_value} ${newUnit}` } : a
-      );
+      const nextItems = (prev[foodId] ?? []).map((a) => {
+        if (a.name !== name) return a;
+        // Pertahankan perkiraan berat saat ganti satuan: 1 sdm → 15 gram.
+        const grams = (a.amount_value || 1) * gramPerUnit(a.unit);
+        const numVal = clampAmount(grams / gramPerUnit(newUnit), newUnit);
+        return { ...a, unit: newUnit, amount_value: numVal, amount: formatAmount(numVal, newUnit) };
+      });
       onSetAdditionals(foodId, nextItems);
       return {
         ...prev,
@@ -525,83 +570,82 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
                       Pelengkap yang Dipakai ({items.length})
                     </span>
                     <span className="text-[11px] text-text-muted">
-                      Rekomendasi dapat disesuaikan takarannya
+                      Atur jumlah & satuan sesuai yang dikonsumsi
                     </span>
                   </div>
 
                   <ul className="flex flex-col gap-2.5">
                     {items.map((item) => {
-                      const isFromSearch =
-                        item.source === "search" ||
-                        item.source === "custom" ||
-                        !dynamicAssociated[rf.food.id]?.some(
-                          (c) =>
-                            (c.food_id && c.food_id === item.food_id) ||
-                            c.name.toLowerCase() === item.name.toLowerCase()
-                        );
+                      const unit = item.unit || "porsi";
+                      const bounds = amountBounds(unit);
+                      const value = item.amount_value || bounds.min;
+                      const approxGram = Math.round(value * gramPerUnit(unit));
+                      const isDirectWeight = unit === "g" || unit === "ml";
 
                       return (
                         <li
                           key={item.name}
                           className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 rounded-lg border border-border/80 bg-surface-alt/50 p-2.5 sm:px-3.5 sm:py-2.5 transition-colors"
                         >
-                          <div className="flex items-center gap-2 min-w-0 flex-1">
+                          <div className="flex flex-col min-w-0 flex-1">
                             <span className="text-sm font-semibold text-text-primary truncate">
                               {item.name}
                             </span>
+                            {!isDirectWeight ? (
+                              <span className="text-[11px] text-text-muted">≈ {approxGram} g</span>
+                            ) : null}
                           </div>
 
                           <div className="flex items-center gap-2 shrink-0">
-                            {isFromSearch ? (
-                              <span className="rounded-md bg-surface-alt px-2.5 py-1 text-xs font-medium text-text-muted border border-border/60">
-                                Ditambahkan
-                              </span>
-                            ) : (
-                              <>
-                                {/* Stepper Jumlah Cepat [-] [ 1 ] [+] */}
-                                <div className="flex items-center rounded-lg border border-border bg-surface shadow-2xs">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const current = item.amount_value || 1;
-                                      const nextVal = Math.max(0.5, current <= 1 ? current - 0.5 : current - 1);
-                                      updateAmount(rf.food.id, item.name, String(nextVal));
-                                    }}
-                                    aria-label={`Kurangi ${item.name}`}
-                                    className="flex h-8 w-7 items-center justify-center text-text-muted hover:bg-surface-alt hover:text-text-primary rounded-l-lg transition-colors font-bold text-sm"
-                                  >
-                                    -
-                                  </button>
-                                  <input
-                                    type="number"
-                                    min={0.5}
-                                    max={50}
-                                    step={0.5}
-                                    inputMode="decimal"
-                                    value={item.amount_value || 1}
-                                    onChange={(e) => updateAmount(rf.food.id, item.name, e.target.value)}
-                                    aria-label={`Jumlah ${item.name}`}
-                                    className="h-8 w-12 border-x border-border bg-transparent text-center font-mono text-xs font-semibold text-text-primary focus:outline-none"
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const current = item.amount_value || 1;
-                                      const nextVal = Math.min(50, current + (current < 1 ? 0.5 : 1));
-                                      updateAmount(rf.food.id, item.name, String(nextVal));
-                                    }}
-                                    aria-label={`Tambah ${item.name}`}
-                                    className="flex h-8 w-7 items-center justify-center text-text-muted hover:bg-surface-alt hover:text-text-primary rounded-r-lg transition-colors font-bold text-sm"
-                                  >
-                                    +
-                                  </button>
-                                </div>
+                            {/* Stepper jumlah [-] [ 1 ] [+] — berlaku untuk semua item */}
+                            <div className="flex items-center rounded-lg border border-border bg-surface shadow-2xs">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateAmount(rf.food.id, item.name, String(value - bounds.step))
+                                }
+                                disabled={value <= bounds.min}
+                                aria-label={`Kurangi ${item.name}`}
+                                className="flex h-8 w-7 items-center justify-center text-text-muted hover:bg-surface-alt hover:text-text-primary rounded-l-lg transition-colors font-bold text-sm disabled:opacity-40"
+                              >
+                                -
+                              </button>
+                              <input
+                                type="number"
+                                min={bounds.min}
+                                max={bounds.max}
+                                step={bounds.step}
+                                inputMode="decimal"
+                                value={value}
+                                onChange={(e) => updateAmount(rf.food.id, item.name, e.target.value)}
+                                aria-label={`Jumlah ${item.name}`}
+                                className="h-8 w-14 border-x border-border bg-transparent text-center font-mono text-xs font-semibold text-text-primary focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateAmount(rf.food.id, item.name, String(value + bounds.step))
+                                }
+                                disabled={value >= bounds.max}
+                                aria-label={`Tambah ${item.name}`}
+                                className="flex h-8 w-7 items-center justify-center text-text-muted hover:bg-surface-alt hover:text-text-primary rounded-r-lg transition-colors font-bold text-sm disabled:opacity-40"
+                              >
+                                +
+                              </button>
+                            </div>
 
-                                <span className="text-xs font-semibold text-text-secondary min-w-[28px]">
-                                  {item.unit || "sdm"}
-                                </span>
-                              </>
-                            )}
+                            <select
+                              value={unit}
+                              onChange={(e) => updateUnit(rf.food.id, item.name, e.target.value)}
+                              aria-label={`Satuan ${item.name}`}
+                              className="h-8 rounded-lg border border-border bg-surface px-2 text-xs font-semibold text-text-secondary focus:border-primary focus:outline-none"
+                            >
+                              {ADDITIONAL_UNITS.map((u) => (
+                                <option key={u.value} value={u.value}>
+                                  {u.label}
+                                </option>
+                              ))}
+                            </select>
 
                             {/* Tombol Hapus */}
                             <button

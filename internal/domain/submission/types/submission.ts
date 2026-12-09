@@ -15,6 +15,7 @@ export type SubmissionFood = {
   portion?: SelectedPortion;
   nutrients?: NutrientTotals;
   additionals?: Array<{
+    food_id?: string;
     name: string;
     amount: string;
     amount_value: number;
@@ -32,6 +33,10 @@ export type SubmissionMeal = {
 export type MissingFood = {
   name: string;
   description?: string;
+  food_type?: "food" | "drink";
+  estimated_gram?: number;
+  category_id?: string;
+  category_name?: string;
 };
 
 export type SurveySubmission = {
@@ -51,6 +56,7 @@ export type SurveySubmission = {
   total_fat?: number;
   submitted_at: string;
   created_at?: string;
+  edited_at?: string | null;
 };
 
 export type CreateSubmissionRequest = {

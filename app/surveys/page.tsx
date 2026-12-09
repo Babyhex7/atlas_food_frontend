@@ -13,12 +13,19 @@ import {
   Play,
   X,
   Calendar,
+  FilePen,
+  RotateCcw,
 } from "lucide-react";
 import { AppHeader } from "@/internal/components/layout/AppHeader";
 import { CONTAINER_CLASS, loginWithRedirect } from "@/internal/lib/layout";
 import { apiClient } from "@/internal/lib/axios";
 import { getAccessToken } from "@/internal/lib/cookies";
-import { initRecallSession } from "@/internal/domain/recall/services/recallStorage";
+import { getRecallSession } from "@/internal/domain/recall/services/recallStorage";
+import {
+  accessSurvey,
+  listRecallDrafts,
+  prepareRecall,
+} from "@/internal/domain/recall/services/recallLauncher";
 import { useAuthStore } from "@/internal/domain/auth/store/authStore";
 import { getApiErrorMessage } from "@/internal/pkg/utils/apiError";
 
@@ -31,14 +38,6 @@ type ActiveSurvey = {
   end_date?: string;
   created_at?: string;
 };
-
-type MealConfig = { name: string; time: string };
-
-const DEFAULT_MEALS: MealConfig[] = [
-  { name: "Sarapan", time: "07:00" },
-  { name: "Makan Siang", time: "12:00" },
-  { name: "Makan Malam", time: "19:00" },
-];
 
 function isSurveyExpired(survey: ActiveSurvey): boolean {
   if (survey.status === "closed") return true;
@@ -93,6 +92,25 @@ export default function SurveysHubPage() {
 
   const surveys = data?.surveys ?? [];
 
+  // Survei yang punya progres belum terkirim: draft di server (lintas perangkat)
+  // atau sesi lokal yang masih bisa dilanjutkan di browser ini.
+  const { data: draftMap = {} } = useQuery({
+    queryKey: ["recall-drafts", session?.user?.id ?? null],
+    enabled: typeof window !== "undefined" && Boolean(getAccessToken()),
+    queryFn: async () => {
+      const map: Record<string, string> = {};
+      const remote = await listRecallDrafts().catch(() => []);
+      remote.forEach((d) => {
+        map[d.survey_id] = d.updated_at;
+      });
+      const local = getRecallSession();
+      if (local?.survey_id && !local.submission_id && !local.editing_submission_id && local.meals.length + local.missing_foods.length > 0) {
+        map[local.survey_id] ??= "";
+      }
+      return map;
+    },
+  });
+
   const filteredSurveys = surveys.filter((s) => {
     // Sembunyikan survey yang sudah berakhir secara periode tanggal
     if (isSurveyExpired(s)) return false;
@@ -101,7 +119,7 @@ export default function SurveysHubPage() {
     return s.name.toLowerCase().includes(q) || (s.description && s.description.toLowerCase().includes(q));
   });
 
-  const handleJoin = async (survey: ActiveSurvey) => {
+  const handleJoin = async (survey: ActiveSurvey, mode: "resume" | "fresh" = "resume") => {
     if (!getAccessToken()) {
       router.push(loginWithRedirect("/surveys"));
       return;
@@ -121,39 +139,23 @@ export default function SurveysHubPage() {
     const alias = resolveAlias(session?.user);
 
     try {
-      const response = await apiClient.post("/survey/access", {
-        survey_id: survey.id,
-        alias,
-      });
-      const payload = response.data.data;
-      const surveyInfo = payload.survey;
-      const participant = payload.participant;
-      const accessToken = payload.access_token as string;
-
-      const mealsConfig = surveyInfo.meals_config;
-      const rawMeals: MealConfig[] = Array.isArray(mealsConfig)
-        ? mealsConfig
-        : Array.isArray(mealsConfig?.meals)
-          ? mealsConfig.meals
-          : DEFAULT_MEALS;
-      const parsedMeals =
-        rawMeals.length > 0
-          ? rawMeals.map((m) => ({ name: m.name, time: m.time || "07:00" }))
-          : DEFAULT_MEALS;
-
-      initRecallSession({
-        survey_id: surveyInfo.id,
-        access_token: accessToken,
-        participant_id: participant.id,
-        respondent_name: participant.alias || alias,
-        available_meals: parsedMeals,
-      });
-
-      router.push(`/surveys/${accessToken}/recall`);
+      const access = await accessSurvey(survey.id, alias);
+      // Dulu setiap klik "Mulai" langsung menimpa sesi dengan yang kosong, jadi
+      // progres yang sudah diisi hilang. Sekarang progres/draft dilanjutkan,
+      // kecuali pengguna sengaja memilih "Mulai dari awal".
+      await prepareRecall(access, mode);
+      router.push(`/surveys/${access.accessToken}/recall`);
     } catch (err: unknown) {
       setJoinError(getApiErrorMessage(err, "Gagal masuk survey. Pastikan Anda sudah login sebagai responden."));
       setJoiningId(null);
     }
+  };
+
+  const handleStartOver = (survey: ActiveSurvey) => {
+    const ok = window.confirm(
+      "Mulai dari awal? Draft recall untuk survei ini akan dihapus dan tidak bisa dikembalikan."
+    );
+    if (ok) void handleJoin(survey, "fresh");
   };
 
   return (
@@ -275,9 +277,11 @@ export default function SurveysHubPage() {
                   const busy = joiningId === survey.id;
                   const upcoming = isSurveyUpcoming(survey);
                   const period = formatSurveyPeriod(survey.start_date, survey.end_date);
+                  const draftUpdatedAt = draftMap[survey.id];
+                  const hasDraft = draftUpdatedAt !== undefined && !upcoming;
                   return (
+                    <div key={survey.id} className="flex flex-col gap-1.5">
                     <button
-                      key={survey.id}
                       type="button"
                       disabled={Boolean(joiningId) || upcoming}
                       onClick={() => handleJoin(survey)}
@@ -338,6 +342,12 @@ export default function SurveysHubPage() {
                             </>
                           ) : upcoming ? (
                             <span>Belum Dimulai</span>
+                          ) : hasDraft ? (
+                            <>
+                              <FilePen className="w-4 h-4" />
+                              <span>Lanjutkan Draft</span>
+                              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                            </>
                           ) : (
                             <>
                               <Play className="w-4 h-4 fill-current" />
@@ -348,6 +358,31 @@ export default function SurveysHubPage() {
                         </span>
                       </div>
                     </button>
+                    {hasDraft ? (
+                      <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-muted">
+                        <span>
+                          Draft tersimpan
+                          {draftUpdatedAt
+                            ? ` · ${new Date(draftUpdatedAt).toLocaleString("id-ID", {
+                                day: "numeric",
+                                month: "short",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}`
+                            : " di perangkat ini"}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={Boolean(joiningId)}
+                          onClick={() => handleStartOver(survey)}
+                          className="inline-flex items-center gap-1 font-semibold text-muted hover:text-red-600 disabled:opacity-50"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          Mulai dari awal
+                        </button>
+                      </div>
+                    ) : null}
+                    </div>
                   );
                 })}
               </div>

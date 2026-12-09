@@ -1,15 +1,28 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Info, Lightbulb, Send } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Info,
+  Lightbulb,
+  Loader2,
+  PencilLine,
+  Save,
+  Send,
+} from "lucide-react";
 import { Step1SelectMeal } from "./Step1SelectMeal";
 import { Step2AddFood } from "./Step2AddFood";
 import { Step3Portion } from "./Step3Portion";
 import { Step4Additional } from "./Step4Additional";
 import { Step5Review } from "./Step5Review";
 import { useRecallSession } from "../hooks/useRecallSession";
-import { getRecallSession } from "../services/recallStorage";
+import { clearRecallSession, getRecallSession } from "../services/recallStorage";
+import { saveRecallDraft } from "../services/recallLauncher";
+import { toast } from "@/internal/components/ui/Toast";
+import { getApiErrorMessage } from "@/internal/pkg/utils/apiError";
 import {
   CollabHeaderControls,
   CollabStatusStrip,
@@ -119,6 +132,7 @@ export function RecallWizard({ guest = false }: WizardProps) {
     addFood,
     removeFood,
     addMissingFood,
+    updateMissingFood,
     removeMissingFood,
     setPortion,
     setPortionFoodIndex,
@@ -129,6 +143,30 @@ export function RecallWizard({ guest = false }: WizardProps) {
   } = useRecallSession(surveyId, accessToken, storedSession);
 
   const mealOptions = mealOptionsFromSession(session);
+  const isEditing = Boolean(session.editing_submission_id);
+
+  // ── Simpan draft ke server ────────────────────────────────────────────────
+  // Progres juga tersimpan otomatis di perangkat ini, tapi draft di server
+  // bertahan tanpa batas waktu dan bisa dilanjutkan dari perangkat lain.
+  const [savingDraft, setSavingDraft] = useState(false);
+  const handleSaveDraft = async () => {
+    setSavingDraft(true);
+    try {
+      await saveRecallDraft(session);
+      toast.success("Draft tersimpan", {
+        description: "Lanjutkan kapan saja dari daftar survei.",
+      });
+    } catch (e) {
+      toast.error(getApiErrorMessage(e, "Gagal menyimpan draft. Coba lagi."));
+    } finally {
+      setSavingDraft(false);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    clearRecallSession();
+    router.push("/profile");
+  };
 
   const currentStep = session.current_step;
   const foods = currentMealFoods();
@@ -257,6 +295,19 @@ export function RecallWizard({ guest = false }: WizardProps) {
               {isDone ? "Hasil" : `Langkah ${currentStepNumber} dari ${totalSteps}`}
             </span>
             <CollabHeaderControls />
+            {!isDone && !isEditing && !guest && (
+              <Button
+                size="sm"
+                variant="secondary"
+                icon={savingDraft ? Loader2 : Save}
+                onClick={handleSaveDraft}
+                disabled={savingDraft || isViewer || !session.survey_id}
+                className={cn("shrink-0", savingDraft && "[&>svg]:animate-spin")}
+                aria-label="Simpan draft"
+              >
+                <span className="hidden sm:inline">Simpan Draft</span>
+              </Button>
+            )}
             {!isDone && (
               <Button
                 size="sm"
@@ -266,7 +317,7 @@ export function RecallWizard({ guest = false }: WizardProps) {
                 disabled={!canContinueHeader || isViewer}
                 className="shrink-0"
               >
-                {isFinalStep ? "Kirim" : "Lanjut"}
+                {isFinalStep ? (isEditing ? "Simpan" : "Kirim") : "Lanjut"}
               </Button>
             )}
           </div>
@@ -274,6 +325,25 @@ export function RecallWizard({ guest = false }: WizardProps) {
 
         <CollabStatusStrip />
       </header>
+
+      {isEditing ? (
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-warning-border bg-warning-light px-4 py-2 text-xs text-warning sm:px-6">
+          <span className="flex items-start gap-2">
+            <PencilLine aria-hidden className="mt-px h-4 w-4 shrink-0" />
+            <span>
+              Mode edit — Anda sedang memperbaiki laporan recall yang sudah dikirim. Perubahan baru
+              tersimpan setelah menekan <strong>Simpan Perubahan</strong>.
+            </span>
+          </span>
+          <button
+            type="button"
+            onClick={handleCancelEdit}
+            className="font-semibold underline underline-offset-2 hover:text-text-primary"
+          >
+            Batal edit
+          </button>
+        </div>
+      ) : null}
 
       {guest ? (
         <div className="shrink-0 flex items-start gap-2 border-b border-info-border bg-info-light px-4 py-2 text-xs text-info sm:px-6">
@@ -430,6 +500,7 @@ export function RecallWizard({ guest = false }: WizardProps) {
                 onAddFood={addFood}
                 onRemoveFood={removeFood}
                 onAddMissing={addMissingFood}
+                onUpdateMissing={updateMissingFood}
                 onRemoveMissing={removeMissingFood}
                 onContinue={() => {
                   if (foods.length === 0 && session.missing_foods.length > 0) {

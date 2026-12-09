@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useMemo, useId } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   AlertCircle,
   ArrowRight,
@@ -14,7 +15,7 @@ import {
   Trash2,
   UtensilsCrossed,
 } from "lucide-react";
-import { searchFoodsPublic } from "@/internal/services/food.service";
+import { getCategoriesPublic, searchFoodsPublic } from "@/internal/services/food.service";
 import { getApiErrorMessage } from "@/internal/pkg/utils/apiError";
 import type { SearchFoodResult } from "@/internal/domain/food/types/food";
 import type { RecallFood, MissingFood } from "../types/recall";
@@ -33,6 +34,7 @@ interface Props {
   onAddFood: (food: SearchFoodResult, type: "food" | "drink") => void;
   onRemoveFood: (foodId: string) => void;
   onAddMissing: (missing: MissingFood) => void;
+  onUpdateMissing: (name: string, patch: Partial<MissingFood>) => void;
   onRemoveMissing: (name: string) => void;
   onContinue: () => void;
   onBack: () => void;
@@ -347,7 +349,7 @@ function FoodSearchBox({
                     type="button"
                     className="font-semibold text-primary underline underline-offset-2 hover:text-primary-dark"
                     onClick={() => {
-                      onAddMissing({ name: debouncedQuery });
+                      onAddMissing({ name: debouncedQuery, food_type: foodType });
                       resetSearch();
                     }}
                   >
@@ -364,6 +366,134 @@ function FoodSearchBox({
   );
 }
 
+type CategoryOption = { id: string; code: string; name: string };
+
+/**
+ * Baris item yang dicatat manual: estimasi berat + kategori. Item ini tidak
+ * punya nilai gizi, tapi berat & kategorinya memberi peneliti cukup konteks
+ * untuk menambahkannya ke katalog atau menaksir asupannya.
+ */
+function MissingFoodRow({
+  item,
+  categories,
+  onUpdate,
+  onRemove,
+}: {
+  item: MissingFood;
+  categories: CategoryOption[];
+  onUpdate: (patch: Partial<MissingFood>) => void;
+  onRemove: () => void;
+}) {
+  const isDrink = item.food_type === "drink";
+  const unit = isDrink ? "ml" : "g";
+  const inputId = useId();
+  // Draft teks lokal supaya field bisa dikosongkan saat mengetik tanpa
+  // langsung dipaksa kembali ke angka.
+  const [weightText, setWeightText] = useState(
+    item.estimated_gram ? String(item.estimated_gram) : ""
+  );
+
+  const commitWeight = (text: string) => {
+    setWeightText(text);
+    const parsed = Number.parseFloat(text);
+    onUpdate({
+      estimated_gram:
+        Number.isFinite(parsed) && parsed > 0 ? Math.min(10000, Math.round(parsed)) : undefined,
+    });
+  };
+
+  return (
+    <li className="flex flex-col gap-2.5 border-b border-border px-4 py-3 last:border-b-0">
+      <div className="flex items-center gap-3">
+        {isDrink ? (
+          <CupSoda aria-hidden className="h-4 w-4 shrink-0 text-text-muted" />
+        ) : (
+          <SearchX aria-hidden className="h-4 w-4 shrink-0 text-text-muted" />
+        )}
+        <span className="min-w-0 flex-1 truncate text-sm font-medium text-text-primary">
+          {item.name}
+        </span>
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Hapus catatan ${item.name}`}
+          className="rounded-md p-1 text-text-muted transition-colors hover:bg-danger-light hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Trash2 aria-hidden className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-2 pl-7 sm:grid-cols-2">
+        <label htmlFor={`${inputId}-weight`} className="flex flex-col gap-1">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+            Estimasi {isDrink ? "volume" : "berat"}
+          </span>
+          <div className="relative">
+            <input
+              id={`${inputId}-weight`}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={10000}
+              step={5}
+              placeholder={isDrink ? "mis. 250" : "mis. 150"}
+              value={weightText}
+              onChange={(e) => commitWeight(e.target.value)}
+              className="h-9 w-full rounded-lg border border-border bg-surface pl-3 pr-10 text-sm text-text-primary outline-none transition-colors placeholder:text-text-placeholder focus:border-primary focus:shadow-focus"
+            />
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-text-muted">
+              {unit}
+            </span>
+          </div>
+        </label>
+
+        <label htmlFor={`${inputId}-category`} className="flex flex-col gap-1">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+            Kategori
+          </span>
+          <select
+            id={`${inputId}-category`}
+            value={item.category_id ?? ""}
+            onChange={(e) => {
+              const picked = categories.find((c) => c.id === e.target.value);
+              onUpdate({
+                category_id: picked?.id,
+                category_name: picked?.name,
+              });
+            }}
+            className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text-primary outline-none transition-colors focus:border-primary focus:shadow-focus"
+          >
+            <option value="">Pilih kategori…</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+    </li>
+  );
+}
+
+/** Kategori publik, tanpa duplikat nama (data lama punya dua "Makanan Pokok"). */
+function useCategoryOptions(): CategoryOption[] {
+  const { data } = useQuery<CategoryOption[]>({
+    queryKey: ["public-categories"],
+    queryFn: getCategoriesPublic,
+    staleTime: 5 * 60 * 1000,
+  });
+  return useMemo(() => {
+    const seen = new Set<string>();
+    return (Array.isArray(data) ? data : []).filter((c) => {
+      const key = c.name.trim().toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [data]);
+}
+
 export function Step2AddFood({
   mealType,
   addedFoods,
@@ -371,10 +501,12 @@ export function Step2AddFood({
   onAddFood,
   onRemoveFood,
   onAddMissing,
+  onUpdateMissing,
   onRemoveMissing,
   onContinue,
   onBack,
 }: Props) {
+  const categories = useCategoryOptions();
   // Item manual tidak punya data gizi, jadi tidak bisa jadi satu-satunya isi
   // waktu makan — porsi & perhitungan di langkah berikutnya butuh makanan dari
   // database. Tetap dicatat dan ikut terkirim sebagai masukan untuk peneliti.
@@ -486,29 +618,19 @@ export function Step2AddFood({
 
           <p className="border-b border-border px-4 py-2 text-xs leading-relaxed text-text-muted">
             Item ini belum ada di basis data, jadi tidak punya nilai gizi dan tidak masuk
-            perhitungan. Catatannya tetap dikirim bersama laporan agar tim gizi bisa
-            menambahkannya.
+            perhitungan. Isi perkiraan berat dan kategorinya — catatan ini dikirim bersama
+            laporan agar tim gizi bisa menambahkannya.
           </p>
 
           <ul>
             {missingFoods.map((mf) => (
-              <li
+              <MissingFoodRow
                 key={mf.name}
-                className="flex items-center gap-3 border-b border-border px-4 py-3 last:border-b-0"
-              >
-                <SearchX aria-hidden className="h-4 w-4 shrink-0 text-text-muted" />
-                <span className="min-w-0 flex-1 truncate text-sm font-medium text-text-primary">
-                  {mf.name}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onRemoveMissing(mf.name)}
-                  aria-label={`Hapus catatan ${mf.name}`}
-                  className="rounded-md p-1 text-text-muted transition-colors hover:bg-danger-light hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <Trash2 aria-hidden className="h-4 w-4" />
-                </button>
-              </li>
+                item={mf}
+                categories={categories}
+                onUpdate={(patch) => onUpdateMissing(mf.name, patch)}
+                onRemove={() => onRemoveMissing(mf.name)}
+              />
             ))}
           </ul>
         </div>
