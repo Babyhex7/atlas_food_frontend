@@ -59,30 +59,6 @@ Skripsi ini tidak boleh diperbanyak seluruhnya atau sebagian, dengan dicetak ula
 
 ---
 
-## LEMBAR PERNYATAAN KEASLIAN
-
-Dengan ini saya menyatakan bahwa skripsi dengan judul:
-
-**"Rancang Bangun Sistem Survei _Dietary Recall_ 24 Jam Berbasis Web dengan Kolaborasi Real-Time dan Rekomendasi Gizi Berbasis _Large Language Model_"**
-
-beserta seluruh isinya adalah benar-benar karya saya sendiri. Saya tidak melakukan penjiplakan atau pengutipan dengan cara-cara yang tidak sesuai dengan etika keilmuan yang berlaku dalam masyarakat akademik.
-
-Atas pernyataan ini, saya siap menanggung risiko/sanksi yang dijatuhkan kepada saya apabila di kemudian hari ditemukan adanya pelanggaran terhadap etika keilmuan dalam karya saya ini, atau ada klaim dari pihak lain terhadap keaslian karya saya ini sesuai dengan peraturan perundang-undangan yang berlaku.
-
-<br/>
-
-Bandung, [Tanggal Bulan] 2026  
-Yang membuat pernyataan,
-
-<br/>
-<br/>
-<br/>
-
-**[Nama Lengkap Mahasiswa]**  
-NIM. [Nomor Induk Mahasiswa]
-
----
-
 ## LEMBAR PENGESAHAN
 
 <div align="center">
@@ -137,6 +113,30 @@ NIP. [NIP Ketua Program Studi]
 
 ---
 
+## LEMBAR PERNYATAAN KEASLIAN
+
+Dengan ini saya menyatakan bahwa skripsi dengan judul:
+
+**"Rancang Bangun Sistem Survei _Dietary Recall_ 24 Jam Berbasis Web dengan Kolaborasi Real-Time dan Rekomendasi Gizi Berbasis _Large Language Model_"**
+
+beserta seluruh isinya adalah benar-benar karya saya sendiri. Saya tidak melakukan penjiplakan atau pengutipan dengan cara-cara yang tidak sesuai dengan etika keilmuan yang berlaku dalam masyarakat akademik.
+
+Atas pernyataan ini, saya siap menanggung risiko/sanksi yang dijatuhkan kepada saya apabila di kemudian hari ditemukan adanya pelanggaran terhadap etika keilmuan dalam karya saya ini, atau ada klaim dari pihak lain terhadap keaslian karya saya ini sesuai dengan peraturan perundang-undangan yang berlaku.
+
+<br/>
+
+Bandung, [Tanggal Bulan] 2026  
+Yang membuat pernyataan,
+
+<br/>
+<br/>
+<br/>
+
+**[Nama Lengkap Mahasiswa]**  
+NIM. [Nomor Induk Mahasiswa]
+
+---
+
 ## KATA PENGANTAR
 
 Puji dan syukur penulis panjatkan ke hadirat Tuhan Yang Maha Esa atas limpahan rahmat, hidayah, dan karunia-Nya sehingga skripsi yang berjudul **"Rancang Bangun Sistem Survei _Dietary Recall_ 24 Jam Berbasis Web dengan Kolaborasi Real-Time dan Rekomendasi Gizi Berbasis _Large Language Model_"** ini dapat diselesaikan dengan baik. Skripsi ini disusun guna memenuhi sebagian persyaratan akademik untuk memperoleh gelar Sarjana Komputer pada Program Studi Ilmu Komputer, Fakultas Pendidikan Matematika dan Ilmu Pengetahuan Alam, Universitas Pendidikan Indonesia.
@@ -184,8 +184,8 @@ The 24-hour dietary recall (24HR) is a reference method for assessing individual
 
 - [HALAMAN SAMPUL](#halaman-sampul)
 - [HALAMAN JUDUL](#halaman-judul)
-- [LEMBAR PERNYATAAN KEASLIAN](#lembar-pernyataan-keaslian)
 - [LEMBAR PENGESAHAN](#lembar-pengesahan)
+- [LEMBAR PERNYATAAN KEASLIAN](#lembar-pernyataan-keaslian)
 - [KATA PENGANTAR](#kata-pengantar)
 - [ABSTRAK](#abstrak)
 - [ABSTRACT](#abstract)
@@ -215,8 +215,10 @@ The 24-hour dietary recall (24HR) is a reference method for assessing individual
   - [2.10 _State of the Art_](#210-state-of-the-art)
 - [BAB III METODOLOGI PENELITIAN](#bab-iii-metodologi-penelitian)
   - [3.1 Desain Penelitian](#31-desain-penelitian)
-  - [3.2 Prosedur Penelitian](#32-prosedur-penelitian)
-  - [3.3 Lingkungan dan Alat Pengembangan](#33-lingkungan-dan-alat-pengembangan)
+  - [3.2 Subjek Evaluasi Penelitian (Partisipan Evaluasi Artefak)](#32-subjek-evaluasi-penelitian-partisipan-evaluasi-artefak)
+    - [3.2.1 Karakteristik dan Pembagian Peran Evaluator Internal](#321-karakteristik-dan-pembagian-peran-evaluator-internal)
+    - [3.2.2 Kriteria Pemilihan Evaluator (_Purposive Sampling_)](#322-kriteria-pemilihan-evaluator-purposive-sampling)
+  - [3.3 Alat dan Bahan Penelitian](#33-alat-dan-bahan-penelitian)
   - [3.4 Metode Pengumpulan Data](#34-metode-pengumpulan-data)
   - [3.5 Analisis Kebutuhan](#35-analisis-kebutuhan)
     - [3.5.1 Kebutuhan Fungsional](#351-kebutuhan-fungsional)
@@ -227,7 +229,7 @@ The 24-hour dietary recall (24HR) is a reference method for assessing individual
     - [3.6.3 Skenario _Use Case_](#363-skenario-use-case)
     - [3.6.4 _Activity Diagram_](#364-activity-diagram)
     - [3.6.5 _Sequence Diagram_](#365-sequence-diagram)
-    - [3.6.6 Diagram Keadaan _Wizard_ Enam Langkah](#366-diagram-keadaan-wizard-enam-langkah)
+    - [3.6.6 Diagram Keadaan _Wizard_](#366-diagram-keadaan-wizard)
     - [3.6.7 _Class Diagram_](#367-class-diagram)
     - [3.6.8 Perancangan Basis Data](#368-perancangan-basis-data)
     - [3.6.9 Perancangan Antarmuka](#369-perancangan-antarmuka)
@@ -241,7 +243,7 @@ The 24-hour dietary recall (24HR) is a reference method for assessing individual
   - [4.1 Hasil Implementasi Sistem](#41-hasil-implementasi-sistem)
     - [4.1.1 Implementasi Modul Responden](#411-implementasi-modul-responden)
     - [4.1.2 Implementasi Modul Kolaborasi](#412-implementasi-modul-kolaborasi)
-    - [4.1.3 Implementasi Modul Kecerdasan Buatan (AI)](#413-implementasi-modul-kecerdasan-buatan-ai)
+    - [4.1.3 Implementasi Modul Kecerdasan Buatan (AI) (F-23 s.d. F-26)](#413-implementasi-modul-kecerdasan-buatan-ai-f-23-sd-f-26)
     - [4.1.4 Implementasi Modul Katalog Publik (_Find Your Food_)](#414-implementasi-modul-katalog-publik-find-your-food)
     - [4.1.5 Implementasi Modul Admin](#415-implementasi-modul-admin)
     - [4.1.6 Implementasi Profil, Autentikasi, dan Pemantauan](#416-implementasi-profil-autentikasi-dan-pemantauan)
@@ -257,11 +259,12 @@ The 24-hour dietary recall (24HR) is a reference method for assessing individual
     - [4.7.4 Pembahasan Modul Katalog Publik](#474-pembahasan-modul-katalog-publik)
     - [4.7.5 Pembahasan Kanvas Langsung dan Obrolan Kursor](#475-pembahasan-kanvas-langsung-dan-obrolan-kursor)
     - [4.7.6 Perbandingan dengan Sistem Terdahulu](#476-perbandingan-dengan-sistem-terdahulu)
-- [BAB V PENUTUP](#bab-v-penutup)
-  - [5.1 Kesimpulan](#51-kesimpulan)
-  - [5.2 Saran](#52-saran)
-    - [5.2.1 Saran Pengembangan Sistem](#521-saran-pengembangan-sistem)
-    - [5.2.2 Saran Penelitian Lanjutan](#522-saran-penelitian-lanjutan)
+- [BAB V SIMPULAN, IMPLIKASI, DAN REKOMENDASI](#bab-v-simpulan-implikasi-dan-rekomendasi)
+  - [5.1 Simpulan](#51-simpulan)
+  - [5.2 Implikasi](#52-implikasi)
+  - [5.3 Rekomendasi](#53-rekomendasi)
+    - [5.3.1 Rekomendasi Pengembangan Sistem](#531-rekomendasi-pengembangan-sistem)
+    - [5.3.2 Rekomendasi Penelitian Lanjutan](#532-rekomendasi-penelitian-lanjutan)
 - [DAFTAR PUSTAKA](#daftar-pustaka)
 - [LAMPIRAN](#lampiran)
 
@@ -272,32 +275,32 @@ The 24-hour dietary recall (24HR) is a reference method for assessing individual
 | No         | Judul Tabel                                                      | Bab |
 | ---------- | ---------------------------------------------------------------- | --- |
 | Tabel 2.1  | Perbandingan sistem _dietary recall_ terkomputerisasi            | II  |
-| Tabel 2.2  | _State of the art_ penelitian terdahulu                          | II  |
-| Tabel 2.3  | Klasifikasi tipe foto porsi pada sistem Atlas Food               | II  |
+| Tabel 2.2  | Tipe foto porsi: perbandingan konsep `Atlas Makananku` dan implementasi sistem | II  |
+| Tabel 2.3  | _State of the art_ penelitian terdahulu                          | II  |
 | Tabel 3.1  | Alat dan bahan penelitian                                        | III |
-| Tabel 3.2  | Kebutuhan fungsional sistem (termasuk modul katalog publik)      | III |
+| Tabel 3.2  | Kebutuhan fungsional sistem                                      | III |
 | Tabel 3.3  | Kebutuhan non-fungsional sistem                                  | III |
 | Tabel 3.4  | Definisi aktor sistem                                            | III |
 | Tabel 3.5  | Skenario _use case_ UC-05 (Mengisi recall)                       | III |
 | Tabel 3.6  | Skenario _use case_ UC-08 (Mengikuti layar rekan)                | III |
-| Tabel 3.7  | Struktur tabel basis data (termasuk kolom `photo_type`)          | III |
+| Tabel 3.7  | Struktur tabel basis data (ringkas)                              | III |
 | Tabel 3.8  | Instrumen pengujian dan teknik analisis                          | III |
-| Tabel 3.9  | Interpretasi skor SUS                                            | III |
+| Tabel 3.9  | Interpretasi skor SUS (Bangor et al., 2008; Brooke, 1996)        | III |
 | Tabel 3.10 | Jadwal penelitian                                                | III |
-| Tabel 4.1  | Kontrak API sistem                                               | IV  |
-| Tabel 4.2  | Protokol pesan WebSocket                                         | IV  |
-| Tabel 4.3  | Parameter kendali transport real-time                            | IV  |
-| Tabel 4.4  | Penegakan peran berlapis tiga                                    | IV  |
+| Tabel 4.1  | Protokol pesan WebSocket                                         | IV  |
+| Tabel 4.2  | Parameter kendali transport real-time                            | IV  |
+| Tabel 4.3  | Penegakan peran berlapis tiga                                    | IV  |
+| Tabel 4.4  | Kontrak API sistem                                               | IV  |
 | Tabel 4.5  | Hasil pengujian kotak-hitam modul recall                         | IV  |
 | Tabel 4.6  | Hasil pengujian kotak-hitam modul kolaborasi                     | IV  |
 | Tabel 4.7  | Hasil pengujian kotak-hitam modul AI                             | IV  |
 | Tabel 4.8  | Hasil pengujian kotak-hitam modul admin                          | IV  |
-| Tabel 4.9  | Temuan cacat dan perbaikan                                       | IV  |
-| Tabel 4.10 | Hasil pengujian kinerja real-time                                | IV  |
-| Tabel 4.11 | Karakteristik responden UAT                                      | IV  |
-| Tabel 4.12 | Hasil kuesioner SUS                                              | IV  |
-| Tabel 4.13 | Hasil pengujian kotak-hitam kanvas langsung, katalog, dan profil | IV  |
-| Tabel 5.1  | Pemetaan rumusan masalah dan kesimpulan                          | V   |
+| Tabel 4.9  | Hasil pengujian kotak-hitam kanvas langsung, katalog, dan profil | IV  |
+| Tabel 4.10 | Temuan cacat dan perbaikan                                       | IV  |
+| Tabel 4.11 | Hasil pengujian kinerja real-time                                | IV  |
+| Tabel 4.12 | Karakteristik responden UAT                                      | IV  |
+| Tabel 4.13 | Hasil kuesioner SUS                                              | IV  |
+| Tabel 5.1  | Pemetaan rumusan masalah dan simpulan                            | V   |
 
 ---
 
@@ -312,17 +315,17 @@ The 24-hour dietary recall (24HR) is a reference method for assessing individual
 | Gambar 3.5       | _Activity diagram_ sesi kolaborasi                                                                            | III |
 | Gambar 3.6       | _Sequence diagram_ pengisian hingga analisis AI                                                               | III |
 | Gambar 3.7       | _Sequence diagram_ mode ikut dan sinkronisasi langkah                                                         | III |
-| Gambar 3.8       | _Class diagram_ domain inti                                                                                   | III |
-| Gambar 3.9       | _Entity Relationship Diagram_                                                                                 | III |
-| Gambar 3.10      | Diagram keadaan _wizard_ enam langkah                                                                         | III |
+| Gambar 3.8       | Diagram keadaan _wizard_ enam langkah                                                                         | III |
+| Gambar 3.9       | _Class diagram_ domain inti                                                                                   | III |
+| Gambar 3.10      | _Entity Relationship Diagram_                                                                                 | III |
 | Gambar 4.1       | Topologi _hub_–_room_–_client_                                                                                | IV  |
 | Gambar 4.2       | _Pipeline_ analisis gizi LLM pasca-laporan                                                                    | IV  |
-| Gambar 4.4–4.9   | Tangkapan layar langkah 1–6 _wizard recall_ `[⚠ LAMPIRKAN]`                                                   | IV  |
-| Gambar 4.10–4.11 | Tangkapan layar bilah kolaborasi, kehadiran, kursor, dan modal undangan `[⚠ LAMPIRKAN]`                       | IV  |
-| Gambar 4.12      | Tangkapan layar panel rekomendasi AI `[⚠ LAMPIRKAN]`                                                          | IV  |
-| Gambar 4.13–4.15 | Tangkapan layar modul _Find Your Food_ (halaman utama, detail mode series, detail mode range) `[⚠ LAMPIRKAN]` | IV  |
-| Gambar 4.16      | Tangkapan layar dasbor admin dan editor anotasi `[⚠ LAMPIRKAN]`                                               | IV  |
-| Gambar 4.17–4.18 | Tangkapan layar kanvas langsung di atas foto porsi dan obrolan kursor `[⚠ LAMPIRKAN]`                         | IV  |
+| Gambar 4.3–4.8   | Tangkapan layar langkah 1–6 _wizard recall_ `[⚠ LAMPIRKAN]`                                                   | IV  |
+| Gambar 4.9–4.10  | Tangkapan layar bilah kolaborasi, kehadiran, kursor, dan modal undangan `[⚠ LAMPIRKAN]`                       | IV  |
+| Gambar 4.11      | Tangkapan layar panel rekomendasi AI `[⚠ LAMPIRKAN]`                                                          | IV  |
+| Gambar 4.12–4.14 | Tangkapan layar modul _Find Your Food_ (halaman utama, detail mode series, detail mode range) `[⚠ LAMPIRKAN]` | IV  |
+| Gambar 4.15      | Tangkapan layar dasbor admin dan editor anotasi `[⚠ LAMPIRKAN]`                                               | IV  |
+| Gambar 4.16–4.17 | Tangkapan layar kanvas langsung di atas foto porsi dan obrolan kursor `[⚠ LAMPIRKAN]`                         | IV  |
 
 ---
 
@@ -443,13 +446,13 @@ Penulisan skripsi ini disusun dalam lima bab dengan struktur dan sistematika pem
    Menguraikan landasan teori yang mendasari penelitian, meliputi metode _dietary recall_ 24 jam dan pendekatan lintasan berganda (_multiple-pass method_), telaah komparatif sistem terkomputerisasi terdahulu (ASA24, Intake24, myfood24), konsep _Computer-Supported Cooperative Work_ (CSCW) dan kerangka _workspace awareness_, protokol komunikasi real-time WebSocket, model konsistensi data kolaboratif, kontrol akses berbasis peran (RBAC), pemanfaatan _large language model_ (LLM) dan agen percakapan kontekstual berkendala skema, metode estimasi porsi visual foto _as served_, katalog pangan publik, serta tinjauan posisi kebaruan penelitian (_state of the art_).
 
 3. **BAB III METODOLOGI PENELITIAN**  
-   Menjelaskan pendekatan _Design Research Methodology_ (DRM) yang diintegrasikan dengan kerangka kerja tangkas _Scrum_, lingkungan dan alat pengembangan, metode pengumpulan data, analisis kebutuhan fungsional dan non-fungsional, perancangan arsitektur sistem modular terpisah (Next.js dan Go), pemodelan sistem menggunakan diagram UML (_use case_, _activity_, _sequence_, _class_), _entity relationship diagram_ (ERD), diagram mesin keadaan _wizard_, perancangan basis data relasional MySQL, serta instrumen dan teknik pengujian sistem.
+   Menjelaskan pendekatan _Design Research Methodology_ (DRM) yang diintegrasikan dengan kerangka kerja tangkas _Scrum_, subjek evaluasi penelitian beserta kriteria pemilihannya, alat dan bahan penelitian, metode pengumpulan data, analisis kebutuhan fungsional dan non-fungsional, perancangan arsitektur sistem modular terpisah (Next.js dan Go), pemodelan sistem menggunakan diagram UML (_use case_, _activity_, _sequence_, _class_), diagram keadaan _wizard_, _entity relationship diagram_ (ERD), perancangan basis data relasional MySQL, serta instrumen dan teknik pengujian sistem.
 
 4. **BAB IV HASIL DAN PEMBAHASAN**  
    Menyajikan hasil implementasi sistem Atlas Food pada modul utama, hasil verifikasi fungsional melalui pengujian kotak-hitam (_black-box testing_) terhadap 92 kasus uji, temuan dan klasifikasi cacat logika hasil penelusuran _end-to-end_, hasil pengujian kinerja real-time, evaluasi kebergunaan menggunakan _System Usability Scale_ (SUS), penilaian pakar gizi terhadap keluaran rekomendasi AI, serta pembahasan komprehensif yang menjawab ketiga rumusan masalah penelitian.
 
-5. **BAB V PENUTUP**  
-   Memuat kesimpulan umum dan pemetaan jawaban spesifik atas setiap rumusan masalah yang diajukan, keterbatasan artefak yang dikembangkan, serta saran rekomendasi pengembangan teknis sistem dan arah penelitian lanjutan di masa mendatang.
+5. **BAB V SIMPULAN, IMPLIKASI, DAN REKOMENDASI**  
+   Memuat simpulan umum dan pemetaan jawaban spesifik atas setiap rumusan masalah yang diajukan, implikasi teoretis maupun praktis dari artefak yang dikembangkan, serta rekomendasi pengembangan teknis sistem dan arah penelitian lanjutan di masa mendatang.
 
 ---
 
@@ -576,7 +579,7 @@ Penelitian ini mengacu pada klasifikasi visual dalam buku **Atlas Makananku** (d
 
 Dalam implementasi arsitektur perangkat lunak sistem Atlas Food, tipe `Range` dan `Guide` memiliki kesamaan struktural pada ranah antarmuka: keduanya dirender menggunakan **satu foto induk tunggal** (_single master image_) dengan penumpangan lapisan koordinat anotasi (_overlay polygon_ dan _label badges_). Oleh sebab itu, di tingkat basis data dan antarmuka, perancangan dipetakan secara terpadu:
 
-**Tabel 2.3 Tipe foto porsi: perbandingan konsep `Atlas Makananku` dan implementasi sistem**
+**Tabel 2.2 Tipe foto porsi: perbandingan konsep `Atlas Makananku` dan implementasi sistem**
 
 | Tipe Konsep (_Atlas Makananku_) | Karakteristik Visual & Domain                                                                                             | Pemetaan di Basis Data (`photo_type` / `method_type`)    | Perilaku Antarmuka Pengguna (`PortionPhotoViewer` & CMS)                                                                                                         |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -596,7 +599,7 @@ Penelitian ini menjawab celah tersebut dengan modul **Find Your Food** — katal
 
 ## 2.10 _State of the Art_
 
-**Tabel 2.2 _State of the art_ penelitian terdahulu**
+**Tabel 2.3 _State of the art_ penelitian terdahulu**
 
 | No     | Penulis & Tahun                  | Fokus                                        | Metode/Teknologi                                                     | Hasil Utama                                                                                                                    | Celah yang Tersisa                                                                             |
 | ------ | -------------------------------- | -------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
@@ -1088,7 +1091,7 @@ sequenceDiagram
 
 ### 3.6.6 Diagram Keadaan _Wizard_
 
-**Gambar 3.10 Diagram keadaan _wizard_ enam langkah**
+**Gambar 3.8 Diagram keadaan _wizard_ enam langkah**
 
 ```mermaid
 stateDiagram-v2
@@ -1112,7 +1115,7 @@ Pemetaan enam langkah ini terhadap metode lintasan berganda (Subbab 2.1): langka
 
 ### 3.6.7 _Class Diagram_
 
-**Gambar 3.8 _Class diagram_ domain inti**
+**Gambar 3.9 _Class diagram_ domain inti**
 
 ```mermaid
 classDiagram
@@ -1225,7 +1228,7 @@ classDiagram
 
 ### 3.6.8 Perancangan Basis Data
 
-**Gambar 3.9 _Entity Relationship Diagram_**
+**Gambar 3.10 _Entity Relationship Diagram_**
 
 ```mermaid
 erDiagram
@@ -1420,7 +1423,7 @@ flowchart LR
     H --> INV["InviteStore (TTL 24 jam)"]
 ```
 
-**Tabel 4.2 Protokol pesan WebSocket**
+**Tabel 4.1 Protokol pesan WebSocket**
 
 | Arah | Tipe pesan                                                                                                                             | Muatan utama                                                         | Mutasi data   |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------- |
@@ -1457,7 +1460,7 @@ Kolom "Mutasi data" menandai pesan yang melewati gerbang peran: pesan bertanda *
 
 ⚠ Tipe pesan `db_edit_*` beserta pasangannya `db_locked`/`db_unlocked`/`db_edit_saved` **tersedia dan tertangani pada protokol maupun _hub_, tetapi belum ada klien yang mengirimkannya** pada versi 1 karena penguncian entitas belum diintegrasikan ke portal admin (catatan status F-22, Subbab 3.5.1).
 
-**Tabel 4.3 Parameter kendali transport real-time**
+**Tabel 4.2 Parameter kendali transport real-time**
 
 | Mekanisme                   | Nilai                                                                                       | Justifikasi                                                                                                     |
 | --------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -1484,7 +1487,7 @@ Kolom "Mutasi data" menandai pesan yang melewati gerbang peran: pesan bertanda *
 
 **Implementasi otorisasi berlapis (F-20, kontribusi K-2).**
 
-**Tabel 4.4 Penegakan peran berlapis tiga**
+**Tabel 4.3 Penegakan peran berlapis tiga**
 
 | Lapis         | Mekanisme                                                                                                                                                                        | Sifat      |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
@@ -1503,7 +1506,7 @@ Pemilihan atribut `inert` dan bukan `pointer-events: none` didasari kenyataan ba
 3. **Laser bukan coretan.** Posisi laser di-_coalesce_ seperti kursor, memudar sendiri dalam 1,5 detik, dan tidak masuk riwayat.
 4. **Cuplikan bagi yang datang belakangan.** Ruang menyimpan 50 coretan terakhir di memori dan menyertakannya pada pesan `state_sync` (medan `canvas_strokes`) bagi peserta yang baru tersambung.
 
-Coretan tidak pernah ditulis ke basis data dan tidak ikut terkirim dalam laporan; kanvas adalah sarana komunikasi, bukan data penelitian. Seluruh pesan kanvas melewati gerbang peran yang sama dengan pesan mutasi lain, sehingga _viewer_ tidak dapat menggambar melalui ketiga lapis pada Tabel 4.4.
+Coretan tidak pernah ditulis ke basis data dan tidak ikut terkirim dalam laporan; kanvas adalah sarana komunikasi, bukan data penelitian. Seluruh pesan kanvas melewati gerbang peran yang sama dengan pesan mutasi lain, sehingga _viewer_ tidak dapat menggambar melalui ketiga lapis pada Tabel 4.3.
 
 **Obrolan kursor (F-43).** Menekan tombol `/` di luar kolom isian memunculkan gelembung teks yang menempel pada posisi kursor saat itu (_hook_ `useCursorChat`). Teks disiarkan ke peserta lain selagi diketik, dibatasi 200 karakter di klien maupun server, dan gelembung ditutup oleh Enter, Esc, atau setelah 7 detik tanpa ketikan. Server menyimpan keadaan gelembung per koneksi dan mengabaikan pembaruan teks yang tidak didahului pembukaan. Fitur ini sengaja tidak menyimpan riwayat percakapan.
 
@@ -1584,7 +1587,7 @@ Portal admin mengimplementasikan F-27 sampai F-33, F-47, dan F-48 melalui dasbor
 
 **Pemantauan (NF-20).** Layanan mengekspos `/health` dan `/metrics`. Metrik HTTP (jumlah permintaan, durasi, permintaan lambat) dikumpulkan oleh _middleware_ `gin-metrics` dalam format Prometheus; berkas Docker Compose menyertakan Prometheus dan Grafana untuk mengikis dan menampilkannya. Metrik ini melengkapi `/collab/stats` (keadaan _hub_) dan tabel `ai_result_logs` (latensi LLM) sebagai sumber data pengujian kinerja pada Subbab 4.4.
 
-**Tabel 4.1 Kontrak API sistem**
+**Tabel 4.4 Kontrak API sistem**
 
 | Kelompok             | Metode & _Endpoint_                                                                                                                                                                                              | Kebutuhan              |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
@@ -1694,7 +1697,7 @@ Seluruh _endpoint_ berada di bawah awalan `/api/v1`, kecuali `/health`, `/metric
 | UK-67 | F-33      | _Flush_ sebelum terbit       | Ubah area lalu langsung tekan "Terbitkan"            | Perubahan terakhir ikut tersimpan sebelum penerbitan               |                 |        |
 | UK-68 | F-31      | Draf tidak bocor ke publik   | Akses _endpoint_ publik untuk anotasi berstatus draf | Ditolak/tidak ditemukan                                            |                 |        |
 
-**Tabel 4.13 Hasil pengujian kotak-hitam kanvas langsung, katalog, dan profil**
+**Tabel 4.9 Hasil pengujian kotak-hitam kanvas langsung, katalog, dan profil**
 
 | Kode  | Kebutuhan   | Skenario                               | Masukan                                                                                       | Hasil Diharapkan                                                                             | Hasil Diperoleh | Status |
 | ----- | ----------- | -------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------- | ------ |
@@ -1742,7 +1745,7 @@ Catatan: kebutuhan F-22 (penguncian entitas) dan F-44 (perubahan peran selama se
 
 Selain pengujian kotak-hitam berbasis kebutuhan, dilakukan penelusuran alur _end-to-end_ yang menelaah keterhubungan antar modul. Metode ini menemukan sebelas cacat yang tidak terdeteksi oleh pemeriksaan tipe maupun proses _build_, karena seluruhnya bersifat kesalahan logika lintas-komponen, bukan kesalahan sintaksis.
 
-**Tabel 4.9 Temuan cacat dan perbaikan**
+**Tabel 4.10 Temuan cacat dan perbaikan**
 
 | Kode | Modul      | Gejala                                                                                               | Akar masalah                                                                                                                     | Klasifikasi                     | Perbaikan                                                                                                        |
 | ---- | ---------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -1771,7 +1774,7 @@ Temuan yang layak dibahas: hampir separuh cacat tergolong **kehilangan data seny
 
 ## 4.4 Hasil Pengujian Kinerja
 
-**Tabel 4.10 Hasil pengujian kinerja real-time**
+**Tabel 4.11 Hasil pengujian kinerja real-time**
 
 `[⚠ ISI SETELAH PENGUJIAN — jangan mengisi dengan angka perkiraan]`
 
@@ -1804,7 +1807,7 @@ Temuan yang layak dibahas: hampir separuh cacat tergolong **kehilangan data seny
 
 ## 4.5 Hasil Pengujian Penerimaan Pengguna
 
-**Tabel 4.11 Karakteristik responden UAT**
+**Tabel 4.12 Karakteristik responden UAT**
 
 `[⚠ ISI SETELAH PENGUJIAN]`
 
@@ -1815,7 +1818,7 @@ Temuan yang layak dibahas: hampir separuh cacat tergolong **kehilangan data seny
 | Peran uji                         | Responden / Pendamping / Admin |        |            |
 | Pengalaman aplikasi survei daring | Pernah / Belum pernah          |        |            |
 
-**Tabel 4.12 Hasil kuesioner SUS**
+**Tabel 4.13 Hasil kuesioner SUS**
 
 `[⚠ ISI SETELAH PENGUJIAN]`
 
@@ -1929,27 +1932,34 @@ Perbandingan ini harus disampaikan secara berimbang: Atlas Food unggul pada dime
 
 ---
 
-# BAB V PENUTUP
+# BAB V SIMPULAN, IMPLIKASI, DAN REKOMENDASI
 
-## 5.1 Kesimpulan
+## 5.1 Simpulan
 
-**Tabel 5.1 Pemetaan rumusan masalah dan kesimpulan**
+**Tabel 5.1 Pemetaan rumusan masalah dan simpulan**
 
-| Rumusan | Kesimpulan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Rumusan | Simpulan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | RM-1    | Sistem survei R24J berbasis web berhasil dirancang dan dibangun dengan alur _wizard_ enam langkah, tiga tipe foto porsi _as served_ terpadu (`series`, `range`, dan `guide`), CMS anotasi poligon, perhitungan gizi deterministik (TKPI 2020 & gramasi BRIN) termasuk bahan tambahan, penyimpanan progres 24 jam, dan validasi ulang di server. `[⚠ TAMBAHKAN tingkat keberhasilan uji]`                                    |
 | RM-2    | Mekanisme kolaborasi real-time berbasis WebSocket berhasil diterapkan (kehadiran, kursor bersama, penyelarasan langkah `step`, mode ikut, kanvas foto porsi, dan obrolan kursor) disertai penegakan kontrol peran `owner`/`editor`/`viewer` tiga lapis secara _fail-closed_ sehingga pendamping tidak dapat mengubah data responden. `[⚠ TAMBAHKAN hasil uji & latensi]` |
 | RM-3    | Generator rekomendasi gizi pasca-laporan berbasis LLM berkendala skema JSON berhasil diintegrasikan mengacu pada AKG dinamis PMK No. 28 Tahun 2019 dengan penyimpanan hasil dan jejak audit (model, token, latensi), serta `[⚠ ISI hasil uji kotak-hitam 92 kasus, skor SUS, dan penilaian pakar BRIN]`.                                                                                                                                                                                                       |
 
-**Kesimpulan umum.** Penelitian ini menunjukkan bahwa tantangan klasik R24J mandiri (beban kognitif estimasi porsi, ketiadaan pendampingan langsung, dan bias pengukuran asupan gizi) dapat diatasi secara komprehensif melalui sinergi tiga pilar utama:
+**Simpulan umum.** Penelitian ini menunjukkan bahwa tantangan klasik R24J mandiri (beban kognitif estimasi porsi, ketiadaan pendampingan langsung, dan bias pengukuran asupan gizi) dapat diatasi secara komprehensif melalui sinergi tiga pilar utama:
 
 1. **Metode _Recall_ Terstruktur & Estimasi Porsi Visual:** Alur enam langkah terpandu metode lintasan berganda dengan penaksiran porsi visual foto _as served_ bertipe _series_, _range_, dan _guide images_ (gramasi BRIN × gizi TKPI 2020).
 2. **Kolaborasi Real-Time Multi-Peran:** Pendampingan jarak jauh interaktif via WebSocket hub dengan penyelarasan langkah alur kerja (_wizard step synchronization_), mode ikut (_follow mode_), obrolan kursor, kanvas anotasi langsung ternormalisasi, serta penegakan hak akses tiga lapis _fail-closed_ (_owner_, _editor_, _viewer_).
 3. **Rekomendasi Hasil Berbasis LLM:** Pemisahan tegas antara komputasi gizi makro deterministik berbasis Tabel Komposisi Pangan Indonesia (TKPI) 2020 dengan generasi interpretasi naratif rekomendasi berbasis Large Language Model berkendala skema JSON terstruktur mengacu pada AKG PMK No. 28 Tahun 2019.
 
-## 5.2 Saran
+## 5.2 Implikasi
 
-### 5.2.1 Saran Pengembangan Sistem
+Berdasarkan hasil perancangan, implementasi, dan evaluasi sistem Atlas Food, penelitian ini menghasilkan implikasi teoretis maupun praktis sebagai berikut:
+
+1. **Implikasi Teoretis.** Integrasi kerangka _workspace awareness_ (CSCW) ke dalam instrumen survei _dietary recall_ 24 jam menunjukkan bahwa pendampingan enumerator jarak jauh dapat dimodelkan secara terpisah dari kepemilikan data laporan melalui mekanisme kontrol peran berlapis _fail-closed_. Selain itu, pemisahan tegas antara komputasi gizi deterministik dan generasi interpretasi berbasis LLM berkendala skema JSON memperkuat pola arsitektur hibrida yang mengurangi risiko halusinasi numerik pada domain kesehatan masyarakat.
+2. **Implikasi Praktis.** Bagi institusi riset gizi, ahli gizi, dan tenaga kesehatan, ketersediaan katalog foto porsi terstandar (`series`, `range`, dan `guide`) dengan anotasi poligon interaktif serta fitur kolaborasi real-time memudahkan pelaksanaan survei konsumsi pangan tanpa ketergantungan pada buku foto cetak dan pertemuan tatap muka. Bagi responden, umpan balik ringkasan gizi yang terukur dan mudah dipahami meningkatkan transparansi serta kebermanfaatan langsung dari partisipasi survei.
+
+## 5.3 Rekomendasi
+
+### 5.3.1 Rekomendasi Pengembangan Sistem
 
 1. **Persistensi keadaan kolaborasi.** _Hub_, kunci entitas, dan token undangan saat ini disimpan di memori proses sehingga seluruh sesi hilang saat layanan dimulai ulang dan sistem tidak dapat disebar ke banyak instans. Disarankan memindahkannya ke Redis dengan Pub/Sub.
 2. **Pengamanan _handshake_ WebSocket.** Token JWT saat ini dikirim melalui parameter _query_ sehingga berpotensi tercatat pada log proksi. Disarankan menggunakan tiket sekali pakai berumur pendek yang ditukar sebelum proses _upgrade_.
@@ -1959,12 +1969,12 @@ Perbandingan ini harus disampaikan secara berimbang: Atlas Food unggul pada dime
 6. **Privasi data pada layanan LLM.** Laporan dikirim ke penyedia pihak ketiga. Disarankan menganonimkan nama responden sebelum pengiriman, atau mengevaluasi penggunaan model yang dijalankan secara lokal.
 7. **Pembersihan rute lama.** Terdapat rute _wizard_ versi terdahulu yang tidak tertaut dari mana pun namun masih dapat dibuka langsung dan berperilaku berbeda; disarankan dihapus atau dialihkan.
 8. **Pengembangan kapabilitas luring (_offline-first_ PWA).** Sistem versi ini beroperasi secara daring penuh (_strictly online-only_). Pada pengembangan lanjutan, sistem dapat ditingkatkan dengan kapabilitas luring berbasis _Progressive Web App_ (PWA) dan antrean sinkronisasi lokal (IndexedDB) agar pengumpulan data di wilayah dengan konektivitas buruk dapat tetap berjalan tanpa kehilangan data.
-9. **Pembukaan katalog dan kontrol peran.** Mengeluarkan `/find-food` dari rute terlindung agar katalog benar-benar publik (catatan pada Subbab 4.1.4), serta menambahkan kontrol antarmuka bagi pemilik ruang untuk mengubah peran peserta selama sesi (F-44), yang lapis layanannya sudah tersedia.
+9. **Pembukaan katalog dan kontrol peran luring.** Mengeluarkan `/find-food` dari rute terlindung agar katalog benar-benar dapat diakses publik tanpa login (catatan pada Subbab 4.1.4), serta menambahkan endpoint REST untuk mengubah peran peserta yang sedang tidak aktif (luring), melengkapi kontrol perubahan peran real-time berbasis WebSocket yang telah tersedia untuk peserta aktif.
 10. **Persistensi kanvas.** Coretan kini hanya hidup di memori ruang dan hilang saat layanan dimulai ulang. Bila kelak dibutuhkan sebagai bukti proses pendampingan, coretan dapat disimpan terpisah dari laporan, dengan persetujuan responden.
 11. **Perluasan cakupan zat gizi.** Perhitungan saat ini terbatas pada empat makronutrien, jauh di bawah sistem pembanding. Skema `nutrient_types` sudah mendukung zat gizi lain; yang diperlukan adalah pengisian data dan perluasan agregasi pada layanan.
 12. **Perluasan dan pemutakhiran katalog pangan.** Penggunaan data Tabel Komposisi Pangan Indonesia (TKPI) 2020 pada sistem ini berstatus sementara untuk memvalidasi alur fungsional dan perhitungan. Pada pengembangan lanjutan, modul _Find Your Food_ dan basis data sistem disarankan diintegrasikan secara dinamis melalui API dengan basis data komposisi pangan nasional terkini, serta memperluas cakupan makanan olahan dan jajanan lokal.
 
-### 5.2.2 Saran Penelitian Lanjutan
+### 5.3.2 Rekomendasi Penelitian Lanjutan
 
 1. **Validasi gizi terhadap standar emas.** Membandingkan estimasi asupan sistem dengan metode penimbangan makanan (_weighed food record_) atau _doubly labelled water_, sebagaimana dilakukan pada Intake24 (Foster et al., 2019).
 2. **Eksperimen efektivitas pendampingan.** Menguji hipotesis bahwa pendampingan real-time menurunkan proporsi `missing_foods` dan proporsi porsi yang diisi manual, menggunakan rancangan antar-subjek dua kelompok. Seluruh variabel terikatnya sudah terekam sistem.
@@ -1974,11 +1984,7 @@ Perbandingan ini harus disampaikan secara berimbang: Atlas Food unggul pada dime
 
 ---
 
----
-
 # DAFTAR PUSTAKA
-
-> **Catatan format:** daftar berikut menggunakan gaya APA edisi ke-7. **Sesuaikan dengan pedoman institusimu** (banyak kampus mewajibkan IEEE atau gaya selingkung sendiri). Rujukan berbahasa Indonesia maupun regulasi pemerintah (TKPI 2020, PMK No. 28 Tahun 2019, SKI 2023) telah diselaraskan dengan standar sitasi; rujukan yang lebih lama dipertahankan karena merupakan sumber primer dari metodologi, instrumen baku, atau standar yang dipakai (DRM, SUS, _workspace awareness_, CRDT, RFC WebSocket, dan publikasi awal sistem pembanding).
 
 Amoutzopoulos, B., Page, P., Roberts, C., Roe, M., Cade, J., Steer, T., Baker, R., Hawes, T., Galloway, C., Yu, D., & Almiron-Roig, E. (2020). Portion size estimation in dietary assessment: A systematic review of existing tools, their strengths and limitations. _Nutrition Reviews, 78_(11), 885–900. https://doi.org/10.1093/nutrit/nuz107
 
@@ -2142,124 +2148,8 @@ Berkas pada paruh atas tabel berada di repositori antarmuka (`atlas_food_fronten
 
 ## Lampiran E — Tangkapan Layar Sistem
 
-`[⚠ LAMPIRKAN minimal: (1) halaman login, (2) daftar survei aktif, (3) enam layar wizard, (4) bilah kolaborasi dengan avatar kehadiran, (5) kursor peserta lain, (6) modal berbagi undangan, (7) tampilan mode viewer terkunci, (8) panel AI empat keadaan, (9) halaman ringkasan akhir, (10) dasbor admin, (11) editor anotasi, (12) daftar submission, (14) kanvas langsung di atas foto porsi, (15) obrolan kursor, (16) katalog Find Your Food mode series dan range, (17) halaman profil dan riwayat laporan]`
+`[⚠ LAMPIRKAN minimal: (1) halaman login, (2) daftar survei aktif, (3) enam layar wizard, (4) bilah kolaborasi dengan avatar kehadiran, (5) kursor peserta lain, (6) modal berbagi undangan, (7) tampilan mode viewer terkunci, (8) panel AI empat keadaan, (9) halaman ringkasan akhir, (10) dasbor admin, (11) editor anotasi, (12) daftar submission, (13) kanvas langsung di atas foto porsi, (14) obrolan kursor, (15) katalog Find Your Food mode series, guide, dan range, (16) halaman profil dan riwayat laporan]`
 
 ## Lampiran F — Kode Sumber Terpilih
 
 `[⚠ LAMPIRKAN potongan kode kunci sesuai permintaan pembimbing — umumnya: mesin keadaan wizard, penanganan viewport_update di hub, penegakan peran tiga lapis, pipeline analisis LLM]`
-
----
-
-_Draf ini disusun berdasarkan pembacaan langsung kode sumber sistem Atlas Food. Seluruh nilai konfigurasi, nama endpoint, struktur data, dan perilaku sistem yang disebutkan dapat diverifikasi pada berkas yang dirujuk di Lampiran A._
-
-# PEDOMAN FORMAT DAN TATA TULIS SKRIPSI
-
-Gunakan seluruh ketentuan berikut sebagai standar pemformatan dan tata tulis dalam penyusunan skripsi.
-
-## 1. Bahasa Penulisan
-
-- Gunakan Bahasa Indonesia baku sesuai EYD Edisi V dan KBBI.
-- Gunakan ragam bahasa formal, ilmiah, objektif, dan konsisten.
-- Hindari bahasa percakapan, bahasa informal, singkatan tidak baku, dan ungkapan subjektif.
-- Gunakan kalimat efektif, jelas, lugas, dan tidak bertele-tele.
-- Hindari penggunaan kata ganti orang pertama seperti saya, aku, kami, dan penulis.
-- Gunakan istilah asing secara konsisten dan cetak miring apabila diwajibkan oleh kaidah penulisan.
-- Pertahankan konsistensi penggunaan istilah, singkatan, dan istilah teknis dari awal hingga akhir dokumen.
-
-## 2. Format Paragraf
-
-- Setiap paragraf harus memiliki satu gagasan utama.
-- Susun paragraf secara runtut dan saling berkesinambungan.
-- Gunakan kalimat pembuka yang memperkenalkan pokok pembahasan.
-- Kembangkan gagasan dengan penjelasan yang relevan dan dukungan referensi apabila diperlukan.
-- Hindari paragraf yang terlalu pendek, terlalu panjang, atau hanya terdiri atas satu kalimat tanpa alasan yang jelas.
-- Hindari pengulangan gagasan dan informasi.
-- Jangan membuat daftar bernomor atau berpoin apabila penjelasan naratif lebih sesuai.
-- Gunakan format paragraf yang konsisten di seluruh dokumen.
-
-## 3. Hierarki Judul dan Subjudul
-
-- Gunakan penomoran bab dan subbab secara konsisten.
-- Judul bab, subbab, dan sub-subbab harus memiliki hierarki yang jelas.
-- Gunakan kapitalisasi sesuai ketentuan pedoman UPI.
-- Hindari penggunaan tanda baca yang tidak diperlukan pada akhir judul.
-- Jangan membuat subbab tanpa isi atau pembahasan yang memadai.
-- Pastikan setiap judul memiliki hubungan langsung dengan materi yang dibahas.
-
-## 4. Penomoran
-
-- Gunakan sistem penomoran bab, subbab, tabel, gambar, dan persamaan secara konsisten.
-- Pastikan nomor setiap elemen sesuai dengan bab tempat elemen tersebut berada apabila menggunakan penomoran berbasis bab.
-- Jangan melewatkan nomor atau menggunakan nomor yang sama untuk elemen berbeda.
-- Pastikan seluruh nomor sesuai dengan daftar isi, daftar tabel, daftar gambar, dan daftar persamaan.
-
-## 5. Sitasi dan Daftar Pustaka
-
-- Gunakan format sitasi sesuai pedoman resmi UPI.
-- Pastikan setiap kutipan memiliki sumber yang jelas.
-- Bedakan kutipan langsung dan kutipan tidak langsung.
-- Gunakan kutipan langsung secara proporsional.
-- Utamakan parafrasa dengan tetap mempertahankan makna sumber.
-- Pastikan seluruh sitasi dalam teks tercantum dalam daftar pustaka.
-- Pastikan seluruh referensi dalam daftar pustaka benar-benar dirujuk dalam teks.
-- Jangan mengarang identitas penulis, tahun publikasi, judul, DOI, maupun informasi bibliografi lainnya.
-
-## 6. Format Tabel
-
-- Setiap tabel harus memiliki nomor dan judul.
-- Letakkan judul tabel sesuai posisi yang ditentukan dalam pedoman UPI.
-- Gunakan judul yang singkat, jelas, dan menggambarkan isi tabel.
-- Pertahankan konsistensi ukuran huruf, garis, perataan, dan jarak.
-- Cantumkan sumber apabila tabel berasal dari referensi lain.
-- Pastikan tabel dirujuk dan dijelaskan dalam paragraf pembahasan.
-- Hindari tabel yang terpotong atau sulit dibaca.
-
-## 7. Format Gambar
-
-- Setiap gambar harus memiliki nomor dan keterangan.
-- Letakkan keterangan gambar sesuai pedoman UPI.
-- Gunakan gambar dengan resolusi dan kualitas yang memadai.
-- Pastikan teks di dalam diagram dapat dibaca.
-- Cantumkan sumber apabila gambar bukan hasil dokumentasi atau rancangan sendiri.
-- Rujuk setiap gambar dalam paragraf sebelum atau sesudah penyajiannya.
-- Gunakan ukuran gambar yang proporsional dan konsisten.
-
-## 8. Format Persamaan
-
-- Gunakan notasi matematika yang konsisten.
-- Berikan nomor persamaan apabila diwajibkan.
-- Jelaskan setiap variabel dan simbol yang digunakan.
-- Pastikan persamaan dirujuk dalam pembahasan.
-- Gunakan format penulisan matematika yang rapi dan mudah dibaca.
-
-## 9. Konsistensi Tata Letak
-
-- Pertahankan konsistensi jenis dan ukuran huruf.
-- Pertahankan konsistensi spasi antarbaris dan antarparagraf.
-- Gunakan perataan teks sesuai ketentuan pedoman.
-- Terapkan indentasi paragraf secara konsisten.
-- Perhatikan batas margin dan tata letak halaman.
-- Pastikan penempatan nomor halaman sesuai ketentuan.
-- Hindari perubahan format yang tidak diperlukan antarhalaman.
-
-## 10. Ketentuan Utama Pemformatan
-
-Gunakan Pedoman Penulisan Karya Ilmiah Universitas Pendidikan Indonesia Tahun 2024 dan Peraturan Rektor UPI Nomor 68 Tahun 2024 sebagai acuan utama.
-
-Jangan mengasumsikan ukuran kertas, margin, jenis huruf, ukuran huruf, spasi, indentasi, penomoran halaman, format judul, atau ketentuan teknis lainnya berdasarkan standar umum.
-
-Apabila dokumen pedoman resmi tersedia, periksa dan ikuti ketentuan yang tercantum di dalamnya secara tepat.
-
-Jika terdapat ketentuan yang belum dapat diverifikasi, jangan mengarang format. Tandai bagian tersebut untuk dikonfirmasi.
-
-## 11. Standar Hasil Akhir
-
-Setiap teks yang dihasilkan harus:
-
-- Siap disalin ke dokumen skripsi.
-- Menggunakan Bahasa Indonesia akademik yang baku.
-- Memiliki format yang konsisten.
-- Tidak mengandung pengulangan yang tidak diperlukan.
-- Memiliki struktur paragraf yang rapi.
-- Mempertahankan konsistensi istilah dan penomoran.
-- Sesuai dengan pedoman penulisan karya ilmiah UPI.
