@@ -23,10 +23,12 @@ test-results/
 agent.md
 AGENTS.md
 
-# Skripsi documents & backups
-docs/SKRIPSI_ATLAS_FOOD_FINAL.md
+# Documents & backups (dokumen skripsi tetap ikut di-commit)
 docs/*.bak
 *.bak
 *.docx
 docs/*.pdf
 *.pdf
+~$*
+!docs/[Ss]kripsi*
+!docs/SKRIPSI*
