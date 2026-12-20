@@ -7,8 +7,7 @@ export const apiEndpoints = {
     updateProfile: "/auth/me",
     changePassword: "/auth/me/password",
     uploadPhoto: "/auth/me/photo",
-    // Alur lupa kata sandi: publik (tanpa JWT), dipakai dari /forgot-password dan /reset-password
-    forgotPassword: "/auth/forgot-password",
+    // Alur lupa kata sandi: publik (tanpa JWT), dipakai dari /forgot-password
     resetPassword: "/auth/reset-password",
   },
   admin: {

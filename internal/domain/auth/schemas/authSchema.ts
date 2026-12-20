@@ -10,21 +10,17 @@ export const authValidation = {
   },
 } as const;
 
-// Validasi klien halaman lupa kata sandi: cegah request sia-sia ke endpoint yang di-rate-limit
-export const forgotPasswordSchema = z.object({
-  email: z.string().trim().min(1, "Email wajib diisi").email("Format email tidak valid"),
-});
-
-export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
-
-// Minimal 8 karakter mengikuti aturan backend (binding min=8); konfirmasi dicek di klien saja
-export const resetPasswordSchema = z
+// Validasi klien halaman lupa kata sandi: verifikasi dengan email + tanggal lahir akun.
+// Minimal 8 karakter mengikuti aturan backend (binding min=8); konfirmasi dicek di klien saja.
+export const forgotPasswordSchema = z
   .object({
+    email: z.string().trim().min(1, "Email wajib diisi").email("Format email tidak valid"),
+    birth_date: z.string().min(1, "Tanggal lahir wajib diisi"),
     password: z
       .string()
       .min(
         authValidation.password.minLength,
-        `Kata sandi minimal ${authValidation.password.minLength} karakter`
+        `Kata sandi baru minimal ${authValidation.password.minLength} karakter`
       ),
     confirmPassword: z.string().min(1, "Konfirmasi kata sandi wajib diisi"),
   })
@@ -33,4 +29,4 @@ export const resetPasswordSchema = z
     path: ["confirmPassword"],
   });
 
-export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
+export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;

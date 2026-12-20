@@ -73,17 +73,14 @@ export type ChangePasswordRequest = {
   new_password: string;
 };
 
-// DTO cocok dengan ForgotPasswordRequest / ResetPasswordRequest di backend (tag json)
-export type ForgotPasswordRequest = {
-  email: string;
-};
-
+// DTO cocok dengan ResetPasswordRequest di backend (tag json)
 export type ResetPasswordRequest = {
-  token: string;
+  email: string;
+  birth_date: string; // format "YYYY-MM-DD"
   new_password: string;
 };
 
-// Kedua endpoint hanya mengembalikan pesan untuk ditampilkan apa adanya ke pengguna
+// Endpoint hanya mengembalikan pesan untuk ditampilkan apa adanya ke pengguna
 export type PasswordResetMessageResponse = {
   message: string;
 };

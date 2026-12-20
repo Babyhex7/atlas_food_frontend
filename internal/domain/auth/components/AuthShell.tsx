@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
 
 /**
- * Kerangka visual halaman autentikasi sekunder (lupa & atur ulang kata sandi).
+ * Kerangka visual halaman autentikasi sekunder (lupa kata sandi).
  *
  * Tampilannya disalin dari app/login/page.tsx agar pengguna merasa tetap di alur
  * yang sama. Halaman login sengaja belum dipindah ke komponen ini supaya perubahan

@@ -1,8 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 // /forgot-password ikut dialihkan bila sudah login (sama seperti /login & /register).
-// /reset-password SENGAJA tidak dimasukkan: link dari email harus tetap bisa dibuka
-// walau browser masih menyimpan sesi lama, kalau tidak link-nya "hilang" tanpa penjelasan.
 const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
 const PROTECTED_ROUTES = ["/surveys", "/profile", "/admin", "/find-food"];
 const ADMIN_ROUTES = ["/admin"];

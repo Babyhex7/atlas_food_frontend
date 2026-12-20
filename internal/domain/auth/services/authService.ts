@@ -3,7 +3,6 @@ import type { ApiResponse } from "@/internal/pkg/utils/response";
 import type {
   AuthResponse,
   ChangePasswordRequest,
-  ForgotPasswordRequest,
   LoginRequest,
   PasswordResetMessageResponse,
   ProfileResponse,
@@ -109,15 +108,9 @@ export function changePassword(payload: ChangePasswordRequest, token: string) {
   });
 }
 
-// Minta link reset ke email. Backend selalu membalas pesan generik (tanpa membocorkan email terdaftar atau tidak).
-export function forgotPassword(email: string) {
-  const payload: ForgotPasswordRequest = { email };
-  return postPublicAuth<PasswordResetMessageResponse>(apiEndpoints.auth.forgotPassword, payload);
-}
-
-// Setel kata sandi baru memakai token sekali pakai dari link email
-export function resetPassword(token: string, newPassword: string) {
-  const payload: ResetPasswordRequest = { token, new_password: newPassword };
+// Atur ulang kata sandi: identitas diverifikasi lewat email + tanggal lahir akun.
+// Semua kegagalan verifikasi dibalas pesan yang sama oleh backend (tanpa membocorkan akun).
+export function resetPassword(payload: ResetPasswordRequest) {
   return postPublicAuth<PasswordResetMessageResponse>(apiEndpoints.auth.resetPassword, payload);
 }
 
