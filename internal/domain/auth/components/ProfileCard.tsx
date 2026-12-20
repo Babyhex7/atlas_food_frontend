@@ -94,7 +94,7 @@ function ChangePhotoModal({
             </div>
             <div>
               <p className="m-0 font-semibold text-base text-text-primary">Ganti Foto Profil</p>
-              <p className="m-0 text-sm text-text-muted">Pilih foto dari perangkat Anda untuk profil Atlas Food</p>
+              <p className="m-0 text-sm text-text-muted">Pilih foto dari perangkat Anda untuk profil Atlas Makananku</p>
             </div>
           </div>
           <button onClick={onClose} className="bg-transparent border-none cursor-pointer text-text-muted p-1">
@@ -678,6 +678,27 @@ function RecallHistorySection() {
     }
   };
 
+  // Edit langsung dari baris riwayat (permintaan reviewer): tanpa harus membuka
+  // modal detail dulu. Detail lengkap tetap diambil dari server karena data
+  // daftar tidak memuat isi waktu makan yang dibutuhkan wizard.
+  const [rowEditingId, setRowEditingId] = useState<string | null>(null);
+  const [rowEditError, setRowEditError] = useState<string | null>(null);
+  const handleEditRow = async (id: string) => {
+    setRowEditingId(id);
+    setRowEditError(null);
+    try {
+      const data = await getMySubmissionDetail(id);
+      const alias = user?.name?.trim() || user?.email?.split("@")[0] || "Responden";
+      const accessToken = await prepareEditSubmission(data, alias);
+      router.push(`/surveys/${accessToken}/recall`);
+    } catch (err) {
+      setRowEditError(
+        getApiErrorMessage(err, "Laporan ini tidak bisa diedit. Periode survei mungkin sudah berakhir.")
+      );
+      setRowEditingId(null);
+    }
+  };
+
   const handleOpenDetail = async (id: string) => {
     setEditError(null);
     setSelectedId(id);
@@ -823,6 +844,7 @@ function RecallHistorySection() {
           </div>
         ) : (
           <div className="flex flex-col gap-3">
+            {rowEditError ? <ErrorBanner message={rowEditError} /> : null}
             {filteredSubmissions.map((sub) => (
               <div
                 key={sub.id}
@@ -876,13 +898,28 @@ function RecallHistorySection() {
                     </p>
                   </div>
 
-                  <button
-                    onClick={() => handleOpenDetail(sub.id)}
-                    className="btn btn-secondary btn-sm flex items-center gap-1.5 shrink-0"
-                  >
-                    <span>Detail</span>
-                    <ChevronRight size={14} />
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      onClick={() => handleEditRow(sub.id)}
+                      disabled={rowEditingId !== null}
+                      className="btn btn-outline btn-sm flex items-center gap-1.5"
+                      aria-label="Edit laporan recall ini"
+                    >
+                      {rowEditingId === sub.id ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <PencilLine size={14} />
+                      )}
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      onClick={() => handleOpenDetail(sub.id)}
+                      className="btn btn-secondary btn-sm flex items-center gap-1.5"
+                    >
+                      <span>Detail</span>
+                      <ChevronRight size={14} />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -1217,7 +1254,7 @@ export function ProfileCard() {
         <div className="flex-1 flex flex-col items-center justify-center gap-4 p-4">
           <p className="text-text-muted text-sm">Anda belum masuk.</p>
           <Link href="/login" className="link-primary-hover font-medium">
-            Masuk ke akun →
+            Masuk ke akun
           </Link>
         </div>
       </div>
@@ -1522,9 +1559,9 @@ export function ProfileCard() {
       <footer className="bg-surface border-t border-border py-6">
         <div className={`${CONTAINER_CLASS} flex items-center justify-between`}>
           <div>
-            <p className="text-base font-bold text-text-primary mb-1">Atlas Food</p>
+            <p className="text-base font-bold text-text-primary mb-1">Atlas Makananku</p>
             <p className="text-xs text-text-muted m-0">
-              © {new Date().getFullYear()} Atlas Food Nutrition. All rights reserved.
+              © {new Date().getFullYear()} Atlas Makananku. All rights reserved.
             </p>
           </div>
           <div className="flex gap-6">

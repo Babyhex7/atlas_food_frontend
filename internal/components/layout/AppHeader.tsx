@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, User, LogOut, ClipboardList } from "lucide-react";
+import { Search, User, LogOut, ClipboardList, ClipboardCheck } from "lucide-react";
 import { useAuth } from "@/internal/domain/auth/hooks/useAuth";
 import { useLogout } from "@/internal/domain/auth/hooks/useLogout";
 import { CollabHeaderControls } from "@/internal/domain/collab/components/CollabHeaderControls";
@@ -13,6 +13,8 @@ import { API_ASSET_ORIGIN } from "@/internal/pkg/api";
 
 const NAV_ITEMS = [
   { href: "/find-food", icon: Search, label: "Find Your Food" },
+  // Hub metode penilaian konsumsi (Recall, FFQ, Konseling); rute publik, lihat middleware.ts
+  { href: "/penilaian-konsumsi", icon: ClipboardCheck, label: "Penilaian Konsumsi" },
   { href: "/surveys", icon: ClipboardList, label: "Survey Recall" },
   { href: "/profile", icon: User, label: "Profil" },
 ];
@@ -35,7 +37,7 @@ export function AppHeader() {
             <rect x="14" y="12" width="4" height="10" rx="1" fill="currentColor" opacity=".5" />
             <path d="M3 3a1 1 0 0 0-1 1v4a5 5 0 0 0 4 4.9V21a1 1 0 0 0 2 0v-8.1A5 5 0 0 0 12 8V4a1 1 0 0 0-1-1H3Z" fill="currentColor" />
           </svg>
-          <span className="hidden sm:inline text-lg font-bold text-primary tracking-tight">Atlas Food</span>
+          <span className="hidden sm:inline text-lg font-bold text-primary tracking-tight">Atlas Makananku</span>
         </Link>
 
         {/* Nav */}

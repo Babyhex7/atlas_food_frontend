@@ -15,6 +15,8 @@ import {
   CATEGORY_DESCRIPTIONS,
   categoryCoverImage,
   CATEGORY_SAMPLE_PHOTOS,
+  isUtensilCategory,
+  UTENSIL_SECTION_TITLE,
 } from "./landingData";
 import { LandingImage } from "./LandingImage";
 import styles from "./KategoriPage.module.css";
@@ -103,6 +105,11 @@ export function KategoriBrowser() {
   } else if (filters.sort === "count") {
     visible.sort((first, second) => second.foods.length - first.foods.length);
   }
+
+  // Pisahkan 12 kategori pangan dari Alat Makan (AH): AH dirender di bagian tersendiri
+  // supaya tidak ikut susunan bento kategori makanan, sesuai atlas cetak.
+  const visibleFoods = visible.filter((entry) => !isUtensilCategory(entry.category.code));
+  const visibleUtensils = visible.filter((entry) => isUtensilCategory(entry.category.code));
 
   const submitSearch = (event: FormEvent) => {
     event.preventDefault();
@@ -211,10 +218,14 @@ export function KategoriBrowser() {
                 className={`${styles.skeleton} ${index === 0 ? styles.cardSpan : ""}`}
               />
             ))
-          ) : visible.length > 0 ? (
-            visible.map((entry, index) => (
+          ) : visibleFoods.length > 0 ? (
+            visibleFoods.map((entry, index) => (
               <CategoryCard key={entry.category.id} entry={entry} variant={variantAt(index)} index={index} />
             ))
+          ) : visibleUtensils.length > 0 ? (
+            // Hanya AH yang cocok (mis. filter kategori AH): jangan tampilkan pesan
+            // "tidak ada kategori", karena hasilnya ada di bagian Alat Makan di bawah.
+            null
           ) : categories.length > 0 ? (
             <p className={styles.empty}>
               Tidak ada kategori yang cocok dengan pencarian Anda.{" "}
@@ -235,6 +246,21 @@ export function KategoriBrowser() {
             </p>
           )}
         </div>
+
+        {/* Bagian Alat Makan hanya tampil bila ada hasil AH yang lolos filter,
+            sehingga pencarian makanan tidak memunculkan judul tanpa isi. */}
+        {!isLoading && visibleUtensils.length > 0 ? (
+          <section aria-labelledby="kategori-alat-makan" className={styles.utensilSection}>
+            <h2 id="kategori-alat-makan" className={styles.utensilTitle}>
+              {UTENSIL_SECTION_TITLE}
+            </h2>
+            <div className={styles.utensilGrid}>
+              {visibleUtensils.map((entry, index) => (
+                <CategoryCard key={entry.category.id} entry={entry} variant="medium" index={index} />
+              ))}
+            </div>
+          </section>
+        ) : null}
       </div>
     </section>
   );

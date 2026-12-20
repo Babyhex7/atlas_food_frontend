@@ -72,3 +72,18 @@ export type ChangePasswordRequest = {
   current_password: string;
   new_password: string;
 };
+
+// DTO cocok dengan ForgotPasswordRequest / ResetPasswordRequest di backend (tag json)
+export type ForgotPasswordRequest = {
+  email: string;
+};
+
+export type ResetPasswordRequest = {
+  token: string;
+  new_password: string;
+};
+
+// Kedua endpoint hanya mengembalikan pesan untuk ditampilkan apa adanya ke pengguna
+export type PasswordResetMessageResponse = {
+  message: string;
+};

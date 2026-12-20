@@ -1,6 +1,6 @@
 "use client";
 
-// Halaman Tim Peneliti ("Tim di Balik Atlas Food").
+// Halaman Tim Peneliti ("Tim di Balik Atlas Makananku").
 // Navbar dan footer dipakai bersama dengan Landing; hanya carousel peneliti yang berjalan di client.
 
 import Link from "next/link";
@@ -85,7 +85,7 @@ const DEVELOPERS = [
     photo: "muhammad-rafi-zamzami",
     focus: "Data Entry & Frontend",
     description:
-      "Bertanggung jawab atas entry data hidangan serta pengembangan antarmuka pengguna Atlas Food.",
+      "Bertanggung jawab atas entry data hidangan serta pengembangan antarmuka pengguna Atlas Makananku.",
   },
   {
     name: "Bagas Adhi Nugraha",
@@ -120,7 +120,7 @@ const MILESTONES: Array<{ title: string; detail: string; status: MilestoneStatus
     detail: "Proses pengkodean sistem dan database.",
     status: "active",
   },
-  { title: "Digital Launch", detail: "Peluncuran publik platform Atlas Food.", status: "upcoming" },
+  { title: "Digital Launch", detail: "Peluncuran publik platform Atlas Makananku.", status: "upcoming" },
 ];
 
 const MILESTONE_VIEW: Record<MilestoneStatus, { className: string; icon: LucideIcon }> = {
@@ -225,7 +225,7 @@ export function TimPage() {
           <div className={`${styles.container} ${styles.heroInner}`}>
             <FadeInView direction="left" distance={30} duration={0.6}>
               <h1 className={styles.heroTitle}>
-                Tim di Balik <em>Atlas Food</em>
+                Tim di Balik <em>Atlas Makananku</em>
               </h1>
               <p className={styles.heroDescription}>
                 Sebuah kolaborasi multidisiplin yang menggabungkan keahlian gizi, teknologi pangan,
@@ -238,7 +238,7 @@ export function TimPage() {
               <FloatingMockup amplitude={6} duration={5}>
                 <LandingImage
                   src={LANDING_ASSETS.teamHero}
-                  alt="Ilustrasi tim di balik Atlas Food"
+                  alt="Ilustrasi tim di balik Atlas Makananku"
                   sizes="(max-width: 960px) 100vw, 552px"
                   ratio="552 / 412"
                   className={styles.heroImage}
@@ -264,7 +264,7 @@ export function TimPage() {
           <div className={styles.container}>
             <FadeInView direction="up" distance={20} className={styles.researchHead}>
               <h2 className={styles.title}>Tim Peneliti</h2>
-              <p className={styles.lead}>Daftar ahli yang mewujudkan integritas data Atlas Food.</p>
+              <p className={styles.lead}>Daftar ahli yang mewujudkan integritas data Atlas Makananku.</p>
             </FadeInView>
 
             <FadeInView direction="up" distance={25} duration={0.6}>
@@ -365,7 +365,7 @@ export function TimPage() {
           <div className={styles.container}>
             <FadeInView direction="up" distance={20} className={styles.intro}>
               <h2 className={styles.title}>Tim Pengembangan Digital</h2>
-              <p className={styles.lead}>Membangun arsitektur teknologi di balik Atlas Food.</p>
+              <p className={styles.lead}>Membangun arsitektur teknologi di balik Atlas Makananku.</p>
             </FadeInView>
 
             <FadeInView direction="up" distance={25} duration={0.6}>
@@ -387,7 +387,7 @@ export function TimPage() {
                 <blockquote className={styles.mentorQuote}>
                   <Quote size={32} fill="currentColor" aria-hidden />
                   <p>
-                    &quot;Membimbing proses pengembangan Atlas Food versi digital serta memastikan
+                    &quot;Membimbing proses pengembangan Atlas Makananku versi digital serta memastikan
                     implementasi sistem sesuai dengan kebutuhan penelitian.&quot;
                   </p>
                   <div className={styles.mentorSkills}>
@@ -447,7 +447,7 @@ export function TimPage() {
               <div>
                 <h3 className={styles.barHeading}>Cakupan Kontribusi Nasional</h3>
                 <p>
-                  Atlas Food menghubungkan berbagai disiplin ilmu dari institusi riset dan
+                  Atlas Makananku menghubungkan berbagai disiplin ilmu dari institusi riset dan
                   pendidikan terkemuka di Indonesia untuk menciptakan standar baru dalam referensi
                   gizi digital.
                 </p>
@@ -575,10 +575,10 @@ export function TimPage() {
         <section className={styles.closing}>
           <div className={`${styles.container} ${styles.closingInner}`}>
             <FadeInView direction="left" distance={30} duration={0.6}>
-              <h2 className={styles.closingTitle}>Bersama Membangun Atlas Food</h2>
+              <h2 className={styles.closingTitle}>Bersama Membangun Atlas Makananku</h2>
               <p className={styles.closingText}>
                 Apresiasi setinggi-tingginya kepada seluruh pihak yang telah berkontribusi dalam
-                meriset, menyusun, dan mengembangkan Atlas Food. Karya ini dipersembahkan untuk
+                meriset, menyusun, dan mengembangkan Atlas Makananku. Karya ini dipersembahkan untuk
                 kemajuan sains pangan dan kesehatan masyarakat Indonesia.
               </p>
               <motion.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.96 }}>
@@ -596,7 +596,7 @@ export function TimPage() {
                   ))}
                 </ul>
                 <p>
-                  Atlas Food merupakan hasil kolaborasi multidisiplin yang menggabungkan keahlian
+                  Atlas Makananku merupakan hasil kolaborasi multidisiplin yang menggabungkan keahlian
                   di bidang kesehatan masyarakat, gizi, teknologi, fotografi, desain, dan rekayasa
                   perangkat lunak untuk menghadirkan platform estimasi porsi makanan Indonesia yang
                   lebih akurat dan mudah diakses.

@@ -38,7 +38,7 @@ const STEP_LABELS: Record<RecallStep, string> = {
   select_meal: "Waktu Makan",
   add_food: "Tambah Makanan",
   portion: "Estimasi Porsi",
-  additional: "Detail Tambahan",
+  additional: "Bahan Tambahan",
   review: "Tinjau",
   done: "Hasil",
 };
@@ -68,7 +68,7 @@ const STEP_TIPS: Partial<Record<RecallStep, { title: string; body: string }>> = 
   },
   add_food: {
     title: "Catat selengkapnya",
-    body: "Masukkan juga lauk, pelengkap, dan minuman supaya gambaran gizinya utuh.",
+    body: "Masukkan juga lauk, bahan tambahan, dan minuman supaya gambaran gizinya utuh.",
   },
   portion: {
     title: "Perkirakan dengan jujur",
@@ -163,6 +163,16 @@ export function RecallWizard({ guest = false }: WizardProps) {
     }
   };
 
+  // ── Autosave draft tiap pindah langkah ─────────────────────────────────────
+  // Permintaan reviewer: progres tersimpan di setiap langkah tanpa harus ingat
+  // menekan "Simpan Draft", supaya bisa dilanjutkan & diedit kapan saja.
+  // Dipicu oleh perubahan langkah (bukan tiap ketikan) agar tidak membanjiri API.
+  const sessionRef = useRef(session);
+  useEffect(() => {
+    sessionRef.current = session;
+  }, [session]);
+  const [autoSave, setAutoSave] = useState<{ state: "saved" | "error"; at: Date } | null>(null);
+
   const handleCancelEdit = () => {
     clearRecallSession();
     router.push("/profile");
@@ -170,6 +180,7 @@ export function RecallWizard({ guest = false }: WizardProps) {
 
   const currentStep = session.current_step;
   const foods = currentMealFoods();
+  const hasMissing = session.missing_foods.length > 0;
   const currentStepNumber = STEP_NUMBERS[currentStep];
   const isDone = currentStep === "done";
   const isFinalStep = currentStep === "review";
@@ -183,11 +194,12 @@ export function RecallWizard({ guest = false }: WizardProps) {
   } else if (currentStep === "portion") {
     const currentFood = foods[session.portion_food_index ?? 0];
     canContinueHeader =
-      foods.length > 0 &&
+      (foods.length === 0 && hasMissing) ||
+      (foods.length > 0 &&
       Boolean(
         (currentFood?.portion && currentFood.portion.portion_gram > 0) ||
         foods.every((f) => f.portion && f.portion.portion_gram > 0)
-      );
+      ));
   } else if (currentStep === "additional") {
     canContinueHeader = true;
   } else if (currentStep === "review") {
@@ -204,12 +216,6 @@ export function RecallWizard({ guest = false }: WizardProps) {
       submitRef.current?.();
     } else if (currentStep === "portion") {
       portionNextRef.current?.();
-    } else if (
-      currentStep === "add_food" &&
-      foods.length === 0 &&
-      session.missing_foods.length > 0
-    ) {
-      goToStep("review");
     } else {
       nextStep();
     }
@@ -221,6 +227,21 @@ export function RecallWizard({ guest = false }: WizardProps) {
   // langkah miliknya sendiri. Field `step` sudah didukung protokol viewport_update
   // di backend, di sini tinggal diisi dan dipakai.
   const { send, isConnected, isFollowing, isViewer } = useCollab();
+
+  const canAutoSave =
+    !isDone && !isEditing && !guest && !isViewer && Boolean(session.survey_id);
+  const hasProgress = session.meals.some((m) => m.foods.length > 0) || hasMissing;
+  useEffect(() => {
+    if (!canAutoSave || !hasProgress) return;
+    const timer = setTimeout(() => {
+      saveRecallDraft(sessionRef.current)
+        .then(() => setAutoSave({ state: "saved", at: new Date() }))
+        // Gagal autosave tidak memblokir pengisian; statusnya ditampilkan di header
+        // dan responden masih bisa menyimpan manual lewat tombol Simpan Draft.
+        .catch(() => setAutoSave({ state: "error", at: new Date() }));
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [currentStep, session.current_meal.type, canAutoSave, hasProgress]);
   const leaderStep = useCollabStore((s) => s.leaderViewport?.step);
   const setLocalStep = useCollabStore((s) => s.setLocalStep);
 
@@ -282,7 +303,9 @@ export function RecallWizard({ guest = false }: WizardProps) {
             onClick={() =>
               currentStep === "select_meal"
                 ? router.push("/surveys")
-                : prevStep()
+                : currentStep === "review" && foods.length === 0 && hasMissing
+                  ? goToStep("portion") // lewati Step 4 kosong pada alur item manual
+                  : prevStep()
             }
           >
             <ArrowLeft aria-hidden className="h-4 w-4" />
@@ -295,6 +318,19 @@ export function RecallWizard({ guest = false }: WizardProps) {
               {isDone ? "Hasil" : `Langkah ${currentStepNumber} dari ${totalSteps}`}
             </span>
             <CollabHeaderControls />
+            {canAutoSave && autoSave ? (
+              <span
+                className={cn(
+                  "hidden text-[11px] md:inline",
+                  autoSave.state === "saved" ? "text-text-muted" : "text-danger"
+                )}
+                aria-live="polite"
+              >
+                {autoSave.state === "saved"
+                  ? `Tersimpan otomatis ${autoSave.at.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`
+                  : "Gagal simpan otomatis"}
+              </span>
+            ) : null}
             {!isDone && !isEditing && !guest && (
               <Button
                 size="sm"
@@ -331,7 +367,7 @@ export function RecallWizard({ guest = false }: WizardProps) {
           <span className="flex items-start gap-2">
             <PencilLine aria-hidden className="mt-px h-4 w-4 shrink-0" />
             <span>
-              Mode edit — Anda sedang memperbaiki laporan recall yang sudah dikirim. Perubahan baru
+              Mode edit: Anda sedang memperbaiki laporan recall yang sudah dikirim. Perubahan baru
               tersimpan setelah menekan <strong>Simpan Perubahan</strong>.
             </span>
           </span>
@@ -350,7 +386,7 @@ export function RecallWizard({ guest = false }: WizardProps) {
           <Info aria-hidden className="mt-px h-4 w-4 shrink-0" />
           <span>
             Anda bergabung ke sesi rekan. Kehadiran, kursor, dan langkah aktif tersinkron, tetapi
-            isian recall tetap milik masing-masing peserta — laporan hanya bisa dikirim dari survei
+            isian recall tetap milik masing-masing peserta; laporan hanya bisa dikirim dari survei
             Anda sendiri.
           </span>
         </div>
@@ -373,7 +409,7 @@ export function RecallWizard({ guest = false }: WizardProps) {
             />
           </div>
           <span className="mt-1 block text-[10px] font-semibold uppercase tracking-widest text-text-muted">
-            {isFinalStep ? "Langkah terakhir" : "Progres"} — {stepProgress}% selesai
+            {isFinalStep ? "Langkah terakhir" : "Progres"}: {stepProgress}% selesai
           </span>
         </div>
       )}
@@ -502,13 +538,10 @@ export function RecallWizard({ guest = false }: WizardProps) {
                 onAddMissing={addMissingFood}
                 onUpdateMissing={updateMissingFood}
                 onRemoveMissing={removeMissingFood}
-                onContinue={() => {
-                  if (foods.length === 0 && session.missing_foods.length > 0) {
-                    goToStep("review");
-                  } else {
-                    nextStep();
-                  }
-                }}
+                onSetAdditionals={setAdditionals}
+                // Item manual kini juga diestimasi porsinya di Step 3, jadi alur
+                // selalu lanjut ke Estimasi Porsi (dulu langsung lompat ke review).
+                onContinue={nextStep}
                 onBack={prevStep}
               />
             )}
@@ -520,7 +553,11 @@ export function RecallWizard({ guest = false }: WizardProps) {
                 portionNextRef={portionNextRef}
                 onPortionSelected={setPortion}
                 onFoodIndexChange={setPortionFoodIndex}
-                onContinue={nextStep}
+                missingFoods={session.missing_foods}
+                onUpdateMissing={updateMissingFood}
+                // Tanpa makanan database tidak ada yang bisa diberi bahan tambahan,
+                // jadi langkah 4 dilewati.
+                onContinue={foods.length === 0 ? () => goToStep("review") : nextStep}
                 onBack={prevStep}
               />
             )}
@@ -542,7 +579,9 @@ export function RecallWizard({ guest = false }: WizardProps) {
                   setSubmissionId(submissionId);
                   router.push(`/surveys/${accessToken}/done`);
                 }}
-                onBack={prevStep}
+                // Alur khusus item manual melewati Step 4, jadi "Kembali" juga
+                // harus melompatinya (kalau tidak, muncul layar Step 4 kosong).
+                onBack={foods.length === 0 && hasMissing ? () => goToStep("portion") : prevStep}
                 onEditPortions={() => goToStep("portion")}
                 onAddMealTime={() => goToStep("select_meal")}
               />

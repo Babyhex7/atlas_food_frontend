@@ -14,7 +14,8 @@ import {
 import { getFoodPublic } from "@/internal/services/food.service";
 import { getApiErrorMessage } from "@/internal/pkg/utils/apiError";
 import type { FoodDetail, PortionPhoto } from "@/internal/domain/food/types/food";
-import type { RecallFood } from "../types/recall";
+import type { MissingFood, RecallFood } from "../types/recall";
+import { MissingFoodPortionCard } from "./MissingFoodPortionCard";
 import type { SelectedPortion } from "@/internal/domain/portion/types/portion";
 import { useCollab } from "@/internal/domain/collab";
 import { getImageUrl, isGuideType, isRangeType } from "@/internal/lib/image";
@@ -108,6 +109,9 @@ interface Props {
   onContinue: () => void;
   onBack: () => void;
   portionNextRef?: React.MutableRefObject<(() => void) | null>;
+  /** Item yang dicatat manual di Step 2; porsinya diestimasi di langkah ini. */
+  missingFoods?: MissingFood[];
+  onUpdateMissing?: (name: string, patch: Partial<MissingFood>) => void;
 }
 
 /** Hasil fetch detail, disimpan bersama id makanan asalnya. */
@@ -151,6 +155,8 @@ export function Step3Portion({
   onContinue,
   onBack,
   portionNextRef,
+  missingFoods = [],
+  onUpdateMissing,
 }: Props) {
   const [fetched, setFetched] = useState<FetchedDetail | null>(null);
   const [selection, setSelection] = useState<PortionSelection | null>(null);
@@ -537,6 +543,12 @@ export function Step3Portion({
   );
 
   const handleNextStep3 = useCallback(() => {
+    // Hanya ada item manual (tanpa makanan database): estimasinya opsional,
+    // jadi langsung lanjut tanpa validasi porsi foto.
+    if (!currentFood) {
+      if (missingFoods.length > 0) onContinue();
+      return;
+    }
     if (!currentFoodHasPortion) return;
 
     handleConfirm();
@@ -551,7 +563,7 @@ export function Step3Portion({
     } else {
       onFoodIndexChange(unportionedIndex);
     }
-  }, [currentFoodHasPortion, handleConfirm, foods, safeIndex, onContinue, onFoodIndexChange]);
+  }, [currentFood, missingFoods.length, currentFoodHasPortion, handleConfirm, foods, safeIndex, onContinue, onFoodIndexChange]);
 
   useEffect(() => {
     if (portionNextRef) {
@@ -571,6 +583,50 @@ export function Step3Portion({
     if (count === 2) return "grid-cols-2";
     return "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5";
   }, [photos.length]);
+
+  // Bagian estimasi item manual; dipakai di kedua tampilan (ada/tidak ada makanan DB).
+  const missingSection =
+    missingFoods.length > 0 && onUpdateMissing ? (
+      <section className="overflow-hidden rounded-xl border border-warning-border bg-surface">
+        <div className="border-b border-warning-border bg-warning-light px-4 py-3">
+          <h3 className="text-sm font-semibold text-warning">
+            Estimasi porsi item yang dicatat manual ({missingFoods.length})
+          </h3>
+          <p className="mt-0.5 text-xs text-text-muted">
+            Pilih foto porsi dari makanan yang mirip, atau isi beratnya secara manual.
+          </p>
+        </div>
+        <ul>
+          {missingFoods.map((mf) => (
+            <MissingFoodPortionCard
+              key={mf.name}
+              item={mf}
+              onUpdate={(patch) => onUpdateMissing(mf.name, patch)}
+            />
+          ))}
+        </ul>
+      </section>
+    ) : null;
+
+  if (!currentFood && missingSection) {
+    return (
+      <StepShell>
+        <StepHeader
+          title="Seberapa banyak porsinya?"
+          subtitle="Perkirakan porsi item yang Anda catat secara manual."
+        />
+        {missingSection}
+        <StepNav>
+          <Button variant="secondary" onClick={onBack}>
+            Kembali
+          </Button>
+          <Button icon={ArrowRight} iconPosition="right" onClick={onContinue}>
+            Lanjut ke Tinjau
+          </Button>
+        </StepNav>
+      </StepShell>
+    );
+  }
 
   if (!currentFood) {
     return (
@@ -992,6 +1048,10 @@ export function Step3Portion({
         />
       )}
 
+      {/* Item manual ditampilkan setelah makanan database terakhir agar tidak
+          mengganggu urutan pengisian porsi foto. */}
+      {isLastFood ? missingSection : null}
+
       <StepNav>
         <Button variant="secondary" onClick={onBack}>
           Kembali
@@ -1003,7 +1063,7 @@ export function Step3Portion({
           disabled={!currentFoodHasPortion}
         >
           {allPortioned
-            ? "Lanjut ke Detail Tambahan"
+            ? "Lanjut ke Bahan Tambahan"
             : isLastFood
               ? "Lanjut ke Makanan yang Belum Diisi"
               : "Lanjut ke Makanan Berikutnya"}

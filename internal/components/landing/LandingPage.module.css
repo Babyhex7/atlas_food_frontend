@@ -793,6 +793,19 @@
   animation: landingShimmer 1.2s infinite linear;
 }
 
+/* Blok Alat Makan / Alat Ukur Rumah Tangga dipisah dari kartu kategori pangan. */
+.utensilCategories {
+  margin-top: 48px;
+}
+
+.utensilCategoriesTitle {
+  margin-bottom: 20px;
+  color: var(--landing-ink);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 30px;
+}
+
 .categoryEmpty {
   grid-column: 1 / -1;
   padding: 32px;

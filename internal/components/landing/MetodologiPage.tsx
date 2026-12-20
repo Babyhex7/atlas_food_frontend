@@ -1,17 +1,19 @@
 "use client";
 
-// Halaman Metodologi (Pedoman Penggunaan Atlas Food).
+// Halaman Metodologi (Pedoman Penggunaan Atlas Makananku).
 // Navbar dan footer dipakai bersama dengan Landing; hanya tab panduan yang berjalan di client.
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowRight,
   BadgeCheck,
   Ban,
   BookOpenText,
-  Check,
+  ChevronDown,
   CircleAlert,
   CircleCheck,
   CircleHelp,
@@ -22,6 +24,7 @@ import {
   Layers,
   Scale,
   Sparkles,
+  Target,
   TrendingUp,
   TriangleAlert,
   Utensils,
@@ -38,31 +41,59 @@ import styles from "./MetodologiPage.module.css";
 
 type IconItem = { title: string; description: string; icon: LucideIcon };
 
-const ABOUT_POINTS = [
-  "Estimasi Porsi Akurat",
-  "Referensi Visual Nyata",
-  "Berbasis Penelitian Ilmiah",
-  "Mudah Digunakan",
+// Empat keunggulan Atlas Makananku sesuai teks reviewer; deskripsi ditampilkan
+// lewat klik (click-to-reveal) agar bagian ini lebih interaktif tanpa memanjangkan halaman.
+const ABOUT_POINTS: IconItem[] = [
+  {
+    title: "Meningkatkan Akurasi Porsi",
+    description:
+      "Membantu memperkirakan jumlah dan ukuran porsi makanan dengan lebih tepat melalui gambar referensi",
+    icon: Target,
+  },
+  {
+    title: "Referensi Visual Terstandar",
+    description:
+      "Menyediakan gambar makanan dengan ukuran porsi yang jelas sebagai panduan dalam memperkirakan makanan",
+    icon: Images,
+  },
+  {
+    title: "Berbasis Penelitian Ilmiah",
+    description:
+      "Disusun berdasarkan penelitian ilmiah untuk mendukung estimasi porsi dan penilaian konsumsi makanan",
+    icon: BookOpenText,
+  },
+  {
+    title: "Mudah Digunakan",
+    description:
+      "Tampilan sederhana dan praktis, sehingga memudahkan siapa saja dalam memperkirakan porsi makanan",
+    icon: Sparkles,
+  },
 ];
 
-const USE_CASES: IconItem[] = [
+// Tiap kotak "Kapan digunakan" menaut ke fitur penilaian konsumsi yang sesuai.
+// FFQ belum dibangun, jadi diarahkan ke hub Penilaian Konsumsi dengan lencana "Segera hadir".
+const USE_CASES: Array<IconItem & { href: string; comingSoon?: boolean }> = [
   {
-    title: "Recall 24 Jam",
+    title: "Recall Konsumsi 24 Jam",
     description:
       "Membantu responden mengingat dan memperkirakan jumlah makanan yang dikonsumsi dalam sehari terakhir.",
     icon: History,
+    href: "/surveys",
   },
   {
-    title: "Semi Quantitative FFQ",
+    title: "Food Frequency Questionnaire (FFQ)",
     description:
       "Sebagai standar visual dalam mengkuantifikasi frekuensi konsumsi makanan tertentu secara terperinci.",
     icon: UtensilsCrossed,
+    href: "/penilaian-konsumsi",
+    comingSoon: true,
   },
   {
-    title: "Penelitian & Edukasi",
+    title: "Konseling & Edukasi Gizi",
     description:
       "Media edukasi bagi pasien atau masyarakat dalam mengatur porsi makan sesuai kebutuhan gizi.",
     icon: GraduationCap,
+    href: "/find-food",
   },
 ];
 
@@ -165,10 +196,10 @@ export function MetodologiPage() {
                 BRIN × Universitas Pendidikan Indonesia
               </p>
               <h1 className={styles.heroTitle}>
-                Pedoman Penggunaan <em>Atlas Food</em>
+                Pedoman Penggunaan <em>Atlas Makananku</em>
               </h1>
               <p className={styles.heroDescription}>
-                Panduan penggunaan Atlas Food untuk membantu estimasi ukuran porsi makanan secara
+                Panduan penggunaan Atlas Makananku untuk membantu estimasi ukuran porsi makanan secara
                 lebih praktis, konsisten, dan berbasis referensi visual yang tervalidasi secara
                 ilmiah.
               </p>
@@ -178,7 +209,7 @@ export function MetodologiPage() {
               <FloatingMockup amplitude={6} duration={5}>
                 <LandingImage
                   src={LANDING_ASSETS.methodologyHero}
-                  alt="Ilustrasi pencatatan konsumsi makanan dengan Atlas Food"
+                  alt="Ilustrasi pencatatan konsumsi makanan dengan Atlas Makananku"
                   sizes="(max-width: 960px) 100vw, 552px"
                   ratio="552 / 312"
                   fit="contain"
@@ -205,23 +236,14 @@ export function MetodologiPage() {
             </FadeInView>
 
             <FadeInView direction="right" distance={25} duration={0.6}>
-              <h2 className={styles.title}>Apa itu Atlas Food?</h2>
+              <h2 className={styles.title}>Apa itu Atlas Makananku?</h2>
               <p className={styles.aboutText}>
-                Atlas Food adalah alat bantu estimasi porsi makanan berbasis foto digital yang
+                Atlas Makananku adalah alat bantu estimasi porsi makanan berbasis foto digital yang
                 dikembangkan untuk mengatasi kendala saat penimbangan makanan tidak memungkinkan.
                 Platform ini dirancang khusus untuk mendukung peneliti, praktisi kesehatan, dan
                 edukator gizi dalam mendapatkan data asupan yang akurat.
               </p>
-              <ul className={styles.aboutPoints}>
-                {ABOUT_POINTS.map((point) => (
-                  <motion.li key={point} whileHover={{ x: 3, transition: { duration: 0.15 } }}>
-                    <span className={styles.check}>
-                      <Check size={13} strokeWidth={3} aria-hidden />
-                    </span>
-                    {point}
-                  </motion.li>
-                ))}
-              </ul>
+              <AboutPoints />
             </FadeInView>
           </div>
         </section>
@@ -229,7 +251,7 @@ export function MetodologiPage() {
         <section className={styles.section}>
           <div className={styles.container}>
             <FadeInView direction="up" distance={20} className={styles.intro}>
-              <h2 className={styles.title}>Kapan Atlas Food Digunakan?</h2>
+              <h2 className={styles.title}>Kapan Atlas Makananku Digunakan?</h2>
               <p className={styles.lead}>
                 Instrumen ini sangat fleksibel dan dapat diintegrasikan dalam berbagai metode
                 penilaian konsumsi pangan.
@@ -237,18 +259,31 @@ export function MetodologiPage() {
             </FadeInView>
 
             <StaggerContainer className={styles.useGrid} staggerDelay={0.12}>
-              {USE_CASES.map(({ title, description, icon: Icon }) => (
+              {USE_CASES.map(({ title, description, icon: Icon, href, comingSoon }) => (
                 <StaggerItem key={title} yOffset={25}>
-                  <motion.article
-                    className={styles.useCard}
-                    whileHover={{ y: -6, transition: { duration: 0.22, ease: "easeOut" } }}
-                  >
-                    <span className={styles.useIcon}>
-                      <Icon size={26} aria-hidden />
-                    </span>
-                    <h3>{title}</h3>
-                    <p>{description}</p>
-                  </motion.article>
+                  {/* Setiap kotak kini menjadi tautan ke fitur penilaian konsumsi terkait,
+                      sehingga pembaca metodologi bisa langsung mencoba fiturnya. */}
+                  <Link href={href} className={styles.useLink}>
+                    <motion.article
+                      className={styles.useCard}
+                      whileHover={{ y: -6, transition: { duration: 0.22, ease: "easeOut" } }}
+                    >
+                      <span className={styles.useIcon}>
+                        <Icon size={26} aria-hidden />
+                      </span>
+                      <h3>{title}</h3>
+                      <p>{description}</p>
+                      {/* FFQ belum tersedia: tampilkan lencana alih-alih ajakan membuka fitur */}
+                      {comingSoon ? (
+                        <span className={styles.useBadge}>Segera hadir</span>
+                      ) : (
+                        <span className={styles.useAction}>
+                          Buka fitur
+                          <ArrowRight size={16} aria-hidden />
+                        </span>
+                      )}
+                    </motion.article>
+                  </Link>
                 </StaggerItem>
               ))}
             </StaggerContainer>
@@ -260,7 +295,7 @@ export function MetodologiPage() {
             <FadeInView direction="up" distance={20}>
               <h2 className={styles.title}>Tiga Jenis Referensi Foto</h2>
               <p className={styles.lead}>
-                Atlas Food menyediakan tiga kategori visual untuk mencakup semua jenis makanan.
+                Atlas Makananku menyediakan tiga kategori visual untuk mencakup semua jenis makanan.
               </p>
             </FadeInView>
 
@@ -291,7 +326,7 @@ export function MetodologiPage() {
         <section className={styles.section}>
           <div className={styles.container}>
             <FadeInView direction="up" distance={20} className={styles.intro}>
-              <h2 className={styles.title}>Cara Menggunakan Atlas Food</h2>
+              <h2 className={styles.title}>Cara Menggunakan Atlas Makananku</h2>
               <p className={styles.lead}>
                 Panduan langkah demi langkah untuk setiap kategori referensi visual.
               </p>
@@ -304,7 +339,7 @@ export function MetodologiPage() {
         <section className={styles.section}>
           <div className={styles.container}>
             <FadeInView direction="up" distance={20} className={styles.intro}>
-              <h2 className={styles.flowTitle}>Bagaimana Atlas Food Digunakan?</h2>
+              <h2 className={styles.flowTitle}>Bagaimana Atlas Makananku Digunakan?</h2>
               <p className={styles.lead}>
                 Alur kerja estimasi porsi makanan dari perspektif wawancara gizi.
               </p>
@@ -327,10 +362,10 @@ export function MetodologiPage() {
               </StaggerItem>
 
               <StaggerItem yOffset={20}>
-                <FlowStep number="02" title="Petugas Membuka Atlas Food">
+                <FlowStep number="02" title="Petugas Membuka Atlas Makananku">
                   <LandingImage
                     src={LANDING_ASSETS.flowOpenAtlas}
-                    alt="Atlas Food dibuka pada perangkat petugas"
+                    alt="Atlas Makananku dibuka pada perangkat petugas"
                     sizes="(max-width: 640px) 100vw, 352px"
                     ratio="340 / 234"
                     className={`${styles.flowImage} ${styles.flowImageDevice}`}
@@ -354,7 +389,7 @@ export function MetodologiPage() {
               </StaggerItem>
 
               <StaggerItem yOffset={20}>
-                <FlowStep number="04" title="Atlas Food Mengonversi Estimasi">
+                <FlowStep number="04" title="Atlas Makananku Mengonversi Estimasi">
                   <div className={styles.mock}>
                     <div className={styles.mockHead}>
                       <div>
@@ -433,7 +468,7 @@ export function MetodologiPage() {
                   <span className={styles.compareIcon}>
                     <Ban size={32} aria-hidden />
                   </span>
-                  <h3>Tanpa Atlas Food</h3>
+                  <h3>Tanpa Atlas Makananku</h3>
                   <ul className={styles.compareList}>
                     <li>
                       <span>
@@ -457,7 +492,7 @@ export function MetodologiPage() {
                   <span className={styles.compareIcon}>
                     <BadgeCheck size={36} aria-hidden />
                   </span>
-                  <h3>Dengan Atlas Food</h3>
+                  <h3>Dengan Atlas Makananku</h3>
                   <ul className={styles.compareList}>
                     <li>
                       <CircleCheck size={22} aria-hidden />
@@ -482,7 +517,7 @@ export function MetodologiPage() {
                   missingClassName={styles.quoteBackdropMissing}
                 />
                 <p>
-                  Atlas Food membantu menjembatani persepsi visual responden dengan kebutuhan
+                  Atlas Makananku membantu menjembatani persepsi visual responden dengan kebutuhan
                   kuantifikasi objektif peneliti.
                 </p>
               </blockquote>
@@ -496,14 +531,14 @@ export function MetodologiPage() {
               <h2 className={styles.title}>Referensi Alat Makan</h2>
               <p className={styles.lead}>
                 Standarisasi ukuran alat makan yang digunakan dalam pemotretan referensi Atlas
-                Food.
+                Makananku.
               </p>
             </FadeInView>
 
             <FadeInView direction="up" distance={25} duration={0.6}>
               <LandingImage
                 src={LANDING_ASSETS.utensilsCatalog}
-                alt="Alat makan referensi Atlas Food beserta dimensinya"
+                alt="Alat makan referensi Atlas Makananku beserta dimensinya"
                 sizes="(max-width: 1280px) 100vw, 1152px"
                 ratio="1152 / 642"
                 fit="contain"
@@ -605,7 +640,7 @@ export function MetodologiPage() {
             <FadeInView direction="up" distance={20} className={styles.intro}>
               <h2 className={styles.title}>Dasar Pengembangan Atlas</h2>
               <p className={styles.lead}>
-                Proses panjang di balik akurasi data Atlas Food Indonesia.
+                Proses panjang di balik akurasi data Atlas Makananku Indonesia.
               </p>
             </FadeInView>
 
@@ -663,7 +698,7 @@ export function MetodologiPage() {
         <section className={styles.cta}>
           <FadeInView direction="up" distance={25} duration={0.6}>
             <BookOpenText className={styles.ctaMark} strokeWidth={1.5} aria-hidden />
-            <h2 className={styles.ctaTitle}>Siap Menggunakan Atlas Food?</h2>
+            <h2 className={styles.ctaTitle}>Siap Menggunakan Atlas Makananku?</h2>
             <p className={styles.ctaText}>
               Mulai survey nutrisi Anda hari ini dengan alat bantu visual tercanggih untuk kuliner
               Indonesia.
@@ -686,6 +721,74 @@ export function MetodologiPage() {
 
       <LandingFooter />
     </div>
+  );
+}
+
+/**
+ * Kartu keunggulan "Apa itu Atlas Makananku?".
+ * Klik kartu untuk membuka/menutup deskripsinya (satu kartu terbuka sekaligus);
+ * kartu pertama dibuka sejak awal agar pengunjung langsung paham polanya.
+ * Memakai <button> + aria-expanded supaya bisa dioperasikan keyboard dan di layar sentuh
+ * (efek hover saja tidak berfungsi di ponsel).
+ */
+function AboutPoints() {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  return (
+    <ul className={styles.aboutPoints}>
+      {ABOUT_POINTS.map(({ title, description, icon: Icon }, index) => {
+        const isOpen = openIndex === index;
+        const panelId = `about-point-${index}`;
+
+        return (
+          <motion.li
+            key={title}
+            className={`${styles.aboutPoint} ${isOpen ? styles.aboutPointOpen : ""}`}
+            whileHover={{ y: -4, transition: { duration: 0.18, ease: "easeOut" } }}
+          >
+            <button
+              type="button"
+              className={styles.aboutPointButton}
+              aria-expanded={isOpen}
+              aria-controls={panelId}
+              // Klik kartu yang sedang terbuka akan menutupnya; kartu lain menggantikan
+              onClick={() => setOpenIndex(isOpen ? null : index)}
+            >
+              <span className={styles.aboutPointIcon}>
+                <Icon size={18} aria-hidden />
+              </span>
+              <span className={styles.aboutPointTitle}>{title}</span>
+              <motion.span
+                className={styles.aboutPointChevron}
+                animate={{ rotate: isOpen ? 180 : 0 }}
+                transition={{ duration: 0.2 }}
+                aria-hidden
+              >
+                <ChevronDown size={16} />
+              </motion.span>
+            </button>
+
+            <AnimatePresence initial={false}>
+              {isOpen ? (
+                // Wrapper overflow hidden dianimasikan tingginya; padding ada di <p> dalam
+                // agar animasi buka/tutup tidak "melompat".
+                <motion.div
+                  id={panelId}
+                  key="panel"
+                  className={styles.aboutPointPanel}
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.22, ease: "easeOut" }}
+                >
+                  <p className={styles.aboutPointText}>{description}</p>
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+          </motion.li>
+        );
+      })}
+    </ul>
   );
 }
 

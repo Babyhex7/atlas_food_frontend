@@ -19,20 +19,20 @@ export function LandingFooter() {
           <div>
             <p className={styles.footerBrand}>
               <BookOpenText size={36} aria-hidden />
-              Atlas Food
+              Atlas Makananku
             </p>
             <p className={styles.footerAbout}>
               Sistem referensi digital untuk estimasi porsi makanan Indonesia yang dikembangkan
               melalui kolaborasi strategis BRIN dan Universitas Pendidikan Indonesia.
             </p>
             <div className={styles.footerSocial}>
-              <a href="#kontak" aria-label="Website Atlas Food">
+              <a href="#kontak" aria-label="Website Atlas Makananku">
                 <Globe size={18} aria-hidden />
               </a>
-              <a href="#kontak" aria-label="Institusi akademik Atlas Food">
+              <a href="#kontak" aria-label="Institusi akademik Atlas Makananku">
                 <GraduationCap size={18} aria-hidden />
               </a>
-              <a href="mailto:info@atlasfood.id" aria-label="Email Atlas Food">
+              <a href="mailto:info@atlasfood.id" aria-label="Email Atlas Makananku">
                 <AtSign size={18} aria-hidden />
               </a>
             </div>
@@ -75,7 +75,7 @@ export function LandingFooter() {
 
         <div className={styles.footerBottom}>
           <p>
-            {`© ${new Date().getFullYear()} Atlas Food. Hak cipta dilindungi. Kolaborasi Riset BRIN & UPI.`}
+            {`© ${new Date().getFullYear()} Atlas Makananku. Hak cipta dilindungi. Kolaborasi Riset BRIN & UPI.`}
           </p>
           <div>
             <Link href="#kontak">Privasi</Link>

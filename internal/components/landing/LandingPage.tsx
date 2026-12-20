@@ -15,8 +15,8 @@ import {
   CircleCheck,
   FlaskConical,
   GraduationCap,
-  Microscope,
   MonitorSmartphone,
+  NotebookPen,
   UserRoundCheck,
   UserRoundCog,
 } from "lucide-react";
@@ -36,7 +36,9 @@ import styles from "./LandingPage.module.css";
 
 const STATS = [
   { value: "250+", label: "Hidangan Terdata", detail: "Terverifikasi Ahli Gizi" },
-  { value: "13", label: "Kategori Utama", detail: "Berbasis Bahan Pangan" },
+  // 12 kategori pangan; Alat Makan (AH) kini ditampilkan sebagai bagian terpisah,
+  // jadi tidak ikut dihitung sebagai kategori utama.
+  { value: "12", label: "Kategori Utama", detail: "Berbasis Bahan Pangan" },
   { value: "3 Jenis", label: "Referensi Visual", detail: "Series, Guide, Range" },
   { value: "22+", label: "Kolaborasi", detail: "Kontributor Terlibat" },
 ];
@@ -71,7 +73,9 @@ const AUDIENCES: IconItem[] = [
   {
     title: "Peneliti Gizi",
     description: "Data porsi primer untuk studi epidemiologi dan survei konsumsi nasional.",
-    icon: Microscope,
+    // Ikon mikroskop diganti catatan survei: konteks peneliti gizi adalah survei lapangan,
+    // bukan laboratorium (masukan reviewer yang sama dengan foto mikroskop).
+    icon: NotebookPen,
   },
   {
     title: "Ahli Gizi (Dietisien)",
@@ -152,14 +156,14 @@ const ROADMAP: Array<{
     number: "04",
     period: "Q1 2026",
     title: "Digitalisasi Platform",
-    description: "Pengembangan sistem Atlas Food berbasis web dan mobile untuk aksesibilitas tinggi.",
+    description: "Pengembangan sistem Atlas Makananku berbasis web dan mobile untuk aksesibilitas tinggi.",
     status: "active",
   },
   {
     number: "05",
     period: "Q2 2026",
     title: "Integrasi Nasional",
-    description: "Penggunaan Atlas Food sebagai standar referensi visual dalam survei konsumsi gizi nasional.",
+    description: "Penggunaan Atlas Makananku sebagai standar referensi visual dalam survei konsumsi gizi nasional.",
     status: "upcoming",
   },
 ];
@@ -193,7 +197,9 @@ export function LandingPage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.1 }}
                   >
-                    Atlas Food
+                    {/* Nama produk resmi versi Indonesia (situs belum punya toggle bahasa;
+                        varian Inggris yang disepakati adalah "Food Atlas"). */}
+                    Atlas Makananku
                   </motion.span>
                   <motion.span
                     initial={{ opacity: 0, y: 15 }}
@@ -246,7 +252,7 @@ export function LandingPage() {
               <FloatingMockup>
                 <LandingImage
                   src={LANDING_ASSETS.foodGrid}
-                  alt="Contoh foto porsi makanan pada Atlas Food"
+                  alt="Contoh foto porsi makanan pada Atlas Makananku"
                   sizes="(max-width: 960px) 100vw, 600px"
                   ratio="600 / 334"
                   className={styles.heroVisual}
@@ -258,7 +264,7 @@ export function LandingPage() {
         </section>
 
         {/* ================= STATS SECTION ================= */}
-        <section className={styles.stats} aria-label="Statistik Atlas Food">
+        <section className={styles.stats} aria-label="Statistik Atlas Makananku">
           <StaggerContainer className={styles.statsInner} staggerDelay={0.12}>
             {STATS.map((stat) => (
               <StaggerItem key={stat.label}>
@@ -281,22 +287,27 @@ export function LandingPage() {
         <section className={styles.why}>
           <div className={`${styles.container} ${styles.whyInner}`}>
             <FadeInView direction="right" duration={0.6}>
-              <LandingImage
-                src={LANDING_ASSETS.whyDeveloped}
-                alt="Ilustrasi pencatatan konsumsi makanan dengan Atlas Food"
-                sizes="(max-width: 960px) 100vw, 500px"
-                ratio="500 / 472"
-                fit="contain"
-                className={styles.whyImage}
-              />
+              {/* Foto mikroskop (whyDeveloped) diganti sampul buku Atlas Makananku:
+                  reviewer menilai nuansa laboratorium tidak mewakili produk. Slot rasio
+                  tetap 500 / 472 dengan fit "contain" agar tata letak dua kolom tidak bergeser. */}
+              <FloatingMockup>
+                <LandingImage
+                  src={LANDING_ASSETS.atlasCover}
+                  alt="Sampul buku Atlas Makananku"
+                  sizes="(max-width: 960px) 100vw, 500px"
+                  ratio="500 / 472"
+                  fit="contain"
+                  className={styles.whyImage}
+                />
+              </FloatingMockup>
             </FadeInView>
 
             <FadeInView direction="left" duration={0.6} className={styles.whyCopy}>
               <div>
-                <h2 className={styles.heading}>Mengapa Atlas Food Dikembangkan?</h2>
+                <h2 className={styles.heading}>Mengapa Atlas Makananku Dikembangkan?</h2>
                 <p className={styles.lead}>
                   Tantangan utama dalam survei asupan makanan adalah bias memori responden. Atlas
-                  Food hadir sebagai solusi digital untuk menyediakan referensi visual yang
+                  Makananku hadir sebagai solusi digital untuk menyediakan referensi visual yang
                   konsisten dan akurat.
                 </p>
 
@@ -360,7 +371,7 @@ export function LandingPage() {
               <FadeInView direction="right" duration={0.6} className="w-full">
                 <LandingImage
                   src={LANDING_ASSETS.visualReference}
-                  alt="Contoh referensi visual porsi makanan Atlas Food"
+                  alt="Contoh referensi visual porsi makanan Atlas Makananku"
                   sizes="(max-width: 960px) 100vw, 528px"
                   ratio="528 / 295"
                   className={styles.featureImage}
@@ -371,11 +382,11 @@ export function LandingPage() {
                 <div>
                   <h2 className={styles.heading}>Referensi Visual Terstandarisasi</h2>
                   <p className={styles.lead}>
-                    Seluruh koleksi foto dalam Atlas Food merupakan hasil dokumentasi studio yang
+                    Seluruh koleksi foto dalam Atlas Makananku merupakan hasil dokumentasi studio yang
                     dikontrol ketat, memastikan setiap porsi mewakili kenyataan asupan di lapangan.
                   </p>
                   <ul className={styles.bullets}>
-                    <li>Validasi Pakar UPI &amp; BRIN</li>
+                    <li>Validasi Konten Oleh Pakar</li>
                     <li>Pencahayaan Studio Konsisten</li>
                     <li>Perspektif Sudut Pandang Manusia</li>
                   </ul>
@@ -388,12 +399,14 @@ export function LandingPage() {
                 <div>
                   <h2 className={styles.heading}>Database Hidangan Terluas</h2>
                   <p className={styles.lead}>
-                    Cakupan masakan nusantara yang ekstensif, mencakup 34 provinsi dengan detail
-                    nutrisi yang terintegrasi langsung dalam sistem digital kami.
+                    Variasi masakan nusantara yang mencakup 34 provinsi dengan detail nutrisi yang
+                    terintegrasi langsung dalam sistem digital kami.
                   </p>
+                  {/* "Kudapan Tradisional" bukan nama kategori di atlas cetak; diganti nama
+                      kategori AP agar konsisten dengan pengelompokan resmi. */}
                   <ul className={styles.bullets}>
                     <li>Lauk Pauk Nusantara</li>
-                    <li>Kudapan Tradisional</li>
+                    <li>Roti, Kue, dan Jajanan Pasar</li>
                     <li>Update Data Berkala</li>
                   </ul>
                 </div>
@@ -402,7 +415,7 @@ export function LandingPage() {
               <FadeInView direction="left" duration={0.6} className="w-full">
                 <LandingImage
                   src={LANDING_ASSETS.databaseGrid}
-                  alt="Koleksi hidangan pada database Atlas Food"
+                  alt="Koleksi hidangan pada database Atlas Makananku"
                   sizes="(max-width: 960px) 100vw, 528px"
                   ratio="528 / 295"
                   className={styles.featureImage}
@@ -450,9 +463,8 @@ export function LandingPage() {
               <div>
                 <h2 className={styles.heading}>Katalog Alat Makan Indonesia</h2>
                 <p className={styles.lead}>
-                  Saat foto makanan tidak tersedia, database alat makan kami menyediakan estimasi
-                  volume berdasarkan dimensi standar piring, mangkuk, dan alat makan populer
-                  Indonesia.
+                  Saat foto makanan tidak tersedia, database alat makan menyediakan estimasi porsi
+                  berdasarkan dimensi dan volume dari alat makan standar yang populer di Indonesia
                 </p>
                 <ul className={styles.bullets}>
                   <li>Diameter Piring Standar</li>
@@ -486,7 +498,7 @@ export function LandingPage() {
             <FadeInView direction="up" className={styles.sectionIntro}>
               <h2 className={styles.heading}>Dibangun Melalui Riset Berkelanjutan</h2>
               <p className={styles.lead}>
-                Peta jalan pengembangan Atlas Food menuju standar nasional estimasi porsi pangan
+                Peta jalan pengembangan Atlas Makananku menuju standar nasional estimasi porsi pangan
                 digital.
               </p>
             </FadeInView>
@@ -515,7 +527,7 @@ export function LandingPage() {
         </section>
 
         {/* ================= TRUST STANDARDS ================= */}
-        <section className={styles.trust} aria-label="Standar dan metodologi Atlas Food">
+        <section className={styles.trust} aria-label="Standar dan metodologi Atlas Makananku">
           <StaggerContainer className={`${styles.container} ${styles.trustInner}`} staggerDelay={0.12}>
             {STANDARDS.map(({ label, icon: Icon }) => (
               <StaggerItem key={label}>

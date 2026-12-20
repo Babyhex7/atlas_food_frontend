@@ -25,7 +25,7 @@ export function KategoriPage() {
             <FadeInView direction="left" distance={28} duration={0.6}>
               <h1 className={styles.heroTitle}>Kategori Hidangan</h1>
               <p className={styles.heroDescription}>
-                Jelajahi berbagai kategori hidangan dalam Atlas Food. Basis data referensi
+                Jelajahi berbagai kategori hidangan dalam Atlas Makananku. Basis data referensi
                 visual porsi makan terlengkap untuk kebutuhan riset nutrisi dan kesehatan di
                 Indonesia.
               </p>
@@ -34,7 +34,7 @@ export function KategoriPage() {
             <FadeInView direction="right" distance={28} duration={0.6} className={styles.heroVisual}>
               <LandingImage
                 src={LANDING_ASSETS.categoriesHero}
-                alt="Tampilan kategori hidangan pada database Atlas Food"
+                alt="Tampilan kategori hidangan pada database Atlas Makananku"
                 sizes="(max-width: 960px) 100vw, 550px"
                 ratio="550 / 412"
                 className={styles.heroImage}
@@ -65,7 +65,7 @@ export function KategoriPage() {
               missingClassName={styles.ctaBackdropMissing}
             />
 
-            <h2 className={styles.ctaTitle}>Siap Menjelajahi Koleksi Atlas Food?</h2>
+            <h2 className={styles.ctaTitle}>Siap Menjelajahi Koleksi Atlas Makananku?</h2>
             <p className={styles.ctaText}>
               Temukan referensi visual terlengkap untuk membantu estimasi asupan gizi yang lebih
               akurat.

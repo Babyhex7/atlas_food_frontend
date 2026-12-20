@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { KategoriPage } from "@/internal/components/landing/KategoriPage";
 
 export const metadata: Metadata = {
-  title: "Kategori Hidangan — Atlas Food",
+  title: "Kategori Hidangan | Atlas Makananku",
   description:
-    "Jelajahi kategori hidangan Atlas Food dan temukan referensi visual porsi makanan Indonesia.",
+    "Jelajahi kategori hidangan Atlas Makananku dan temukan referensi visual porsi makanan Indonesia.",
 };
 
 export default function KategoriRoute() {

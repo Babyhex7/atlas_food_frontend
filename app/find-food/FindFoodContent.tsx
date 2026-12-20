@@ -11,11 +11,12 @@ import Link from "next/link";
 import {
   Apple,
   ArrowRight,
-  Cake,
+  Bean,
   Candy,
   ChevronDown,
   Cookie,
   Croissant,
+  Droplet,
   Fish,
   Flame,
   Loader2,
@@ -45,6 +46,10 @@ import {
   useCollabStore,
   withCollabParams,
 } from "@/internal/domain/collab";
+import {
+  isUtensilCategory,
+  UTENSIL_SECTION_TITLE,
+} from "@/internal/components/landing/landingData";
 import styles from "./FindFoodContent.module.css";
 
 const MIN_SEARCH_LENGTH = 2;
@@ -72,6 +77,9 @@ type CategoryVisualMeta = {
   examples: string;
 };
 
+// Contoh per kategori mengikuti atlas cetak. Nama kategori sendiri diambil dari
+// backend; di sini hanya ikon, warna aksen, dan contoh isi agar tidak salah kelompok
+// (sebelumnya AK/MDL/KK berisi contoh kategori lain).
 const CATEGORY_META: Record<string, CategoryVisualMeta> = {
   MP: {
     icon: Wheat,
@@ -84,59 +92,59 @@ const CATEGORY_META: Record<string, CategoryVisualMeta> = {
     examples: "Ayam, daging sapi, ikan, telur",
   },
   LN: {
-    icon: Salad,
+    icon: Bean,
     accentClass: styles.accentSage,
-    examples: "Tempe, tahu, olahan kedelai",
+    examples: "Tempe, tahu, kacang-kacangan",
+  },
+  AS: {
+    icon: Salad,
+    accentClass: styles.accentEmerald,
+    examples: "Sayur bening, sayur tumis, lalapan",
   },
   AB: {
     icon: Apple,
     accentClass: styles.accentOrange,
     examples: "Pisang, pepaya, jeruk, mangga",
   },
-  AS: {
-    icon: Salad,
-    accentClass: styles.accentEmerald,
-    examples: "Sayur bening, tumis, lalapan",
+  AP: {
+    icon: Croissant,
+    accentClass: styles.accentSand,
+    examples: "Roti, martabak, risoles, pempek",
   },
   AMK: {
     icon: Package,
     accentClass: styles.accentSky,
-    examples: "Susu kemasan, biskuit, sereal",
-  },
-  AP: {
-    icon: Croissant,
-    accentClass: styles.accentSand,
-    examples: "Roti, kue tradisional, jajanan",
+    examples: "Susu cair, teh kemasan, jus kemasan, minuman berkarbonasi",
   },
   KK: {
     icon: Cookie,
     accentClass: styles.accentGold,
-    examples: "Kerupuk putih, emping, kripik",
+    examples: "Keripik, kerupuk, rempeyek",
   },
   ABK: {
     icon: Flame,
     accentClass: styles.accentRust,
-    examples: "Sambal, saus, kecap, bumbu",
+    examples: "Sambal, kecap, saus, cuko",
   },
   AK: {
-    icon: Cake,
+    icon: Soup,
     accentClass: styles.accentRose,
-    examples: "Kue basah, bolu, pastry manis",
+    examples: "Mie bakso, soto ayam, rawon, burger, kentang goreng",
   },
   MDL: {
-    icon: Soup,
+    icon: Droplet,
     accentClass: styles.accentTerracotta,
-    examples: "Soto, rendang, masakan daerah",
+    examples: "Minyak goreng, mentega, margarin, santan",
   },
   GK: {
     icon: Candy,
     accentClass: styles.accentViolet,
-    examples: "Gula pasir, permen, kembang gula",
+    examples: "Gula, susu kental manis, cokelat, es krim",
   },
   AH: {
     icon: Utensils,
     accentClass: styles.accentSlate,
-    examples: "Piring, mangkok, sendok standar",
+    examples: "Piring, mangkuk, gelas, sendok, centong",
   },
 };
 
@@ -198,6 +206,15 @@ function FindFoodBody() {
     queryFn: getCategoriesPublic,
     staleTime: 5 * 60 * 1000,
   });
+
+  // Alat makan (AH) bukan kelompok pangan: grid utama hanya berisi 12 kategori
+  // makanan, sedangkan AH dirender di bawahnya dengan judul tersendiri.
+  const foodCategories = categories.filter(
+    (category) => !isUtensilCategory(category.code)
+  );
+  const utensilCategories = categories.filter((category) =>
+    isUtensilCategory(category.code)
+  );
 
   const { data: dynamicSuggestions = [] } = useQuery<string[]>({
     queryKey: ["public-food-suggestions"],
@@ -312,6 +329,43 @@ function FindFoodBody() {
     send,
   ]);
 
+  // Satu renderer kartu dipakai untuk grid pangan dan bagian Alat Makan agar
+  // perilaku kolaborasi (kunci viewer, parameter room/invite) tetap identik.
+  const renderCategoryCard = (category: PublicCategory) => {
+    const meta = CATEGORY_META[category.code] ?? DEFAULT_CATEGORY_META;
+    const IconComp = meta.icon;
+
+    return (
+      <Link
+        key={category.id}
+        href={withCollabParams(`/find-food/category/${category.code}`, {
+          room: roomParam,
+          invite: inviteParam,
+        })}
+        {...viewerLockLinkProps(isViewer)}
+        className={`${styles.categoryCard} ${meta.accentClass} ${
+          isViewer ? styles.lockedLink : ""
+        }`}
+      >
+        <div className={styles.categoryCardHeader}>
+          <div className={styles.categoryIconWrap}>
+            <IconComp size={20} aria-hidden className={styles.categoryIcon} />
+          </div>
+        </div>
+
+        <div className={styles.categoryCardBody}>
+          <h3 className={styles.categoryName}>{category.name}</h3>
+          <p className={styles.categoryExamples}>{meta.examples}</p>
+        </div>
+
+        <div className={styles.categoryCardFooter}>
+          <span className={styles.categoryActionText}>Lihat porsi</span>
+          <ArrowRight size={15} aria-hidden className={styles.categoryArrow} />
+        </div>
+      </Link>
+    );
+  };
+
   return (
     <main className={styles.catalogPage}>
       {/* ── Hero Search Section ── */}
@@ -341,7 +395,7 @@ function FindFoodBody() {
                 controlsLocked
                   ? isFollowing
                     ? "Mengikuti pencarian rekan…"
-                    : "Pencarian dikunci — mode Can view"
+                    : "Pencarian dikunci (mode Can view)"
                   : "Cari nama atau kode makanan, misal: Nasi Goreng, MP-01..."
               }
               {...viewerLockProps(controlsLocked)}
@@ -450,60 +504,24 @@ function FindFoodBody() {
                   </div>
                 </section>
               ) : (
-                <div className={styles.categoryGrid}>
-                  {categories.map((category) => {
-                    const meta =
-                      CATEGORY_META[category.code] ?? DEFAULT_CATEGORY_META;
-                    const IconComp = meta.icon;
+                <>
+                  <div className={styles.categoryGrid}>
+                    {foodCategories.map(renderCategoryCard)}
+                  </div>
 
-                    return (
-                      <Link
-                        key={category.id}
-                        href={withCollabParams(
-                          `/find-food/category/${category.code}`,
-                          {
-                            room: roomParam,
-                            invite: inviteParam,
-                          }
-                        )}
-                        {...viewerLockLinkProps(isViewer)}
-                        className={`${styles.categoryCard} ${meta.accentClass} ${
-                          isViewer ? styles.lockedLink : ""
-                        }`}
-                      >
-                        <div className={styles.categoryCardHeader}>
-                          <div className={styles.categoryIconWrap}>
-                            <IconComp
-                              size={20}
-                              aria-hidden
-                              className={styles.categoryIcon}
-                            />
-                          </div>
-                        </div>
-
-                        <div className={styles.categoryCardBody}>
-                          <h3 className={styles.categoryName}>
-                            {category.name}
-                          </h3>
-                          <p className={styles.categoryExamples}>
-                            {meta.examples}
-                          </p>
-                        </div>
-
-                        <div className={styles.categoryCardFooter}>
-                          <span className={styles.categoryActionText}>
-                            Lihat porsi
-                          </span>
-                          <ArrowRight
-                            size={15}
-                            aria-hidden
-                            className={styles.categoryArrow}
-                          />
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
+                  {/* Bagian terpisah untuk AH; hanya muncul bila backend mengirimnya
+                      agar tidak ada judul tanpa kartu. */}
+                  {utensilCategories.length > 0 ? (
+                    <div className={styles.utensilBlock}>
+                      <h3 className={styles.utensilTitle}>
+                        {UTENSIL_SECTION_TITLE}
+                      </h3>
+                      <div className={styles.categoryGrid}>
+                        {utensilCategories.map(renderCategoryCard)}
+                      </div>
+                    </div>
+                  ) : null}
+                </>
               )}
             </section>
           ) : null}
@@ -664,7 +682,7 @@ function FindFoodBody() {
                   <div>
                     <h2>Hasil pencarian belum dapat dimuat</h2>
                     <p>
-                      Pastikan backend Atlas Food aktif, lalu coba ulangi
+                      Pastikan backend Atlas Makananku aktif, lalu coba ulangi
                       pencarian.
                     </p>
                   </div>

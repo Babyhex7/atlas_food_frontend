@@ -17,7 +17,9 @@ export type AdditionalItem = {
   amount: string;       // display: "3g", "10ml", "Secukupnya"
   amount_value: number; // numerik
   unit: string;         // "g" | "ml" | "mg" | "sdm" | "sdt" | "buah" | "porsi"
-  source?: "recommendation" | "search" | "custom";
+  source?: "recommendation" | "search" | "custom" | "prompt";
+  /** Label foto porsi atlas (A, B, ...) bila takaran dipilih dari foto, bukan diketik. */
+  portion_label?: string;
 };
 
 /** Makanan/minuman yang tidak ditemukan di DB (dicatat manual) */
@@ -30,6 +32,14 @@ export type MissingFood = {
   estimated_gram?: number;
   category_id?: string;
   category_name?: string;
+  /**
+   * Estimasi porsi di Step 3 boleh meminjam foto porsi makanan setara dari
+   * database (mis. "nasi liwet" memakai foto "Nasi"), karena item manual
+   * tidak punya foto sendiri. Disimpan agar peneliti tahu dasar estimasinya.
+   */
+  equivalent_food_id?: string;
+  equivalent_food_name?: string;
+  portion_label?: string;
 };
 
 /** Makanan yang ditambahkan user di Step 2 */

@@ -103,6 +103,13 @@ export function LoginForm() {
             <label htmlFor="password" className="block text-xs font-semibold text-slate-700">
               Kata Sandi
             </label>
+            {/* Jalan keluar bagi pengguna yang lupa kata sandi, tanpa harus menghubungi admin */}
+            <Link
+              href="/forgot-password"
+              className="text-xs font-semibold text-[#C0001B] hover:underline"
+            >
+              Lupa kata sandi?
+            </Link>
           </div>
           <div className="relative">
             <input

@@ -313,6 +313,10 @@ export function Step5Review({
                       ? `≈${mf.estimated_gram} ${mf.food_type === "drink" ? "ml" : "g"}`
                       : null,
                     mf.category_name || null,
+                    // Acuan foto setara dari Step 3 ikut ditampilkan agar bisa dicek ulang.
+                    mf.equivalent_food_name
+                      ? `setara ${mf.equivalent_food_name}${mf.portion_label ? ` porsi ${mf.portion_label}` : ""}`
+                      : null,
                   ].filter(Boolean);
                   return (
                     <span

@@ -45,7 +45,7 @@ export function RegisterForm() {
       const { confirmPassword, ...payload } = data;
       const response = await registerApi(payload);
       setSession(response);
-      toast.success("Akun berhasil dibuat", `Selamat bergabung di Atlas Food, ${response.user.name || response.user.email}!`);
+      toast.success("Akun berhasil dibuat", `Selamat bergabung di Atlas Makananku, ${response.user.name || response.user.email}!`);
       const redirect = searchParams.get("redirect");
       const target = getSafeRedirect(
         redirect,

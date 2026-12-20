@@ -169,7 +169,7 @@ export function FoodList() {
           description={
             hasFilter
               ? "Coba ubah kata kunci atau saringan."
-              : "Tambahkan makanan ke database Atlas Food."
+              : "Tambahkan makanan ke database Atlas Makananku."
           }
           action={
             !hasFilter ? (

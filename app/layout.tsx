@@ -10,7 +10,7 @@ import { PWAInstallPrompt } from "@/internal/components/pwa/PWAInstallPrompt";
 import { ToastProvider } from "@/internal/components/ui/Toast";
 
 export const metadata: Metadata = {
-  title: "Atlas Food — Survey Gizi & Find Your Food",
+  title: "Atlas Makananku | Survey Gizi & Find Your Food",
   description:
     "Platform survey recall makanan dan katalog visual estimasi porsi makanan Indonesia.",
 };

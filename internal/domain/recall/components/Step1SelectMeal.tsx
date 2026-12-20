@@ -114,7 +114,7 @@ export function Step1SelectMeal({
             onClick={onGoToReview}
             className="font-semibold underline hover:text-primary-hover shrink-0"
           >
-            Lihat Ringkasan & Tinjau →
+            Lihat Ringkasan & Tinjau
           </button>
         </div>
       )}

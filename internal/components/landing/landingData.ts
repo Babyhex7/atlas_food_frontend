@@ -8,11 +8,13 @@ export const LANDING_ASSETS = {
   logoAtlas: "/images/landing/atlas-food-logo.png",
   foodGrid: "/images/landing/food-grid.png",
   databaseGrid: "/images/landing/database-grid.png",
-  whyDeveloped: "/images/landing/why-developed.png",
   visualReference: "/images/landing/visual-reference.png",
   referenceSeries: "/images/landing/reference-series.png",
-  referenceRange: "/images/landing/reference-range.png",
-  referenceGuide: "/images/landing/reference-guide.png",
+  // Isi kedua berkas ekspor tertukar: reference-guide.png berisi foto Range (jeruk
+  // bertingkat ukuran), reference-range.png berisi foto Guide (biskuit kemasan).
+  // Dipetakan silang di sini agar Landing, Metodologi, dan tab panduan sekaligus benar.
+  referenceRange: "/images/landing/reference-guide.png",
+  referenceGuide: "/images/landing/reference-range.png",
   utensilsCatalog: "/images/landing/utensils-catalog.png",
   categoryFeatured: "/images/landing/category-featured.png",
   ctaCollage: "/images/landing/cta-collage.png",
@@ -46,30 +48,48 @@ export function teamPhoto(slug: string): string {
   return `/images/landing/tim/${slug}.png`;
 }
 
-export const LANDING_NAVIGATION = [
+export const LANDING_NAVIGATION: Array<{ href: string; label: string; desktop?: boolean }> = [
   { href: "/", label: "Beranda" },
   { href: "/kategori", label: "Kategori" },
   { href: "/metodologi", label: "Metodologi" },
+  // Hub fitur penilaian konsumsi (Recall, FFQ, Konseling) bersifat publik, jadi aman
+  // ditautkan untuk pengunjung yang belum login. desktop: false karena baris navbar
+  // desktop (logo mitra + 4 menu + tombol akun) sudah penuh di lebar 1200px; menu ini
+  // tetap muncul di menu mobile dan footer.
+  { href: "/penilaian-konsumsi", label: "Penilaian Konsumsi", desktop: false },
   { href: "/tim-peneliti", label: "Tim Peneliti" },
 ];
 
 // Backend belum menyimpan deskripsi kategori, jadi ringkasannya dipetakan per kode.
+// Isi contoh mengikuti pengelompokan atlas cetak (bukan kudapan/kue kering).
 export const CATEGORY_DESCRIPTIONS: Record<string, string> = {
-  MP: "Nasi, Umbi, dan Sumber Karbohidrat",
+  MP: "Nasi, Mie, Jagung, dan Umbi-umbian",
   LH: "Daging, Ikan, Unggas, dan Telur",
   LN: "Tahu, Tempe, dan Kacang-kacangan",
-  SR: "Segar, Tumis, dan Berkuah",
-  AS: "Segar, Tumis, dan Berkuah",
-  BH: "Segar dan Potong Terstandar",
-  AB: "Segar dan Potong Terstandar",
-  AP: "Roti, Kue, dan Kudapan",
-  AMK: "Makanan dan Minuman Kemasan",
-  KK: "Keripik dan Camilan",
-  ABK: "Bumbu dan Pelengkap Masakan",
-  AK: "Makanan Siap Saji",
-  MDL: "Minyak dan Lemak",
-  GK: "Gula dan Pemanis",
-  AH: "Alat Makan dan Alat Ukur Rumah Tangga",
+  SR: "Sayur Segar, Tumis, dan Berkuah",
+  AS: "Sayur Segar, Tumis, dan Berkuah",
+  BH: "Buah Segar dan Potong Terstandar",
+  AB: "Buah Segar dan Potong Terstandar",
+  AP: "Roti, Martabak, Risoles, dan Pempek",
+  AMK: "Susu Cair, Teh, Jus, dan Minuman Berkarbonasi Kemasan",
+  KK: "Keripik, Kerupuk, dan Rempeyek",
+  ABK: "Sambal, Kecap, Saus, dan Cuko",
+  AK: "Mie Bakso, Soto Ayam, Rawon, Burger, dan Kentang Goreng",
+  MDL: "Minyak Goreng, Mentega, Margarin, dan Santan",
+  GK: "Gula, Susu Kental Manis, Cokelat, dan Es Krim",
+  AH: "Piring, Mangkuk, Gelas, Sendok, dan Centong Standar",
 };
+
+// Kode kategori Alat Makan / Alat Ukur Rumah Tangga. Di atlas cetak AH bukan
+// kelompok pangan, jadi UI menampilkannya di bagian terpisah dari 12 kategori makanan.
+export const UTENSIL_CATEGORY_CODE = "AH";
+
+export const UTENSIL_SECTION_TITLE = "Alat Makan / Alat Ukur Rumah Tangga";
+
+/** true bila kategori adalah alat makan (bukan kelompok pangan). */
+export function isUtensilCategory(code: string | null | undefined): boolean {
+  // Normalisasi huruf besar agar data seed lama yang huruf kecil tetap terpisah dengan benar
+  return code?.toUpperCase() === UTENSIL_CATEGORY_CODE;
+}
 
 export const CATEGORY_DESCRIPTION_FALLBACK = "Koleksi bahan pangan Indonesia.";

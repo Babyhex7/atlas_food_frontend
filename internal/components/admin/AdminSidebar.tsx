@@ -63,7 +63,7 @@ export function AdminSidebar() {
           href="/"
           className="text-[15px] font-bold tracking-tight text-text-primary no-underline"
         >
-          Atlas Food
+          Atlas Makananku
         </Link>
         <span className="rounded border border-border bg-surface-alt px-1.5 py-px font-mono text-[9px] font-semibold uppercase tracking-wider text-text-muted">
           Admin

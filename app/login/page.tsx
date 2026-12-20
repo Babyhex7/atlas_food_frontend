@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ArrowLeft, Loader2 } from "lucide-react";
 
 export const metadata = {
-  title: "Masuk — Atlas Food",
+  title: "Masuk | Atlas Makananku",
   description:
     "Portal masuk akun survei recall konsumsi pangan dan estimasi porsi gizi 24 jam berbasis riset BRIN & UPI.",
 };
@@ -15,7 +15,7 @@ export default function LoginPage() {
     <div className="min-h-[100dvh] w-full flex flex-col lg:flex-row bg-white overflow-x-hidden">
       {/* ── SISI KIRI: Showcase Resmi Atlas Makananku (Desktop Only) ────────── */}
       <section
-        aria-label="Informasi Platform Atlas Food"
+        aria-label="Informasi Platform Atlas Makananku"
         className="hidden lg:flex lg:w-[48%] xl:w-[45%] flex-col justify-between p-8 xl:p-12 bg-slate-50 border-r border-slate-200 select-none"
       >
         {/* 1. Header Logo Instansi */}
@@ -25,7 +25,7 @@ export default function LoginPage() {
               A
             </div>
             <span className="font-bold text-base tracking-tight text-slate-900">
-              Atlas Food
+              Atlas Makananku
             </span>
           </Link>
 

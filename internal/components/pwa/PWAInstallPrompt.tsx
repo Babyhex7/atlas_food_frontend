@@ -44,7 +44,7 @@ export function PWAInstallPrompt() {
             <Download className="w-5 h-5 text-sky-400" />
           </div>
           <div>
-            <h4 className="font-semibold text-sm text-slate-100">Pasang Atlas Food App</h4>
+            <h4 className="font-semibold text-sm text-slate-100">Pasang Atlas Makananku App</h4>
             <p className="text-xs text-slate-400 mt-0.5">
               Akses cepat tanpa browser &amp; isi survei tanpa koneksi internet.
             </p>

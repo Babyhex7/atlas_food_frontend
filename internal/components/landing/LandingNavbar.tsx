@@ -23,7 +23,7 @@ export function LandingNavbar() {
     <header className={styles.header}>
       <div className={styles.headerInner}>
         <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-          <Link href="/" onClick={closeMenu} className={styles.brand} aria-label="Atlas Food">
+          <Link href="/" onClick={closeMenu} className={styles.brand} aria-label="Atlas Makananku">
             <span className={styles.partnerLogos}>
               <LandingImage
                 src={LANDING_ASSETS.logoBrin}
@@ -46,18 +46,20 @@ export function LandingNavbar() {
             </span>
             <LandingImage
               src={LANDING_ASSETS.logoAtlas}
-              alt="Atlas Food"
+              alt="Atlas Makananku"
               sizes="120px"
               fit="contain"
               className={styles.logoAtlas}
               priority
-              fallback={<span className={styles.wordmark}>Atlas Food</span>}
+              fallback={<span className={styles.wordmark}>Atlas Makananku</span>}
             />
           </Link>
         </motion.div>
 
         <nav className={styles.nav} aria-label="Navigasi utama">
-          {LANDING_NAVIGATION.map((item) => {
+          {/* Item bertanda desktop: false disembunyikan di sini agar navbar desktop tidak
+              meluap; item tersebut tetap tersedia di menu mobile dan footer. */}
+          {LANDING_NAVIGATION.filter((item) => item.desktop !== false).map((item) => {
             const isActive = pathname === item.href;
             return (
               <motion.div

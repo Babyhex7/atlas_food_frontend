@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useId, useCallback } from "react";
 import {
   ArrowRight,
+  Camera,
   Check,
   CupSoda,
   Info,
@@ -15,7 +16,8 @@ import {
   UtensilsCrossed,
   X,
 } from "lucide-react";
-import { searchFoodsPublic } from "@/internal/services/food.service";
+import { getFoodDetailPublic, searchFoodsPublic } from "@/internal/services/food.service";
+import { getApiErrorMessage } from "@/internal/pkg/utils/apiError";
 import { getPublicAssociatedFoods } from "@/internal/domain/food/services/foodService";
 import type { FoodSearchResult } from "@/internal/types/food.types";
 import type { RecallFood, AdditionalItem } from "../types/recall";
@@ -37,7 +39,7 @@ import { cn } from "@/internal/lib/cn";
  * sama dengan additionalToGram di backend (submission/service.go) — backend yang
  * menghitung gizi final, di sini hanya untuk menampilkan perkiraan berat.
  */
-const ADDITIONAL_UNITS: { value: string; label: string; gram: number }[] = [
+export const ADDITIONAL_UNITS: { value: string; label: string; gram: number }[] = [
   { value: "g", label: "gram", gram: 1 },
   { value: "ml", label: "ml", gram: 1 },
   { value: "sdt", label: "sdt", gram: 5 },
@@ -48,7 +50,7 @@ const ADDITIONAL_UNITS: { value: string; label: string; gram: number }[] = [
   { value: "porsi", label: "porsi", gram: 15 },
 ];
 
-function gramPerUnit(unit: string): number {
+export function gramPerUnit(unit: string): number {
   return ADDITIONAL_UNITS.find((u) => u.value === unit)?.gram ?? 15;
 }
 
@@ -59,13 +61,13 @@ function amountBounds(unit: string) {
     : { min: 0.5, max: 50, step: 0.5 };
 }
 
-function clampAmount(value: number, unit: string): number {
+export function clampAmount(value: number, unit: string): number {
   const { min, max } = amountBounds(unit);
   if (!Number.isFinite(value) || value <= 0) return min;
   return Math.min(max, Math.max(min, Math.round(value * 2) / 2));
 }
 
-function formatAmount(value: number, unit: string): string {
+export function formatAmount(value: number, unit: string): string {
   return `${value} ${unit}`;
 }
 
@@ -89,7 +91,7 @@ interface AdditionalSearchProps {
   }) => void;
 }
 
-function AdditionalSearchBox({ foodName, onSelect }: AdditionalSearchProps) {
+export function AdditionalSearchBox({ foodName, onSelect }: AdditionalSearchProps) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<FoodSearchResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -189,8 +191,8 @@ function AdditionalSearchBox({ foodName, onSelect }: AdditionalSearchProps) {
               setIsOpen(true);
             }
           }}
-          placeholder={`Cari pelengkap atau bumbu untuk ${foodName} (misal: sambal, minyak, kecap, kerupuk)...`}
-          aria-label={`Cari pelengkap untuk ${foodName}`}
+          placeholder={`Cari bahan tambahan untuk ${foodName} (mis. sambal, minyak, kecap, kerupuk)`}
+          aria-label={`Cari bahan tambahan untuk ${foodName}`}
           aria-controls={dropdownId}
           className="h-10 w-full rounded-lg border border-border bg-surface pl-10 pr-9 text-xs sm:text-sm text-text-primary placeholder:text-text-placeholder transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
@@ -222,7 +224,7 @@ function AdditionalSearchBox({ foodName, onSelect }: AdditionalSearchProps) {
           {loading && results.length === 0 ? (
             <div className="flex items-center justify-center gap-2 py-6 text-xs text-text-muted">
               <Loader2 className="h-4 w-4 animate-spin text-primary" />
-              <span>Mencari pelengkap...</span>
+              <span>Mencari bahan tambahan...</span>
             </div>
           ) : results.length > 0 ? (
             <ul className="flex flex-col gap-0.5">
@@ -279,12 +281,92 @@ function AdditionalSearchBox({ foodName, onSelect }: AdditionalSearchProps) {
                 className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-primary-light px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary hover:text-white transition-colors"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Tambahkan &ldquo;{query}&rdquo; sebagai pelengkap kustom
+                Tambahkan &ldquo;{query}&rdquo; sebagai bahan tambahan
               </button>
             </div>
           ) : null}
         </div>
       )}
+    </div>
+  );
+}
+
+type PhotoOption = { id: string; label: string; weight_gram: number; image_url: string; thumbnail_url?: string | null };
+
+/**
+ * Pemilih takaran bahan tambahan dari foto porsi atlas. Reviewer meminta bahan
+ * tambahan tidak terkunci di "Secukupnya": selain stepper/berat manual, kini
+ * bisa memilih foto porsi (mis. foto cuko pempek F sampai I).
+ * Foto dimuat saat panel dibuka saja, supaya Step 4 tidak memanggil API
+ * untuk setiap bahan tambahan sekaligus.
+ */
+function AdditionalPhotoPicker({
+  foodId,
+  activeLabel,
+  onPick,
+}: {
+  foodId: string;
+  activeLabel?: string;
+  onPick: (photo: PhotoOption) => void;
+}) {
+  const [state, setState] = useState<{ photos: PhotoOption[]; error: string | null } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    getFoodDetailPublic(foodId)
+      .then((d) => {
+        if (!cancelled) setState({ photos: (d?.portion_photos ?? []) as PhotoOption[], error: null });
+      })
+      .catch((e) => {
+        if (!cancelled) setState({ photos: [], error: getApiErrorMessage(e, "Gagal memuat foto porsi.") });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [foodId]);
+
+  if (!state) {
+    return (
+      <p className="flex items-center gap-2 text-xs text-text-muted">
+        <Loader2 aria-hidden className="h-3.5 w-3.5 animate-spin" /> Memuat foto porsi...
+      </p>
+    );
+  }
+  if (state.error) return <p className="text-xs text-danger">{state.error}</p>;
+  if (state.photos.length === 0) {
+    return (
+      <p className="text-xs text-text-muted">
+        Bahan ini belum punya foto porsi. Gunakan jumlah dan satuan di atas.
+      </p>
+    );
+  }
+  return (
+    <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+      {state.photos.map((p) => {
+        const src = getImageUrl(p.thumbnail_url || p.image_url);
+        const active = activeLabel === p.label;
+        return (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => onPick(p)}
+            className={cn(
+              "flex flex-col overflow-hidden rounded-lg border-2 text-left transition-colors",
+              active ? "border-primary" : "border-border hover:border-primary/50"
+            )}
+          >
+            <span className="flex aspect-square items-center justify-center bg-surface-alt">
+              {src ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={src} alt={`Porsi ${p.label}`} className="h-full w-full object-cover" />
+              ) : null}
+            </span>
+            <span className="px-1.5 py-1 text-[11px] font-semibold text-text-primary">
+              {p.label} · {Math.round(p.weight_gram)} g
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -385,7 +467,8 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
       const nextItems = (prev[foodId] ?? []).map((a) => {
         if (a.name !== name) return a;
         const numVal = clampAmount(parsed, a.unit);
-        return { ...a, amount_value: numVal, amount: formatAmount(numVal, a.unit) };
+        // Diubah manual: label foto tidak lagi mewakili takaran ini.
+        return { ...a, amount_value: numVal, amount: formatAmount(numVal, a.unit), portion_label: undefined };
       });
       onSetAdditionals(foodId, nextItems);
       return {
@@ -402,7 +485,13 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
         // Pertahankan perkiraan berat saat ganti satuan: 1 sdm → 15 gram.
         const grams = (a.amount_value || 1) * gramPerUnit(a.unit);
         const numVal = clampAmount(grams / gramPerUnit(newUnit), newUnit);
-        return { ...a, unit: newUnit, amount_value: numVal, amount: formatAmount(numVal, newUnit) };
+        return {
+          ...a,
+          unit: newUnit,
+          amount_value: numVal,
+          amount: formatAmount(numVal, newUnit),
+          portion_label: undefined,
+        };
       });
       onSetAdditionals(foodId, nextItems);
       return {
@@ -411,6 +500,28 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
       };
     });
   };
+
+  /** Takaran dari foto: satuan jadi gram persis sesuai berat foto porsi. */
+  const setFromPhoto = (foodId: string, name: string, photo: PhotoOption) => {
+    setFoodAdditionals((prev) => {
+      const nextItems = (prev[foodId] ?? []).map((a) => {
+        if (a.name !== name) return a;
+        const grams = clampAmount(photo.weight_gram, "g");
+        return {
+          ...a,
+          unit: "g",
+          amount_value: grams,
+          amount: formatAmount(grams, "g"),
+          portion_label: photo.label,
+        };
+      });
+      onSetAdditionals(foodId, nextItems);
+      return { ...prev, [foodId]: nextItems };
+    });
+  };
+
+  // Bahan tambahan yang panel fotonya sedang terbuka (kunci: foodId + nama).
+  const [photoOpen, setPhotoOpen] = useState<string | null>(null);
 
   const removeItem = (foodId: string, name: string) => {
     setFoodAdditionals((prev) => {
@@ -441,7 +552,7 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
   if (foods.length === 0) {
     return (
       <StepShell>
-        <StepHeader title="Detail Tambahan & Pelengkap" />
+        <StepHeader title="Bahan Tambahan" />
         <EmptyState>Belum ada makanan pada sesi makan ini.</EmptyState>
         <StepNav>
           <Button variant="secondary" onClick={onBack}>
@@ -458,14 +569,14 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
   return (
     <StepShell>
       <StepHeader
-        title="Detail Tambahan & Pelengkap"
-        subtitle="Tambahkan bumbu cocol, sambal, minyak penggorengan, atau kerupuk yang Anda konsumsi bersama makanan di bawah. (Opsional namun dianjurkan untuk keakuratan asupan gizi)"
+        title="Bahan Tambahan"
+        subtitle="Atur jumlah bahan tambahan (bumbu, sambal, minyak, kerupuk, gula) yang Anda konsumsi bersama makanan di bawah. Opsional, namun dianjurkan agar asupan gizi lebih akurat."
       />
 
       <Banner icon={Info} tone="info">
-        <strong>Tips Ahli Gizi:</strong> Makanan seperti ikan goreng sering menyerap minyak (~1 sdm),
-        serta kerap dinikmati dengan sambal cocol atau perasan jeruk nipis. Melaporkan pelengkap membantu
-        perhitungan kalori & zat gizi menjadi lebih tepat.
+        <strong>Tips Ahli Gizi:</strong> Makanan seperti ikan goreng sering menyerap minyak (sekitar 1 sdm)
+        dan kerap dinikmati dengan sambal atau perasan jeruk nipis. Takaran bisa diisi lewat jumlah dan
+        satuan, atau dipilih dari foto porsi bila tersedia.
       </Banner>
 
       <div className="flex flex-col gap-6">
@@ -511,7 +622,7 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
               <div className="mb-4">
                 <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-text-secondary">
                   <Search className="h-3.5 w-3.5 text-primary" />
-                  <span>Cari Makanan Pelengkap / Bumbu:</span>
+                  <span>Cari Bahan Tambahan:</span>
                 </label>
                 <AdditionalSearchBox
                   foodName={rf.food.name}
@@ -567,7 +678,7 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
                 <div className="mt-5 border-t border-border pt-4">
                   <div className="mb-2.5 flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
-                      Pelengkap yang Dipakai ({items.length})
+                      Bahan Tambahan yang Dipakai ({items.length})
                     </span>
                     <span className="text-[11px] text-text-muted">
                       Atur jumlah & satuan sesuai yang dikonsumsi
@@ -585,13 +696,15 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
                       return (
                         <li
                           key={item.name}
-                          className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 rounded-lg border border-border/80 bg-surface-alt/50 p-2.5 sm:px-3.5 sm:py-2.5 transition-colors"
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/80 bg-surface-alt/50 p-2.5 sm:px-3.5 sm:py-2.5 transition-colors"
                         >
                           <div className="flex flex-col min-w-0 flex-1">
                             <span className="text-sm font-semibold text-text-primary truncate">
                               {item.name}
                             </span>
-                            {!isDirectWeight ? (
+                            {item.portion_label ? (
+                              <span className="text-[11px] text-primary">Dari foto porsi {item.portion_label}</span>
+                            ) : !isDirectWeight ? (
                               <span className="text-[11px] text-text-muted">≈ {approxGram} g</span>
                             ) : null}
                           </div>
@@ -647,6 +760,22 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
                               ))}
                             </select>
 
+                            {item.food_id ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPhotoOpen((cur) =>
+                                    cur === `${rf.food.id}:${item.name}` ? null : `${rf.food.id}:${item.name}`
+                                  )
+                                }
+                                aria-label={`Pilih takaran ${item.name} dari foto`}
+                                title="Pilih dari foto porsi"
+                                className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted hover:bg-primary-light hover:text-primary transition-colors"
+                              >
+                                <Camera className="h-4 w-4" />
+                              </button>
+                            ) : null}
+
                             {/* Tombol Hapus */}
                             <button
                               type="button"
@@ -657,6 +786,15 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
                               <Trash2 className="h-4 w-4" />
                             </button>
                           </div>
+                          {item.food_id && photoOpen === `${rf.food.id}:${item.name}` ? (
+                            <div className="w-full basis-full pt-2">
+                              <AdditionalPhotoPicker
+                                foodId={item.food_id}
+                                activeLabel={item.portion_label}
+                                onPick={(photo) => setFromPhoto(rf.food.id, item.name, photo)}
+                              />
+                            </div>
+                          ) : null}
                         </li>
                       );
                     })}
@@ -664,7 +802,7 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
                 </div>
               ) : (
                 <div className="mt-4 rounded-lg border border-dashed border-border/80 bg-surface-alt/30 p-3.5 text-center text-xs text-text-muted">
-                  Belum ada bumbu atau pelengkap yang ditambahkan untuk makanan ini.
+                  Belum ada bahan tambahan untuk makanan ini.
                 </div>
               )}
             </Card>
