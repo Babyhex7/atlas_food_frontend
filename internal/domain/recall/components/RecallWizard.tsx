@@ -575,8 +575,8 @@ export function RecallWizard({ guest = false }: WizardProps) {
               <Step5Review
                 session={session}
                 submitRef={submitRef}
-                onSubmitted={(submissionId) => {
-                  setSubmissionId(submissionId);
+                onSubmitted={(submissionId, dailyTotal) => {
+                  setSubmissionId(submissionId, dailyTotal);
                   router.push(`/surveys/${accessToken}/done`);
                 }}
                 // Alur khusus item manual melewati Step 4, jadi "Kembali" juga

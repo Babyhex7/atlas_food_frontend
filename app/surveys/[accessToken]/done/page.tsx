@@ -39,6 +39,17 @@ type DailyTotals = { energy: number; protein: number; carbs: number; fat: number
 function calcDailyTotals(session: RecallSession | null): DailyTotals {
   const t: DailyTotals = { energy: 0, protein: 0, carbs: 0, fat: 0 };
   if (!session) return t;
+  // Utamakan total dari server: sudah termasuk bahan tambahan (Step 4) dan sama
+  // dengan angka di riwayat. Hitung lokal hanya cadangan (mis. submit offline).
+  const server = session.server_daily_total;
+  if (server) {
+    return {
+      energy: Math.round(server.energy),
+      protein: Math.round(server.protein * 10) / 10,
+      carbs: Math.round(server.carbs * 10) / 10,
+      fat: Math.round(server.fat * 10) / 10,
+    };
+  }
   for (const meal of session.meals) {
     for (const rf of meal.foods) {
       const n = calcNutrientsForPortion(rf.detail?.nutrients, rf.portion?.portion_gram ?? 0);

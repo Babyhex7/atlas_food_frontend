@@ -20,6 +20,7 @@ export type SubmissionFood = {
     amount: string;
     amount_value: number;
     unit: string;
+    portion_label?: string;
   }>;
 };
 

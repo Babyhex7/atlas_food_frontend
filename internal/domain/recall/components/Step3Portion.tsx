@@ -18,7 +18,7 @@ import type { MissingFood, RecallFood } from "../types/recall";
 import { MissingFoodPortionCard } from "./MissingFoodPortionCard";
 import type { SelectedPortion } from "@/internal/domain/portion/types/portion";
 import { useCollab } from "@/internal/domain/collab";
-import { getImageUrl, isGuideType, isRangeType } from "@/internal/lib/image";
+import { getImageUrl, hideBrokenImage, isGuideType, isRangeType } from "@/internal/lib/image";
 import { findAreaForPhoto, findPhotoIndexForArea } from "@/internal/lib/portionAreaMatch";
 import { AnnotationHoverOverlay } from "@/internal/domain/annotation/components/AnnotationHoverOverlay";
 import { usePublishedAnnotationsByFood } from "@/internal/domain/annotation/hooks/useAnnotationQueries";
@@ -679,6 +679,7 @@ export function Step3Portion({
               <img
                 src={getImageUrl(rf.portion?.image_url || rf.food.thumbnail_url || rf.food.image_url)}
                 alt=""
+                onError={hideBrokenImage}
                 className="h-4 w-4 rounded-full object-cover shrink-0"
               />
             ) : rf.portion ? (

@@ -208,6 +208,7 @@ export async function prepareRecall(
     // Field turunan yang tidak boleh terbawa dari draft.
     submission_id: undefined,
     editing_submission_id: undefined,
+    server_daily_total: undefined,
     missing_foods: base.missing_foods ?? [],
     meals: base.meals ?? [],
   });
@@ -236,6 +237,9 @@ function submissionToMeals(submission: SurveySubmission): RecallMeal[] {
         amount: a.amount,
         amount_value: a.amount_value,
         unit: a.unit,
+        // Label foto porsi (mis. cuko "F") ikut dipulihkan agar saat diedit
+        // responden tetap melihat dasar takarannya.
+        portion_label: a.portion_label,
       }));
       return {
         food: { id: f.food_id, code: "", name: f.food_name },

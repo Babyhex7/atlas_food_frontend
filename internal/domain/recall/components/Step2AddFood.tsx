@@ -24,7 +24,7 @@ import { shouldPromptAddons } from "../utils/addonSuggestions";
 import { useCollab } from "@/internal/domain/collab";
 import { Banner, Button, StepHeader, StepNav, StepShell } from "./ui/Primitives";
 import { cn } from "@/internal/lib/cn";
-import { getImageUrl } from "@/internal/lib/image";
+import { getImageUrl, hideBrokenImage } from "@/internal/lib/image";
 
 /**
  * Panjang minimum query. Disamakan dengan halaman Cari Makanan dan pencarian
@@ -318,6 +318,7 @@ function FoodSearchBox({
                     <img
                       src={getImageUrl(food.image_url || food.thumbnail_url)}
                       alt=""
+                      onError={hideBrokenImage}
                       className="h-10 w-10 rounded-lg object-cover border border-border shrink-0 bg-surface-alt"
                       loading="lazy"
                     />
@@ -483,6 +484,7 @@ function AddedFoodRow({
         <img
           src={getImageUrl(rf.food.image_url || rf.food.thumbnail_url)}
           alt=""
+          onError={hideBrokenImage}
           className="h-10 w-10 rounded-lg object-cover border border-border shrink-0 bg-surface-alt"
           loading="lazy"
         />

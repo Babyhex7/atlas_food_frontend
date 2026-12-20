@@ -94,6 +94,11 @@ export type RecallSession = {
    */
   submission_id?: string;
   /**
+   * Total gizi hasil hitung server setelah submit (sudah termasuk bahan tambahan).
+   * Halaman hasil memakainya agar angkanya sama dengan riwayat.
+   */
+  server_daily_total?: { energy: number; protein: number; carbs: number; fat: number };
+  /**
    * Terisi saat recall dibuka dari Riwayat untuk diperbaiki. Kirim di Step 5
    * menjadi PUT ke submission ini, bukan submission baru.
    */

@@ -26,12 +26,12 @@ import { getApiErrorMessage } from "@/internal/pkg/utils/apiError";
 import { useCollab } from "@/internal/domain/collab";
 import { Button, Card, StepHeader, StepNav, StepShell } from "./ui/Primitives";
 import { cn } from "@/internal/lib/cn";
-import { getImageUrl } from "@/internal/lib/image";
+import { getImageUrl, hideBrokenImage } from "@/internal/lib/image";
 
 interface Props {
   session: RecallSession;
   /** Dipanggil dengan submission_id dari backend — dibutuhkan Step 6 untuk analisis AI. */
-  onSubmitted: (submissionId: string) => void;
+  onSubmitted: (submissionId: string, dailyTotal?: RecallSession["server_daily_total"]) => void;
   onBack: () => void;
   onEditPortions: () => void;
   onAddMealTime: () => void;
@@ -192,7 +192,7 @@ export function Step5Review({
       }
       // submission_id diteruskan ke atas: tanpa ini Step 6 tidak bisa meminta
       // analisis gizi AI karena endpoint-nya mewajibkan submission_id.
-      onSubmitted(result.submission_id);
+      onSubmitted(result.submission_id, result.daily_total);
     } catch (e) {
       setError(
         getApiErrorMessage(
@@ -262,6 +262,7 @@ export function Step5Review({
                     <img
                       src={getImageUrl(photoUrl)}
                       alt=""
+                      onError={hideBrokenImage}
                       className="h-12 w-12 rounded-lg object-cover border border-border shrink-0 bg-surface-alt shadow-2xs"
                       loading="lazy"
                     />
@@ -392,6 +393,11 @@ export function Step5Review({
                 tone="text-blue-500"
               />
             </dl>
+            {allAdditionals.length > 0 ? (
+              <p className="mt-3 text-xs text-text-muted">
+                Belum termasuk bahan tambahan. Total akhir dihitung ulang setelah laporan dikirim.
+              </p>
+            ) : null}
           </Card>
 
           <div className="flex flex-col gap-2">

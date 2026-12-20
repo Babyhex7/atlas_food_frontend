@@ -243,9 +243,12 @@ export function useRecallSession(
 
   // ─── Step 5: Submit ──────────────────────────────────────────────────────────
   /** Simpan submission_id hasil submit — dipakai Step 6 untuk analisis AI. */
-  const setSubmissionId = useCallback((submissionId: string) => {
-    update({ submission_id: submissionId });
-  }, [update]);
+  const setSubmissionId = useCallback(
+    (submissionId: string, dailyTotal?: RecallSession["server_daily_total"]) => {
+      update({ submission_id: submissionId, server_daily_total: dailyTotal });
+    },
+    [update]
+  );
 
   const reset = useCallback(() => {
     setSessionState((prev) => {

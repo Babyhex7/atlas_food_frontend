@@ -113,7 +113,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
               Metodologi
             </Link>
             <span className="text-slate-300">&bull;</span>
-            <Link href="/tim" className="hover:text-slate-600 transition-colors">
+            <Link href="/tim-peneliti" className="hover:text-slate-600 transition-colors">
               Tim Riset
             </Link>
           </div>

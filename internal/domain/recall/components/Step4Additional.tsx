@@ -21,7 +21,7 @@ import { getApiErrorMessage } from "@/internal/pkg/utils/apiError";
 import { getPublicAssociatedFoods } from "@/internal/domain/food/services/foodService";
 import type { FoodSearchResult } from "@/internal/types/food.types";
 import type { RecallFood, AdditionalItem } from "../types/recall";
-import { getImageUrl } from "@/internal/lib/image";
+import { getImageUrl, hideBrokenImage } from "@/internal/lib/image";
 import {
   Banner,
   Button,
@@ -240,6 +240,7 @@ export function AdditionalSearchBox({ foodName, onSelect }: AdditionalSearchProp
                         <img
                           src={getImageUrl(food.image_url || food.thumbnail_url)}
                           alt=""
+                          onError={hideBrokenImage}
                           className="h-8 w-8 rounded-md object-cover border border-border shrink-0 bg-surface-alt"
                           loading="lazy"
                         />
@@ -358,7 +359,7 @@ function AdditionalPhotoPicker({
             <span className="flex aspect-square items-center justify-center bg-surface-alt">
               {src ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={src} alt={`Porsi ${p.label}`} className="h-full w-full object-cover" />
+                <img onError={hideBrokenImage} src={src} alt={`Porsi ${p.label}`} className="h-full w-full object-cover" />
               ) : null}
             </span>
             <span className="px-1.5 py-1 text-[11px] font-semibold text-text-primary">
@@ -593,6 +594,7 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
                     <img
                       src={getImageUrl(rf.portion?.image_url || rf.food.image_url || rf.food.thumbnail_url)}
                       alt=""
+                      onError={hideBrokenImage}
                       className="h-11 w-11 rounded-lg object-cover border border-border shrink-0 bg-surface-alt"
                       loading="lazy"
                     />

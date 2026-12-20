@@ -90,3 +90,12 @@ export function isGuideType(photoType?: string | null): boolean {
 
 /** Fallback placeholder saat foto tidak tersedia */
 export const PHOTO_PLACEHOLDER = "/images/photo-placeholder.svg";
+
+/**
+ * onError untuk <img> thumbnail: sebagian foto atlas belum terunggah ke storage,
+ * jadi gambar yang gagal dimuat disembunyikan agar tidak tampil ikon gambar rusak.
+ * Kotak latar (border/bg) tetap ada sehingga tata letak tidak bergeser.
+ */
+export function hideBrokenImage(e: { currentTarget: HTMLImageElement }): void {
+  e.currentTarget.style.visibility = "hidden";
+}

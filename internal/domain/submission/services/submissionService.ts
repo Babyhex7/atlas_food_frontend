@@ -1,5 +1,5 @@
 import { apiClient as axiosClient } from "@/internal/lib/axios";
-import type { CreateSubmissionRequest, SurveySubmission } from "../types/submission";
+import type { CreateSubmissionRequest, NutrientTotals, SurveySubmission } from "../types/submission";
 
 import { v4 as uuidv4 } from "uuid";
 import { OfflineSubmissionService } from "@/internal/domain/survey/services/offlineService";
@@ -21,6 +21,10 @@ export type BatchSyncResponseData = {
 
 // ─── Submit Survey (Offline-First + Idempotency) ───────────────────────────────
 
+/** Hasil submit/update. daily_total dihitung server (termasuk bahan tambahan);
+ *  kosong bila data masih tertahan di antrean offline. */
+export type SubmitResult = { submission_id: string; message: string; daily_total?: NutrientTotals };
+
 /**
  * submitSurvey — POST /api/v1/survey/submit
  * Selalu generate localId (UUID) sebagai Idempotency-Key.
@@ -28,7 +32,7 @@ export type BatchSyncResponseData = {
  */
 export async function submitSurvey(
   payload: CreateSubmissionRequest
-): Promise<{ submission_id: string; message: string }> {
+): Promise<SubmitResult> {
   const localId = payload.local_id || uuidv4();
   const payloadWithLocalId = { ...payload, local_id: localId };
 
@@ -178,7 +182,7 @@ export async function getMySubmissionDetail(id: string): Promise<SurveySubmissio
 export async function updateMySubmission(
   id: string,
   payload: CreateSubmissionRequest
-): Promise<{ submission_id: string; message: string }> {
+): Promise<SubmitResult> {
   const response = await axiosClient.put(`/survey/my-submissions/${id}`, payload);
   return response.data.data;
 }

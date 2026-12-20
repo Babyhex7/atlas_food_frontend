@@ -6,7 +6,7 @@ import { getFoodDetailPublic, searchFoodsPublic } from "@/internal/services/food
 import { getApiErrorMessage } from "@/internal/pkg/utils/apiError";
 import type { FoodDetail, SearchFoodResult } from "@/internal/domain/food/types/food";
 import type { MissingFood } from "../types/recall";
-import { getImageUrl } from "@/internal/lib/image";
+import { getImageUrl, hideBrokenImage } from "@/internal/lib/image";
 import { cn } from "@/internal/lib/cn";
 
 const MAX_GRAM = 10000;
@@ -220,7 +220,7 @@ export function MissingFoodPortionCard({ item, onUpdate }: Props) {
                   <span className="flex aspect-square items-center justify-center bg-surface-alt">
                     {src ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={src} alt={`Porsi ${p.label}`} className="h-full w-full object-cover" />
+                      <img onError={hideBrokenImage} src={src} alt={`Porsi ${p.label}`} className="h-full w-full object-cover" />
                     ) : (
                       <ImageOff className="h-5 w-5 text-text-placeholder" />
                     )}
