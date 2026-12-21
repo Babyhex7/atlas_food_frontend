@@ -9,12 +9,12 @@ import {
   Apple,
   ArrowRight,
   BadgeCheck,
-  BookOpenText,
   BriefcaseMedical,
+  Building2,
   ChartColumn,
   CircleCheck,
-  FlaskConical,
   GraduationCap,
+  Handshake,
   MonitorSmartphone,
   NotebookPen,
   UserRoundCheck,
@@ -134,36 +134,36 @@ const ROADMAP: Array<{
   {
     number: "01",
     period: "Q1 2025",
-    title: "Identifikasi Hidangan",
-    description: "Pemilihan menu nasional terpopuler berdasarkan data survei konsumsi nasional terkini.",
+    title: "Pengembangan Database Makanan",
+    description: "Identifikasi hidangan, pengumpulan data porsi, dan penyusunan database makanan Indonesia.",
     status: "done",
   },
   {
     number: "02",
     period: "Q2 2025",
-    title: "Survei Porsi Dasar",
-    description: "Pengumpulan data porsi rata-rata langsung dari rumah tangga di berbagai provinsi.",
+    title: "Dokumentasi dan Standardisasi Visual",
+    description: "Pemotretan makanan dengan standar porsi, berat, peralatan makan, dan sudut pandang visual.",
     status: "done",
   },
   {
     number: "03",
     period: "Q3 2025",
-    title: "Produksi Visual",
-    description: "Dokumentasi porsi di laboratorium gizi UPI dengan standar pencahayaan internasional.",
+    title: "Validasi dan Uji Usablity-Acceptability Purwarupa Atlas Cetak",
+    description: "Validasi konten oleh pakar dan penyusunan purwarupa Atlas Makananku versi cetak.",
     status: "done",
   },
   {
     number: "04",
     period: "Q1 2026",
     title: "Digitalisasi Platform",
-    description: "Pengembangan sistem Atlas Makananku berbasis web dan mobile untuk aksesibilitas tinggi.",
+    description: "Pengembangan Atlas Makananku berbasis website untuk memperluas akses referensi visual makanan.",
     status: "active",
   },
   {
     number: "05",
     period: "Q2 2026",
-    title: "Integrasi Nasional",
-    description: "Penggunaan Atlas Makananku sebagai standar referensi visual dalam survei konsumsi gizi nasional.",
+    title: "Pengembangan dan Pengujian Digital",
+    description: "Integrasi database makanan dan informasi zat gizi, disertai pengujian usability dan acceptability.",
     status: "upcoming",
   },
 ];
@@ -174,10 +174,34 @@ const STATUS_CLASS: Record<RoadmapStatus, string> = {
   upcoming: styles.roadmapStepUpcoming,
 };
 
-const STANDARDS = [
-  { label: "Standar Nasional", icon: BadgeCheck },
-  { label: "Protokol BRIN", icon: FlaskConical },
-  { label: "Metodologi UPI", icon: BookOpenText },
+const PARTNER_SECTIONS: Array<{
+  title: string;
+  icon: LucideIcon;
+  members: string[];
+}> = [
+  {
+    title: "Mitra Pengembangan",
+    icon: Building2,
+    members: ["UPI", "FPTI", "Sekolah UPI Cibiru"],
+  },
+  {
+    title: "Mitra Pemanfaatan",
+    icon: Handshake,
+    members: [
+      "ASDI",
+      "Universitas Sahid (USAHID)",
+      "Universitas Aisyah Pringsewu",
+    ],
+  },
+  {
+    title: "Mitra Pakar dan Pendukung",
+    icon: BadgeCheck,
+    members: [
+      "SEAMEO",
+      "Universitas Gadjah Mada (UGM)",
+      "Kementerian Kesehatan RI",
+    ],
+  },
 ];
 
 export function LandingPage() {
@@ -553,21 +577,41 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* ================= TRUST STANDARDS ================= */}
-        <section className={styles.trust} aria-label="Standar dan metodologi Atlas Makananku">
-          <StaggerContainer className={`${styles.container} ${styles.trustInner}`} staggerDelay={0.12}>
-            {STANDARDS.map(({ label, icon: Icon }) => (
-              <StaggerItem key={label}>
-                <motion.div
-                  whileHover={{ scale: 1.05, transition: { duration: 0.15 } }}
-                  className={styles.trustItem}
-                >
-                  <Icon size={32} aria-hidden />
-                  <span>{label}</span>
-                </motion.div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
+        {/* ================= PARTNERS SECTION ================= */}
+        <section
+          className={styles.trust}
+          aria-label="Mitra Pengembangan dan Pemanfaatan Atlas Makananku"
+        >
+          <div className={styles.container}>
+            <FadeInView direction="up" className={styles.trustHeader}>
+              <h2 className={styles.trustHeading}>
+                Mitra Pengembangan dan Pemanfaatan Atlas Makananku
+              </h2>
+            </FadeInView>
+
+            <StaggerContainer className={styles.trustGrid} staggerDelay={0.12}>
+              {PARTNER_SECTIONS.map(({ title, icon: Icon, members }) => (
+                <StaggerItem key={title}>
+                  <motion.div
+                    whileHover={{ y: -4, transition: { duration: 0.18 } }}
+                    className={styles.trustCard}
+                  >
+                    <div className={styles.trustCardHeader}>
+                      <span className={styles.trustIconWrap} aria-hidden>
+                        <Icon size={24} />
+                      </span>
+                      <h3 className={styles.trustCardTitle}>{title}</h3>
+                    </div>
+                    <ul className={styles.trustList}>
+                      {members.map((member) => (
+                        <li key={member}>{member}</li>
+                      ))}
+                    </ul>
+                  </motion.div>
+                </StaggerItem>
+              ))}
+            </StaggerContainer>
+          </div>
         </section>
 
         {/* ================= FINAL CTA ================= */}

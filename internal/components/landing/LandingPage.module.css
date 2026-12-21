@@ -948,30 +948,93 @@
 /* ---------- Standar ---------- */
 
 .trust {
-  padding: 48px 40px 72px;
+  padding: 64px 40px 80px;
   background: var(--landing-canvas);
 }
 
-.trustInner {
+.trustHeader {
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+.trustHeading {
+  color: var(--landing-ink);
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.64px;
+  line-height: 1.25;
+}
+
+.trustGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.trustCard {
+  height: 100%;
+  padding: 28px;
+  border: 1px solid rgba(230, 189, 185, 0.45);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+}
+
+.trustCardHeader {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(230, 189, 185, 0.35);
+}
+
+.trustIconWrap {
+  display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  gap: 24px 128px;
-}
-
-.trustItem {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  color: var(--landing-ink);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 28px;
-}
-
-.trustItem svg {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(152, 0, 18, 0.08);
   color: var(--landing-red);
+}
+
+.trustCardTitle {
+  color: var(--landing-ink);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.trustList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--landing-body);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.trustList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.trustList li::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 9999px;
+  background: var(--landing-red);
 }
 
 /* ---------- CTA ---------- */
@@ -1553,13 +1616,12 @@
     padding: 24px;
   }
 
-  .trustInner {
-    flex-direction: column;
-    align-items: flex-start;
+  .trustGrid {
+    grid-template-columns: 1fr;
   }
 
-  .trustItem {
-    font-size: 18px;
+  .trustHeading {
+    font-size: 26px;
   }
 
   .ctaTitle {
