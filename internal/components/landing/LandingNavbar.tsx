@@ -99,8 +99,14 @@ export function LandingNavbar() {
           {isAuthenticated ? (
             <>
               <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.96 }}>
-                <Link href="/profile" className={styles.accountLink}>
-                  {user?.name?.split(" ")[0] ?? "Profil"}
+                <Link
+                  href="/profile"
+                  className={styles.accountLink}
+                  title={user?.name ?? undefined}
+                >
+                  <span className={styles.accountName}>
+                    {user?.name?.split(" ")[0] ?? "Profil"}
+                  </span>
                 </Link>
               </motion.div>
               <motion.button

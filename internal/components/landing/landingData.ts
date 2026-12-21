@@ -50,7 +50,7 @@ export function teamPhoto(slug: string): string {
 
 export const LANDING_NAVIGATION: Array<{ href: string; label: string; desktop?: boolean }> = [
   { href: "/", label: "Beranda" },
-  { href: "/kategori", label: "Kategori" },
+  { href: "/kategori", label: "Kategori Makanan" },
   { href: "/metodologi", label: "Metodologi" },
   // Hub fitur penilaian konsumsi (Recall, FFQ, Konseling) bersifat publik, jadi aman
   // ditautkan untuk pengunjung yang belum login. desktop: false karena baris navbar

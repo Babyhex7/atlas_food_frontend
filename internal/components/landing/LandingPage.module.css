@@ -130,18 +130,19 @@
 .headerInner {
   display: flex;
   align-items: center;
+  justify-content: center;
   width: min(1200px, calc(100% - 80px));
   height: 96px;
   margin: 0 auto;
   padding: 0 32px 0 45px;
-  gap: 32px;
+  gap: 48px;
 }
 
 .brand {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 64px;
+  gap: 24px;
 }
 
 .partnerLogos {
@@ -185,8 +186,7 @@
 .nav {
   display: flex;
   align-items: center;
-  gap: 40px;
-  margin: 0 auto;
+  gap: 24px;
 }
 
 .navLink,
@@ -196,6 +196,7 @@
   font-weight: 600;
   letter-spacing: 0.28px;
   line-height: 17px;
+  white-space: nowrap;
 }
 
 .navLink:hover,
@@ -209,6 +210,14 @@
   flex: 0 0 auto;
   align-items: center;
   gap: 16px;
+}
+
+.accountName {
+  display: inline-block;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .accountLink,
