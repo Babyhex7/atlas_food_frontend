@@ -204,12 +204,6 @@
   color: var(--landing-red);
 }
 
-.navLinkActive,
-.navLinkActive:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 .account {
   display: flex;
   flex: 0 0 auto;
