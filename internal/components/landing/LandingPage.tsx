@@ -51,50 +51,50 @@ type IconItem = {
 
 const BENEFITS: IconItem[] = [
   {
-    title: "Akurasi Data",
-    description: "Mengurangi kesalahan estimasi berat makanan dalam survei recall 24 jam.",
+    title: "Referensi Visual Terstandar",
+    description: "Foto makanan dengan variasi porsi dan ukuran terukur untuk membantu estimasi berat makanan. Mendukung pengumpulan data survei konsumsi pangan dan penilaian asupan individu (dietary assessment).",
     icon: ChartColumn,
   },
   {
-    title: "Aksesibilitas",
+    title: "Akses Digital yang Praktis",
     description:
-      "Dapat diakses kapan saja melalui perangkat mobile oleh tenaga kesehatan di lapangan.",
+      "Memudahkan pengguna mengakses dan menelusuri referensi makanan melalui perangkat digital. Dapat dimanfaatkan oleh peneliti, enumerator, ahli gizi, tenaga kesehatan, dan masyarakat.",
     icon: MonitorSmartphone,
   },
   {
-    title: "Standardisasi Institusional",
+    title: "Database Makanan untuk Berbagai Kebutuhan",
     description:
-      "Metodologi yang telah divalidasi oleh pakar gizi dari universitas dan lembaga riset nasional.",
+      "Menghimpun keragaman makanan Indonesia dalam basis data digital yang dapat dikembangkan dan diintegrasikan dengan informasi zat gizi. Mendukung kegiatan penelitian, penilaian konsumsi pangan, serta edukasi gizi.",
     icon: CircleCheck,
   },
 ];
 
 const AUDIENCES: IconItem[] = [
   {
-    title: "Peneliti Gizi",
-    description: "Data porsi primer untuk studi epidemiologi dan survei konsumsi nasional.",
+    title: "Peneliti",
+    description: "Referensi visual terstandar untuk estimasi porsi makanan dalam penelitian dan survei konsumsi pangan.",
     // Ikon mikroskop diganti catatan survei: konteks peneliti gizi adalah survei lapangan,
     // bukan laboratorium (masukan reviewer yang sama dengan foto mikroskop).
     icon: NotebookPen,
   },
   {
     title: "Ahli Gizi (Dietisien)",
-    description: "Visualisasi untuk konseling pasien dan pengaturan menu diet terukur.",
+    description: "Alat bantu visual untuk penilaian asupan individu, konseling gizi, dan perencanaan diet.",
     icon: Apple,
   },
   {
     title: "Tenaga Kesehatan",
-    description: "Alat bantu praktis untuk asesmen gizi di tingkat puskesmas dan masyarakat.",
+    description: "Referensi praktis untuk membantu pengkajian konsumsi pangan dan edukasi gizi di fasilitas pelayanan kesehatan maupun masyarakat.",
     icon: BriefcaseMedical,
   },
   {
     title: "Mahasiswa & Dosen",
-    description: "Referensi pembelajaran metodologi survei konsumsi pangan yang aplikatif.",
+    description: "Media pembelajaran visual untuk memahami estimasi porsi, ukuran rumah tangga, dan metodologi penilaian konsumsi pangan.",
     icon: GraduationCap,
   },
   {
     title: "Pengelola Program",
-    description: "Monitoring kualitas data survei kesehatan skala kabupaten hingga nasional.",
+    description: "Mendukung program surveilans dan promosi gizi di masyarakat.",
     icon: UserRoundCog,
   },
   {
@@ -107,17 +107,17 @@ const AUDIENCES: IconItem[] = [
 const REFERENCE_TYPES = [
   {
     title: "Series",
-    description: "Urutan porsi dari terkecil ke terbesar untuk estimasi berat yang presisi.",
+    description: "Variasi porsi yang umum dikonsumsi.",
     image: LANDING_ASSETS.referenceSeries,
   },
   {
     title: "Guide",
-    description: "Perbandingan visual dengan alat makan standard rumah tangga.",
+    description: "Jenis hidangan yang relatif tidak memiliki variasi porsi atau ukuran.",
     image: LANDING_ASSETS.referenceGuide,
   },
   {
     title: "Range",
-    description: "Variasi porsi umum yang ditemukan di berbagai wilayah Indonesia.",
+    description: "jenis hidangan dengan variasi porsi alami.",
     image: LANDING_ASSETS.referenceRange,
   },
 ];
@@ -206,14 +206,21 @@ export function LandingPage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.2 }}
                   >
-                    Digitalisasi Estimasi
+                    Referensi Visual
                   </motion.span>
                   <motion.span
                     initial={{ opacity: 0, y: 15 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.3 }}
                   >
-                    Porsi Makanan <em>Nusantara</em>
+                    Estimasi Porsi Makanan
+                  </motion.span>
+                  <motion.span
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.3 }}
+                  >
+                    Orang <em>Indonesia</em>
                   </motion.span>
                 </h1>
 
@@ -223,8 +230,7 @@ export function LandingPage() {
                   transition={{ duration: 0.5, delay: 0.4 }}
                   className={styles.heroDescription}
                 >
-                  Inovasi digital dari Atlas Makananku untuk mendukung akurasi survei konsumsi
-                  pangan nasional dengan visualisasi porsi presisi.
+                  Jelajahi koleksi foto makanan terstandar untuk membantu memperkirakan porsi dan berat makanan dalam survei konsumsi pangan, penilaian asupan gizi individu, dan edukasi gizi.
                 </motion.p>
 
                 <motion.div
@@ -235,7 +241,7 @@ export function LandingPage() {
                 >
                   <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
                     <Link href="/find-food" className={`${styles.button} ${styles.buttonPrimary}`}>
-                      Jelajahi Atlas
+                      Jelajahi Atlas Makananku
                       <ArrowRight size={20} aria-hidden />
                     </Link>
                   </motion.div>
@@ -306,9 +312,7 @@ export function LandingPage() {
               <div>
                 <h2 className={styles.heading}>Mengapa Atlas Makananku Dikembangkan?</h2>
                 <p className={styles.lead}>
-                  Tantangan utama dalam survei asupan makanan adalah bias memori responden. Atlas
-                  Makananku hadir sebagai solusi digital untuk menyediakan referensi visual yang
-                  konsisten dan akurat.
+                  Penilaian konsumsi pangan menghadapi tantangan dalam memperkirakan porsi dan berat makanan yang dikonsumsi. <em>Atlas Makananku</em> menyediakan referensi visual berbasis foto makanan yang terstandar untuk mendukung estimasi porsi makanan secara lebih konsisten, dengan mempertimbangkan keragaman makanan dan kebiasaan makan masyarakat Indonesia.
                 </p>
 
                 <StaggerContainer className={styles.benefits} staggerDelay={0.15}>
@@ -336,7 +340,7 @@ export function LandingPage() {
         <section className={styles.audience}>
           <div className={styles.container}>
             <FadeInView direction="up" className={styles.sectionIntro}>
-              <h2 className={styles.heading}>Dirancang untuk Profesional</h2>
+              <h2 className={styles.heading}>Dikembangkan Berbasis Riset, Dirancang untuk Profesional</h2>
               <p className={styles.lead}>
                 Ekosistem pendukung keputusan gizi yang melayani berbagai peran kunci dalam
                 kesehatan masyarakat.
@@ -380,16 +384,15 @@ export function LandingPage() {
 
               <FadeInView direction="left" duration={0.6} className={styles.featureCopy}>
                 <div>
-                  <h2 className={styles.heading}>Referensi Visual Terstandarisasi</h2>
+                  <h2 className={styles.heading}>Atlas Makanan Digital Pertama di Indonesia</h2>
                   <p className={styles.lead}>
-                    Seluruh koleksi foto dalam Atlas Makananku merupakan hasil dokumentasi studio yang
-                    dikontrol ketat, memastikan setiap porsi mewakili kenyataan asupan di lapangan.
+                    Atlas makanan digital berbasis riset untuk mendukung survei konsumsi pangan, dietary assessment, dan edukasi gizi.
                   </p>
-                  <ul className={styles.bullets}>
+                  {/* <ul className={styles.bullets}>
                     <li>Validasi Konten Oleh Pakar</li>
                     <li>Pencahayaan Studio Konsisten</li>
                     <li>Perspektif Sudut Pandang Manusia</li>
-                  </ul>
+                  </ul> */}
                 </div>
               </FadeInView>
             </article>
@@ -397,18 +400,17 @@ export function LandingPage() {
             <article className={`${styles.featureRow} ${styles.featureRowReverse}`}>
               <FadeInView direction="right" duration={0.6} className={`${styles.featureCopy} ${styles.featureCopyEnd}`}>
                 <div>
-                  <h2 className={styles.heading}>Database Hidangan Terluas</h2>
+                  <h2 className={styles.heading}>Referensi Visual Terstandarisasi</h2>
                   <p className={styles.lead}>
-                    Variasi masakan nusantara yang mencakup 34 provinsi dengan detail nutrisi yang
-                    terintegrasi langsung dalam sistem digital kami.
+                    Foto makanan terstandar, dilengkapi variasi porsi dan berat, serta melalui validasi pakar.
                   </p>
                   {/* "Kudapan Tradisional" bukan nama kategori di atlas cetak; diganti nama
                       kategori AP agar konsisten dengan pengelompokan resmi. */}
-                  <ul className={styles.bullets}>
+                  {/* <ul className={styles.bullets}>
                     <li>Lauk Pauk Nusantara</li>
                     <li>Roti, Kue, dan Jajanan Pasar</li>
                     <li>Update Data Berkala</li>
-                  </ul>
+                  </ul> */}
                 </div>
               </FadeInView>
 
@@ -420,6 +422,32 @@ export function LandingPage() {
                   ratio="528 / 295"
                   className={styles.featureImage}
                 />
+              </FadeInView>
+            </article>
+
+            <article className={styles.featureRow}>
+              <FadeInView direction="right" duration={0.6} className="w-full">
+                <LandingImage
+                  src={LANDING_ASSETS.visualReference}
+                  alt="Contoh referensi visual porsi makanan Atlas Makananku"
+                  sizes="(max-width: 960px) 100vw, 528px"
+                  ratio="528 / 295"
+                  className={styles.featureImage}
+                />
+              </FadeInView>
+
+              <FadeInView direction="left" duration={0.6} className={styles.featureCopy}>
+                <div>
+                  <h2 className={styles.heading}>Database Hidangan Nusantara</h2>
+                  <p className={styles.lead}>
+                    Koleksi beragam makanan Indonesia yang terus dikembangkan dan diintegrasikan dengan informasi zat gizi.
+                  </p>
+                  {/* <ul className={styles.bullets}>
+                    <li>Validasi Konten Oleh Pakar</li>
+                    <li>Pencahayaan Studio Konsisten</li>
+                    <li>Perspektif Sudut Pandang Manusia</li>
+                  </ul> */}
+                </div>
               </FadeInView>
             </article>
           </div>
@@ -461,10 +489,9 @@ export function LandingPage() {
           <div className={`${styles.container} ${styles.utensilsInner}`}>
             <FadeInView direction="right" duration={0.6} className={styles.utensilsCopy}>
               <div>
-                <h2 className={styles.heading}>Katalog Alat Makan Indonesia</h2>
+                <h2 className={styles.heading}>Katalog Alat Ukur Rumah Tangga (URT)</h2>
                 <p className={styles.lead}>
-                  Saat foto makanan tidak tersedia, database alat makan menyediakan estimasi porsi
-                  berdasarkan dimensi dan volume dari alat makan standar yang populer di Indonesia
+                  Menyediakan referensi visual berbagai alat ukur rumah tangga yang umum digunakan masyarakat Indonesia, seperti piring, mangkuk, gelas, sendok, cangkir, dan mug, dilengkapi informasi ukuran dan kapasitas sebagai acuan untuk membantu estimasi volume dan porsi makanan.
                 </p>
                 <ul className={styles.bullets}>
                   <li>Diameter Piring Standar</li>
