@@ -16,7 +16,7 @@ const NAV_ITEMS = [
   // Hub metode penilaian konsumsi (Recall, FFQ, Konseling); rute publik, lihat middleware.ts
   { href: "/penilaian-konsumsi", icon: ClipboardCheck, label: "Penilaian Konsumsi" },
   { href: "/surveys", icon: ClipboardList, label: "Survey Recall" },
-  { href: "/profile", icon: User, label: "Profil" },
+  { href: "/edukasi-konseling", icon: User, label: "Edukasi dan Konseling" },
 ];
 
 export function AppHeader() {
@@ -28,9 +28,9 @@ export function AppHeader() {
 
   return (
     <header className="sticky top-0 z-50 bg-surface border-b border-border shadow-xs">
-      <div className={`${CONTAINER_CLASS} h-16 flex items-center justify-between gap-3`}>
+      <div className={`${CONTAINER_CLASS} h-16 flex items-center justify-center gap-6`}>
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-2 no-underline shrink-0">
+        <Link href="/" className="flex items-center gap-2 no-underline shrink-0 whitespace-nowrap">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-primary shrink-0">
             <path d="M18 2h-1a3 3 0 0 0-3 3v7h4V5a3 3 0 0 0 0-3Z" fill="currentColor" opacity=".25" />
             <path d="M18 2h-1a3 3 0 0 0-3 3v4h4V2Z" fill="currentColor" />
@@ -41,7 +41,7 @@ export function AppHeader() {
         </Link>
 
         {/* Nav */}
-        <nav className="flex items-center gap-1">
+        <nav className="flex items-center gap-2 shrink-0">
           {NAV_ITEMS.map(({ href, icon: Icon, label }) => {
             const active = isActive(href);
             return (
@@ -49,13 +49,13 @@ export function AppHeader() {
                 key={href}
                 href={href}
                 className={cn(
-                  "inline-flex items-center gap-1 text-sm py-2 px-3 rounded-full no-underline transition-fast border-[1.5px] border-transparent",
+                  "inline-flex items-center gap-1.5 text-sm py-2 px-3 rounded-full no-underline transition-fast border-[1.5px] border-transparent whitespace-nowrap shrink-0",
                   active
                     ? "font-semibold text-primary bg-primary-light border-primary-border"
                     : "font-medium text-text-muted"
                 )}
               >
-                <Icon size={15} />
+                <Icon size={15} className="shrink-0" />
                 <span className="hidden sm:inline">{label}</span>
               </Link>
             );
@@ -71,24 +71,40 @@ export function AppHeader() {
           {isAuthenticated && user ? (
             <>
               <span aria-hidden className="hidden h-6 w-px bg-border sm:block" />
-              <span className="hidden max-w-40 overflow-hidden text-ellipsis whitespace-nowrap text-sm text-text-muted lg:inline">
-                {user.name}
-              </span>
-              {user.photo_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={user.photo_url.startsWith("http") ? user.photo_url : `${API_ASSET_ORIGIN}${user.photo_url}`}
-                  alt={user.name}
-                  className="hidden h-8 w-8 shrink-0 rounded-full object-cover border border-primary/30 md:block"
-                />
-              ) : (
+              <Link
+                href="/profile"
+                aria-label="Buka profil"
+                title={user.name}
+                aria-current={isActive("/profile") ? "page" : undefined}
+                className={cn(
+                  "flex items-center gap-2 rounded-full py-1 pl-1 pr-1 lg:pl-2.5 no-underline transition-fast border-[1.5px] border-transparent hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                  isActive("/profile") && "bg-primary-light border-primary-border"
+                )}
+              >
                 <span
-                  aria-hidden
-                  className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-light text-xs font-bold text-primary md:flex"
+                  className={cn(
+                    "hidden max-w-28 overflow-hidden text-ellipsis whitespace-nowrap text-sm lg:inline",
+                    isActive("/profile") ? "font-semibold text-primary" : "text-text-muted"
+                  )}
                 >
-                  {user.name.charAt(0).toUpperCase()}
+                  {user.name}
                 </span>
-              )}
+                {user.photo_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.photo_url.startsWith("http") ? user.photo_url : `${API_ASSET_ORIGIN}${user.photo_url}`}
+                    alt={user.name}
+                    className="h-8 w-8 shrink-0 rounded-full object-cover border border-primary/30"
+                  />
+                ) : (
+                  <span
+                    aria-hidden
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-light text-xs font-bold text-primary"
+                  >
+                    {user.name.charAt(0).toUpperCase()}
+                  </span>
+                )}
+              </Link>
               <button
                 type="button"
                 onClick={logout}

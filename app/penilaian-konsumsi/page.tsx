@@ -45,7 +45,7 @@ const METHODS: AssessmentMethod[] = [
     description:
       "Materi edukasi untuk konseling: jelajahi makanan dalam atlas beserta contoh ukuran porsinya untuk membantu mengatur porsi makan sesuai kebutuhan gizi.",
     icon: BookOpenText,
-    href: "/find-food",
+    href: "/edukasi-konseling",
     actionLabel: "Jelajahi Atlas",
   },
 ];
