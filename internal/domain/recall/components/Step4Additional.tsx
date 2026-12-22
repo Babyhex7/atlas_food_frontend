@@ -751,7 +751,7 @@ export function Step4Additional({ foods, onSetAdditionals, onContinue, onBack }:
                               value={unit}
                               onChange={(e) => updateUnit(rf.food.id, item.name, e.target.value)}
                               aria-label={`Satuan ${item.name}`}
-                              className="h-8 rounded-lg border border-border bg-surface px-2 text-xs font-semibold text-text-secondary focus:border-primary focus:outline-none"
+                              className="h-9 rounded-lg border border-border bg-surface px-2.5 py-0 text-xs font-semibold leading-normal text-text-secondary focus:border-primary focus:outline-none"
                             >
                               {ADDITIONAL_UNITS.map((u) => (
                                 <option key={u.value} value={u.value}>
