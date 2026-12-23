@@ -105,16 +105,16 @@ const PHOTO_TYPES = [
     image: LANDING_ASSETS.referenceSeries,
   },
   {
-    title: "Foto Panduan (Guide)",
-    description:
-      "Foto spesifik untuk makanan bermerek atau kemasan yang memiliki ukuran standar industri.",
-    image: LANDING_ASSETS.referenceGuide,
-  },
-  {
     title: "Foto Rentang (Range)",
     description:
       "Variasi ukuran untuk bahan tunggal alami seperti potongan daging, buah, atau sayuran utuh.",
     image: LANDING_ASSETS.referenceRange,
+  },
+  {
+    title: "Foto Panduan (Guide)",
+    description:
+      "Foto spesifik untuk makanan bermerek atau kemasan yang memiliki ukuran standar industri.",
+    image: LANDING_ASSETS.referenceGuide,
   },
 ];
 
