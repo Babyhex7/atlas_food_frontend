@@ -111,14 +111,14 @@ const REFERENCE_TYPES = [
     image: LANDING_ASSETS.referenceSeries,
   },
   {
-    title: "Guide",
-    description: "Jenis hidangan yang relatif tidak memiliki variasi porsi atau ukuran.",
-    image: LANDING_ASSETS.referenceGuide,
-  },
-  {
     title: "Range",
     description: "jenis hidangan dengan variasi porsi alami.",
     image: LANDING_ASSETS.referenceRange,
+  },
+  {
+    title: "Guide",
+    description: "Jenis hidangan yang relatif tidak memiliki variasi porsi atau ukuran.",
+    image: LANDING_ASSETS.referenceGuide,
   },
 ];
 
