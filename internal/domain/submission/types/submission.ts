@@ -37,6 +37,9 @@ export type MissingFood = {
   estimated_gram?: number;
   category_id?: string;
   category_name?: string;
+  equivalent_food_id?: string;
+  equivalent_food_name?: string;
+  portion_label?: string;
 };
 
 export type SurveySubmission = {

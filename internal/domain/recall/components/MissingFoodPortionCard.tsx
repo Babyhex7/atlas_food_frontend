@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Check, ImageOff, Loader2, Search, SearchX, X } from "lucide-react";
 import { getFoodDetailPublic, searchFoodsPublic } from "@/internal/services/food.service";
 import { getApiErrorMessage } from "@/internal/pkg/utils/apiError";
@@ -62,6 +62,9 @@ export function MissingFoodPortionCard({ item, onUpdate }: Props) {
     };
   }, [query, isDrink]);
 
+  const onUpdateRef = useRef(onUpdate);
+  onUpdateRef.current = onUpdate;
+
   // Muat ulang foto porsi bila acuan setara sudah dipilih sebelumnya (mis. dari draft).
   const equivalentId = item.equivalent_food_id;
   useEffect(() => {
@@ -69,7 +72,13 @@ export function MissingFoodPortionCard({ item, onUpdate }: Props) {
     let cancelled = false;
     getFoodDetailPublic(equivalentId)
       .then((d) => {
-        if (!cancelled) setFetched({ id: equivalentId, detail: d as unknown as FoodDetail, error: null });
+        if (!cancelled) {
+          const detailData = d as unknown as FoodDetail;
+          setFetched({ id: equivalentId, detail: detailData, error: null });
+          if (detailData?.nutrients) {
+            onUpdateRef.current({ equivalent_nutrients: detailData.nutrients });
+          }
+        }
       })
       .catch((e) => {
         if (!cancelled)
@@ -91,11 +100,17 @@ export function MissingFoodPortionCard({ item, onUpdate }: Props) {
       equivalent_food_id: food.id,
       equivalent_food_name: food.name,
       portion_label: undefined,
+      equivalent_nutrients: undefined,
     });
   };
 
   const clearEquivalent = () => {
-    onUpdate({ equivalent_food_id: undefined, equivalent_food_name: undefined, portion_label: undefined });
+    onUpdate({
+      equivalent_food_id: undefined,
+      equivalent_food_name: undefined,
+      portion_label: undefined,
+      equivalent_nutrients: undefined,
+    });
   };
 
   const commitGram = (text: string) => {

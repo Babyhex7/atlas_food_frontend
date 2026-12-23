@@ -1099,7 +1099,9 @@ function RecallHistorySection() {
                   {Array.isArray(detailData.missing_foods) && detailData.missing_foods.length > 0 ? (
                     <div className="flex flex-col gap-2">
                       <h4 className="font-semibold text-text-primary text-sm m-0">
-                        Dicatat manual (tanpa nilai gizi)
+                        {detailData.missing_foods.some((mf) => mf.equivalent_food_name && mf.estimated_gram)
+                          ? "Dicatat manual (gizi mengikuti acuan)"
+                          : "Dicatat manual (tanpa nilai gizi)"}
                       </h4>
                       <div className="flex flex-wrap gap-2">
                         {detailData.missing_foods.map((mf) => (
@@ -1112,6 +1114,9 @@ function RecallHistorySection() {
                               ? ` · ≈${mf.estimated_gram} ${mf.food_type === "drink" ? "ml" : "g"}`
                               : ""}
                             {mf.category_name ? ` · ${mf.category_name}` : ""}
+                            {mf.equivalent_food_name
+                              ? ` · setara ${mf.equivalent_food_name}${mf.portion_label ? ` porsi ${mf.portion_label}` : ""}`
+                              : ""}
                           </span>
                         ))}
                       </div>

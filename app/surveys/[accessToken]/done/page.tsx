@@ -48,6 +48,14 @@ function calcDailyTotals(session: RecallSession | null): DailyTotals {
       t.fat += n.fat;
     }
   }
+  for (const mf of session.missing_foods ?? []) {
+    if (!mf.equivalent_nutrients || !mf.estimated_gram) continue;
+    const n = calcNutrientsForPortion(mf.equivalent_nutrients, mf.estimated_gram);
+    t.energy += n.energy;
+    t.protein += n.protein;
+    t.carbs += n.carbs;
+    t.fat += n.fat;
+  }
   return {
     energy: Math.round(t.energy),
     protein: Math.round(t.protein * 10) / 10,
@@ -102,9 +110,16 @@ export default function SurveyDonePage() {
 
   const totals = calcDailyTotals(session);
   const hasNutr = totals.energy > 0 || totals.protein > 0;
-  const mealCount = session?.meals.filter((m) => m.foods.length > 0).length ?? 0;
-  const foodCount = session?.meals.flatMap((m) => m.foods).length ?? 0;
+  const missingFoods = session?.missing_foods ?? [];
+  const missingCount = missingFoods.length;
   const filledMeals = session?.meals.filter((m) => m.foods.length > 0) ?? [];
+  const mealCount =
+    filledMeals.length > 0
+      ? filledMeals.length
+      : missingCount > 0
+        ? 1
+        : 0;
+  const foodCount = (session?.meals.flatMap((m) => m.foods).length ?? 0) + missingCount;
 
   // Standar AKG Dewasa Rata-Rata Indonesia (Permenkes RI):
   // Energi ~2150 kkal, Protein ~60g, Karbo ~320g, Lemak ~65g
@@ -238,7 +253,7 @@ export default function SurveyDonePage() {
           ) : null}
 
           {/* ── Detail Waktu Makan ─────────────────────────────────────── */}
-          {filledMeals.length > 0 ? (
+          {filledMeals.length > 0 || missingFoods.length > 0 ? (
             <Card>
               <CardLabel icon={UtensilsCrossed}>Detail Makanan Tercatat</CardLabel>
               <ul className="flex flex-col gap-3">
@@ -280,6 +295,50 @@ export default function SurveyDonePage() {
                     </div>
                   </li>
                 ))}
+
+                {missingFoods.length > 0 ? (
+                  <li className="rounded-xl border border-warning-border bg-warning-light/40 p-4 shadow-2xs">
+                    <div className="mb-2.5 flex items-baseline justify-between gap-3 border-b border-warning-border/60 pb-2">
+                      <span className="text-sm font-bold text-text-primary">
+                        {session?.current_meal?.type || "Dicatat Manual"}
+                        <span className="ml-2 text-xs font-semibold text-warning">
+                          · Dicatat manual
+                        </span>
+                      </span>
+                      <span className="text-xs text-text-muted font-medium">
+                        {session?.current_meal?.time ? `Jam ${session.current_meal.time} · ` : ""}
+                        {missingFoods.length} item
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {missingFoods.map((mf) => {
+                        const unit = mf.food_type === "drink" ? "ml" : "g";
+                        const meta = [
+                          mf.category_name || null,
+                          mf.equivalent_food_name
+                            ? `setara ${mf.equivalent_food_name}${mf.portion_label ? ` porsi ${mf.portion_label}` : ""}`
+                            : null,
+                        ].filter(Boolean);
+                        return (
+                          <span
+                            key={mf.name}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-warning-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text-secondary shadow-2xs"
+                          >
+                            <span className="font-semibold text-text-primary">{mf.name}</span>
+                            {mf.estimated_gram ? (
+                              <span className="font-mono text-primary font-bold">
+                                (≈{mf.estimated_gram}{unit})
+                              </span>
+                            ) : null}
+                            {meta.length > 0 ? (
+                              <span className="text-text-muted">· {meta.join(" · ")}</span>
+                            ) : null}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </li>
+                ) : null}
               </ul>
             </Card>
           ) : null}

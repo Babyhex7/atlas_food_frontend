@@ -40,6 +40,8 @@ export type MissingFood = {
   equivalent_food_id?: string;
   equivalent_food_name?: string;
   portion_label?: string;
+  /** Snapshot nutrisi per 100g dari makanan acuan (equivalent_food_id). */
+  equivalent_nutrients?: FoodDetail["nutrients"];
 };
 
 /** Makanan yang ditambahkan user di Step 2 */

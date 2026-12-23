@@ -432,7 +432,7 @@ function MissingFoodRow({
                 category_name: picked?.name,
               });
             }}
-            className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text-primary outline-none transition-colors focus:border-primary focus:shadow-focus"
+            className="h-10 w-full rounded-lg border border-border bg-surface px-3 py-0 text-sm leading-normal text-text-primary outline-none transition-colors focus:border-primary focus:shadow-focus"
           >
             <option value="">Pilih kategori…</option>
             {categories.map((c) => (

@@ -97,6 +97,16 @@ function buildSubmitPayload(session: RecallSession): CreateSubmissionRequest {
     };
   });
 
+  // Tambahkan estimasi gizi dari item manual yang memiliki makanan acuan
+  session.missing_foods.forEach((mf) => {
+    if (!mf.equivalent_nutrients || !mf.estimated_gram) return;
+    const n = calcNutrientsForPortion(mf.equivalent_nutrients, mf.estimated_gram);
+    dailyEnergy += n.energy;
+    dailyProtein += n.protein;
+    dailyCarbs += n.carbs;
+    dailyFat += n.fat;
+  });
+
   return {
     survey_id: session.survey_id,
     participant_id: session.participant_id,
@@ -171,6 +181,15 @@ export function Step5Review({
     },
     { energy: 0, protein: 0, carbs: 0, fat: 0 }
   );
+
+  session.missing_foods.forEach((mf) => {
+    if (!mf.equivalent_nutrients || !mf.estimated_gram) return;
+    const n = calcNutrientsForPortion(mf.equivalent_nutrients, mf.estimated_gram);
+    totals.energy += n.energy;
+    totals.protein += n.protein;
+    totals.carbs += n.carbs;
+    totals.fat += n.fat;
+  });
 
   const handleSubmit = useCallback(async () => {
     const err = validateSession(session);
@@ -304,7 +323,9 @@ export function Step5Review({
           {session.missing_foods.length > 0 ? (
             <div className="border-t border-warning-border bg-warning-light px-5 py-4">
               <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.07em] text-warning">
-                Dicatat manual · tanpa nilai gizi
+                {session.missing_foods.some((mf) => mf.equivalent_nutrients && mf.estimated_gram)
+                  ? "Dicatat manual · gizi mengikuti acuan"
+                  : "Dicatat manual · tanpa nilai gizi"}
               </span>
               <div className="flex flex-wrap gap-2">
                 {session.missing_foods.map((mf) => {

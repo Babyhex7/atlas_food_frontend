@@ -57,16 +57,18 @@ export function Step6Result({ respondentName, submissionId, session, onFinish, o
   }, []);
 
   // Hitung data ringkasan asli dari sesi survei (bukan teks generik)
-  const totalFoods = session?.meals.flatMap((m) => m.foods).length ?? 0;
+  const missingFoods = session?.missing_foods ?? [];
+  const totalFoods = (session?.meals.flatMap((m) => m.foods).length ?? 0) + missingFoods.length;
   const activeMeals = session?.meals.filter((m) => m.foods.length > 0) ?? [];
   const mealName =
     activeMeals.length > 0
       ? activeMeals.map((m) => m.name).join(", ")
       : session?.current_meal?.type ?? "Waktu Makan";
   const totalGrams =
-    session?.meals
+    (session?.meals
       .flatMap((m) => m.foods)
-      .reduce((sum, f) => sum + (f.portion?.portion_gram ?? 0), 0) ?? 0;
+      .reduce((sum, f) => sum + (f.portion?.portion_gram ?? 0), 0) ?? 0) +
+    missingFoods.reduce((sum, mf) => sum + (mf.estimated_gram ?? 0), 0);
 
   const mealTimesSummary =
     activeMeals.length > 1
