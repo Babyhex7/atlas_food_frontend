@@ -12,12 +12,20 @@ import {
   FileSpreadsheet,
   Play,
   X,
+  Calendar,
+  FilePen,
+  RotateCcw,
 } from "lucide-react";
 import { AppHeader } from "@/internal/components/layout/AppHeader";
 import { CONTAINER_CLASS, loginWithRedirect } from "@/internal/lib/layout";
 import { apiClient } from "@/internal/lib/axios";
 import { getAccessToken } from "@/internal/lib/cookies";
-import { initRecallSession } from "@/internal/domain/recall/services/recallStorage";
+import { getRecallSession } from "@/internal/domain/recall/services/recallStorage";
+import {
+  accessSurvey,
+  listRecallDrafts,
+  prepareRecall,
+} from "@/internal/domain/recall/services/recallLauncher";
 import { useAuthStore } from "@/internal/domain/auth/store/authStore";
 import { getApiErrorMessage } from "@/internal/pkg/utils/apiError";
 
@@ -26,16 +34,37 @@ type ActiveSurvey = {
   name: string;
   description?: string;
   status: string;
+  start_date?: string;
+  end_date?: string;
   created_at?: string;
 };
 
-type MealConfig = { name: string; time: string };
+function isSurveyExpired(survey: ActiveSurvey): boolean {
+  if (survey.status === "closed") return true;
+  if (!survey.end_date) return false;
+  const [year, month, day] = survey.end_date.split("-").map(Number);
+  if (!year || !month || !day) return false;
+  const end = new Date(year, month - 1, day, 23, 59, 59, 999);
+  return new Date() > end;
+}
 
-const DEFAULT_MEALS: MealConfig[] = [
-  { name: "Sarapan", time: "07:00" },
-  { name: "Makan Siang", time: "12:00" },
-  { name: "Makan Malam", time: "19:00" },
-];
+function isSurveyUpcoming(survey: ActiveSurvey): boolean {
+  if (!survey.start_date) return false;
+  const [year, month, day] = survey.start_date.split("-").map(Number);
+  if (!year || !month || !day) return false;
+  const start = new Date(year, month - 1, day, 0, 0, 0, 0);
+  return new Date() < start;
+}
+
+function formatSurveyPeriod(startDate?: string, endDate?: string): string | null {
+  if (!startDate && !endDate) return null;
+  if (startDate && endDate) {
+    if (startDate === endDate) return startDate;
+    return `${startDate} s/d ${endDate}`;
+  }
+  if (startDate) return `Mulai ${startDate}`;
+  return `Hingga ${endDate}`;
+}
 
 function resolveAlias(user: { name?: string; email?: string; id?: string } | null | undefined): string {
   const name = user?.name?.trim();
@@ -63,15 +92,45 @@ export default function SurveysHubPage() {
 
   const surveys = data?.surveys ?? [];
 
+  // Survei yang punya progres belum terkirim: draft di server (lintas perangkat)
+  // atau sesi lokal yang masih bisa dilanjutkan di browser ini.
+  const { data: draftMap = {} } = useQuery({
+    queryKey: ["recall-drafts", session?.user?.id ?? null],
+    enabled: typeof window !== "undefined" && Boolean(getAccessToken()),
+    queryFn: async () => {
+      const map: Record<string, string> = {};
+      const remote = await listRecallDrafts().catch(() => []);
+      remote.forEach((d) => {
+        map[d.survey_id] = d.updated_at;
+      });
+      const local = getRecallSession();
+      if (local?.survey_id && !local.submission_id && !local.editing_submission_id && local.meals.length + local.missing_foods.length > 0) {
+        map[local.survey_id] ??= "";
+      }
+      return map;
+    },
+  });
+
   const filteredSurveys = surveys.filter((s) => {
+    // Sembunyikan survey yang sudah berakhir secara periode tanggal
+    if (isSurveyExpired(s)) return false;
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase().trim();
     return s.name.toLowerCase().includes(q) || (s.description && s.description.toLowerCase().includes(q));
   });
 
-  const handleJoin = async (survey: ActiveSurvey) => {
+  const handleJoin = async (survey: ActiveSurvey, mode: "resume" | "fresh" = "resume") => {
     if (!getAccessToken()) {
       router.push(loginWithRedirect("/surveys"));
+      return;
+    }
+
+    if (isSurveyExpired(survey)) {
+      setJoinError("Survey ini telah berakhir dan tidak dapat diakses.");
+      return;
+    }
+    if (isSurveyUpcoming(survey)) {
+      setJoinError("Survey belum dimulai.");
       return;
     }
 
@@ -80,39 +139,23 @@ export default function SurveysHubPage() {
     const alias = resolveAlias(session?.user);
 
     try {
-      const response = await apiClient.post("/survey/access", {
-        survey_id: survey.id,
-        alias,
-      });
-      const payload = response.data.data;
-      const surveyInfo = payload.survey;
-      const participant = payload.participant;
-      const accessToken = payload.access_token as string;
-
-      const mealsConfig = surveyInfo.meals_config;
-      const rawMeals: MealConfig[] = Array.isArray(mealsConfig)
-        ? mealsConfig
-        : Array.isArray(mealsConfig?.meals)
-          ? mealsConfig.meals
-          : DEFAULT_MEALS;
-      const parsedMeals =
-        rawMeals.length > 0
-          ? rawMeals.map((m) => ({ name: m.name, time: m.time || "07:00" }))
-          : DEFAULT_MEALS;
-
-      initRecallSession({
-        survey_id: surveyInfo.id,
-        access_token: accessToken,
-        participant_id: participant.id,
-        respondent_name: participant.alias || alias,
-        available_meals: parsedMeals,
-      });
-
-      router.push(`/surveys/${accessToken}/recall`);
+      const access = await accessSurvey(survey.id, alias);
+      // Dulu setiap klik "Mulai" langsung menimpa sesi dengan yang kosong, jadi
+      // progres yang sudah diisi hilang. Sekarang progres/draft dilanjutkan,
+      // kecuali pengguna sengaja memilih "Mulai dari awal".
+      await prepareRecall(access, mode);
+      router.push(`/surveys/${access.accessToken}/recall`);
     } catch (err: unknown) {
       setJoinError(getApiErrorMessage(err, "Gagal masuk survey. Pastikan Anda sudah login sebagai responden."));
       setJoiningId(null);
     }
+  };
+
+  const handleStartOver = (survey: ActiveSurvey) => {
+    const ok = window.confirm(
+      "Mulai dari awal? Draft recall untuk survei ini akan dihapus dan tidak bisa dikembalikan."
+    );
+    if (ok) void handleJoin(survey, "fresh");
   };
 
   return (
@@ -232,13 +275,17 @@ export default function SurveysHubPage() {
               <div className="grid grid-cols-1 gap-4">
                 {filteredSurveys.map((survey, index) => {
                   const busy = joiningId === survey.id;
+                  const upcoming = isSurveyUpcoming(survey);
+                  const period = formatSurveyPeriod(survey.start_date, survey.end_date);
+                  const draftUpdatedAt = draftMap[survey.id];
+                  const hasDraft = draftUpdatedAt !== undefined && !upcoming;
                   return (
+                    <div key={survey.id} className="flex flex-col gap-1.5">
                     <button
-                      key={survey.id}
                       type="button"
-                      disabled={Boolean(joiningId)}
+                      disabled={Boolean(joiningId) || upcoming}
                       onClick={() => handleJoin(survey)}
-                      className="group w-full text-left bg-surface rounded-2xl border border-border p-5 sm:p-6 hover:border-primary/50 hover:shadow-md transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-5 disabled:opacity-60 disabled:cursor-wait"
+                      className="group w-full text-left bg-surface rounded-2xl border border-border p-5 sm:p-6 hover:border-primary/50 hover:shadow-md transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-5 disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       <div className="flex items-start gap-4 flex-1 min-w-0">
                         <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
@@ -249,10 +296,23 @@ export default function SurveysHubPage() {
                             <span className="text-xs font-mono font-semibold text-muted bg-muted/20 px-2 py-0.5 rounded-md">
                               #{index + 1}
                             </span>
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                              Aktif
-                            </span>
+                            {upcoming ? (
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                                Belum Dimulai
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                Aktif
+                              </span>
+                            )}
+                            {period && (
+                              <span className="inline-flex items-center gap-1 text-xs text-muted">
+                                <Calendar className="w-3.5 h-3.5" />
+                                {period}
+                              </span>
+                            )}
                           </div>
                           <h2 className="font-bold text-foreground text-lg group-hover:text-primary transition-colors">
                             {survey.name}
@@ -268,11 +328,25 @@ export default function SurveysHubPage() {
                       </div>
 
                       <div className="flex items-center justify-end shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-border">
-                        <span className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white font-medium text-sm group-hover:bg-primary-hover active:scale-[0.98] transition-all shadow-sm">
+                        <span
+                          className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-white font-medium text-sm transition-all shadow-sm ${
+                            upcoming
+                              ? "bg-muted text-muted-foreground cursor-not-allowed"
+                              : "bg-primary group-hover:bg-primary-hover active:scale-[0.98]"
+                          }`}
+                        >
                           {busy ? (
                             <>
                               <Loader2 className="w-4 h-4 animate-spin" />
                               <span>Memproses…</span>
+                            </>
+                          ) : upcoming ? (
+                            <span>Belum Dimulai</span>
+                          ) : hasDraft ? (
+                            <>
+                              <FilePen className="w-4 h-4" />
+                              <span>Lanjutkan Draft</span>
+                              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                             </>
                           ) : (
                             <>
@@ -284,6 +358,31 @@ export default function SurveysHubPage() {
                         </span>
                       </div>
                     </button>
+                    {hasDraft ? (
+                      <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-muted">
+                        <span>
+                          Draft tersimpan
+                          {draftUpdatedAt
+                            ? ` · ${new Date(draftUpdatedAt).toLocaleString("id-ID", {
+                                day: "numeric",
+                                month: "short",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}`
+                            : " di perangkat ini"}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={Boolean(joiningId)}
+                          onClick={() => handleStartOver(survey)}
+                          className="inline-flex items-center gap-1 font-semibold text-muted hover:text-red-600 disabled:opacity-50"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          Mulai dari awal
+                        </button>
+                      </div>
+                    ) : null}
+                    </div>
                   );
                 })}
               </div>

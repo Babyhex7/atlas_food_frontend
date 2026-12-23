@@ -5,6 +5,7 @@ import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { RecallWizard } from '@/internal/domain/recall/components/RecallWizard';
 import { getRecallSession } from '@/internal/domain/recall/services/recallStorage';
 import { getAccessToken } from '@/internal/lib/cookies';
+import { getCurrentUserId } from '@/internal/lib/currentUser';
 import { CollabSession } from '@/internal/domain/collab';
 
 type Gate = 'checking' | 'ready' | 'redirecting';
@@ -22,16 +23,19 @@ function RecallPageInner() {
   const roomFromQuery = searchParams.get('room')?.trim() || null;
   const [gate, setGate] = useState<Gate>('checking');
   const [guest, setGuest] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
 
     const run = () => {
-      if (!getAccessToken()) {
+      const currentUserId = getCurrentUserId();
+      if (!getAccessToken() || !currentUserId) {
         if (!cancelled) setGate('redirecting');
         router.replace('/login');
         return;
       }
+      if (!cancelled) setUserId(currentUserId);
 
       const session = getRecallSession();
       const ownsSession = Boolean(session?.survey_id) && session?.access_token === accessToken;
@@ -78,11 +82,16 @@ function RecallPageInner() {
     <CollabSession
       roomPrefix="recall"
       autoConnect
-      // Room bawaan survei ini hanya dipakai saat pengguna datang lewat surveinya
-      // sendiri. Bila ada ?room= dari undangan, room itulah yang harus dipakai —
+      // Room bawaan hanya dipakai saat pengguna datang lewat surveinya sendiri.
+      // Bila ada ?room= dari undangan, room itulah yang harus dipakai —
       // fixedRoomId lebih diprioritaskan di CollabSession, jadi harus dikosongkan
       // di sini supaya tamu tidak berakhir di room-nya sendiri dan merasa "sepi".
-      fixedRoomId={roomFromQuery ? null : `recall-${accessToken}`}
+      //
+      // Room WAJIB memuat id user. accessToken adalah token survei yang sama
+      // untuk semua peserta, jadi `recall-${accessToken}` saja membuat setiap
+      // orang yang mengisi survei yang sama otomatis masuk satu sesi walau tidak
+      // pernah saling berbagi link. Kolaborasi hanya terjadi lewat undangan.
+      fixedRoomId={roomFromQuery ? null : `recall-${accessToken}-${userId}`}
     >
       <RecallWizard guest={guest} />
     </CollabSession>

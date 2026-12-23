@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Atlas Food — 24-Hour Food Recall & Nutrition Survey",
-    short_name: "Atlas Food",
+    name: "Atlas Makananku | 24-Hour Food Recall & Nutrition Survey",
+    short_name: "Atlas Makananku",
     description:
       "Aplikasi survei konsumsi pangan dan estimasi porsi gizi 24 jam interaktif dengan dukungan offline-mode.",
     start_url: "/",

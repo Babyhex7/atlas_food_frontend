@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const AUTH_ROUTES = ["/login", "/register"];
+// /forgot-password ikut dialihkan bila sudah login (sama seperti /login & /register).
+const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
 const PROTECTED_ROUTES = ["/surveys", "/profile", "/admin", "/find-food"];
 const ADMIN_ROUTES = ["/admin"];
-const BLOCKED_REDIRECT_PREFIXES = ["/login", "/register"];
+const BLOCKED_REDIRECT_PREFIXES = ["/login", "/register", "/forgot-password"];
 
 function matchesRoute(pathname: string, routes: string[]): boolean {
   return routes.some((route) => pathname === route || pathname.startsWith(`${route}/`));
@@ -80,7 +81,8 @@ export function middleware(request: NextRequest) {
 
   // Sudah login tapi buka /login|/register: hormati ?redirect= (invite join),
   // jangan selalu buang ke /profile — itu yang bikin link undangan "hilang".
-  if (AUTH_ROUTES.some((route) => pathname.startsWith(route)) && hasValidSession) {
+  // matchesRoute (bukan startsWith) agar path mirip seperti /login-x tidak ikut dialihkan.
+  if (matchesRoute(pathname, AUTH_ROUTES) && hasValidSession) {
     const redirect = request.nextUrl.searchParams.get("redirect");
     const target = safeRedirectTarget(redirect, "/profile");
     return NextResponse.redirect(new URL(target, request.url));
@@ -103,5 +105,6 @@ export const config = {
     "/admin/:path*",
     "/login",
     "/register",
+    "/forgot-password",
   ],
 };

@@ -39,6 +39,8 @@ type CollabContextValue = {
   followUser: (userId: string) => void;
   unfollow: () => void;
   isFollowing: boolean;
+  /** Ubah role peserta secara real-time (hanya aktif untuk owner room). */
+  updateUserRole?: (targetUserId: string, newRole: "editor" | "viewer") => void;
   /** Mulai sesi baru; undefined saat sudah di dalam room atau belum bisa mulai. */
   enableCollab?: () => void;
   /** Keluar sesi; undefined untuk room tetap yang memang terikat ke survei. */
@@ -230,6 +232,17 @@ export function CollabSession({
     reset();
   }, [storageKey, inviteStorageKey, enabledRoom, reset]);
 
+  const updateUserRole = useCallback(
+    (targetUserId: string, newRole: "editor" | "viewer") => {
+      if (!isConnected || selfRoomRole !== "owner") return;
+      send("update_user_role", {
+        target_user_id: targetUserId,
+        new_role: newRole,
+      });
+    },
+    [isConnected, selfRoomRole, send]
+  );
+
   // Selama status auth belum pasti (SSR / token cookie belum ditukar), canStart
   // sengaja null: menampilkan ajakan login pada saat itu membuat pengguna yang
   // sebenarnya sudah login melihat tombol "Masuk" berkedip sesaat.
@@ -247,6 +260,7 @@ export function CollabSession({
       followUser,
       unfollow,
       isFollowing,
+      updateUserRole: selfRoomRole === "owner" ? updateUserRole : undefined,
       enableCollab: !activeRoom && hasToken && !authPending ? enableCollab : undefined,
       // Room tetap (mis. recall-<token>) tidak bisa ditinggalkan — sesinya
       // memang terikat ke survei itu, bukan room ad-hoc yang dibuat pengguna.
@@ -264,6 +278,8 @@ export function CollabSession({
       followUser,
       unfollow,
       isFollowing,
+      selfRoomRole,
+      updateUserRole,
       enableCollab,
       leaveRoom,
       hasToken,

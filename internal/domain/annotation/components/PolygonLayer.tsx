@@ -50,6 +50,7 @@ export function PolygonLayer({
               fillOpacity={0}
               stroke={color}
               strokeWidth={zoomAdjusted(selected ? 3.5 : 2.5, zoom)}
+              vectorEffect="non-scaling-stroke"
               strokeLinejoin="round"
               strokeLinecap="round"
               style={{

@@ -1,90 +1,308 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+// [DIUBAH] Revamp modern, clean & fresh Find Food tanpa AI slop.
+// Menggunakan Plus Jakarta Sans, visual kategorisasi pangan representatif,
+// quick-suggestion chips, serta interactive filter pills.
+
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Search, ChevronRight, Loader2, UtensilsCrossed } from "lucide-react";
-import { searchFoodsPublic, getCategoriesPublic } from "@/internal/services/food.service";
+import {
+  Apple,
+  ArrowRight,
+  Bean,
+  Candy,
+  ChevronDown,
+  Cookie,
+  Croissant,
+  Droplet,
+  Fish,
+  Flame,
+  Loader2,
+  Package,
+  Salad,
+  Search,
+  Soup,
+  Utensils,
+  UtensilsCrossed,
+  Wheat,
+  X,
+} from "lucide-react";
+import {
+  searchFoodsPublic,
+  getCategoriesPublic,
+  getFoodSearchSuggestions,
+} from "@/internal/services/food.service";
+import { getImageUrl } from "@/internal/lib/image";
 import { useDebounce } from "@/internal/hooks/use-debounce";
 import type { FoodSearchResult } from "@/internal/types/food.types";
 import { AppHeader } from "@/internal/components/layout/AppHeader";
-import { CONTAINER_CLASS } from "@/internal/lib/layout";
-import { cn } from "@/internal/lib/cn";
 import {
   useCollab,
-  viewerLockProps,
   viewerLockLinkProps,
-  VIEWER_LOCK_CLASS,
+  viewerLockProps,
   VIEWER_LOCK_HINT,
   useCollabStore,
   withCollabParams,
 } from "@/internal/domain/collab";
+import {
+  isUtensilCategory,
+  UTENSIL_SECTION_TITLE,
+} from "@/internal/components/landing/landingData";
+import styles from "./FindFoodContent.module.css";
+
+const MIN_SEARCH_LENGTH = 2;
+
+const FALLBACK_SEARCH_SUGGESTIONS = [
+  "Nasi",
+  "Buncis Tumis",
+  "Ayam Goreng",
+  "Tempe Goreng",
+  "Telur Dadar",
+  "Sayur Sop",
+  "Pisang Ambon",
+];
+
+type PublicCategory = {
+  id: string;
+  code: string;
+  name: string;
+  icon?: string | null;
+};
+
+type CategoryVisualMeta = {
+  icon: React.ComponentType<{ size?: number; className?: string; "aria-hidden"?: boolean }>;
+  accentClass: string;
+  examples: string;
+};
+
+// Contoh per kategori mengikuti atlas cetak. Nama kategori sendiri diambil dari
+// backend; di sini hanya ikon, warna aksen, dan contoh isi agar tidak salah kelompok
+// (sebelumnya AK/MDL/KK berisi contoh kategori lain).
+const CATEGORY_META: Record<string, CategoryVisualMeta> = {
+  MP: {
+    icon: Wheat,
+    accentClass: styles.accentAmber,
+    examples: "Nasi, jagung, mie, umbi-umbian",
+  },
+  LH: {
+    icon: Fish,
+    accentClass: styles.accentCoral,
+    examples: "Ayam, daging sapi, ikan, telur",
+  },
+  LN: {
+    icon: Bean,
+    accentClass: styles.accentSage,
+    examples: "Tempe, tahu, kacang-kacangan",
+  },
+  AS: {
+    icon: Salad,
+    accentClass: styles.accentEmerald,
+    examples: "Sayur bening, sayur tumis, lalapan",
+  },
+  AB: {
+    icon: Apple,
+    accentClass: styles.accentOrange,
+    examples: "Pisang, pepaya, jeruk, mangga",
+  },
+  AP: {
+    icon: Croissant,
+    accentClass: styles.accentSand,
+    examples: "Roti, martabak, risoles, pempek",
+  },
+  AMK: {
+    icon: Package,
+    accentClass: styles.accentSky,
+    examples: "Susu cair, teh kemasan, jus kemasan, minuman berkarbonasi",
+  },
+  KK: {
+    icon: Cookie,
+    accentClass: styles.accentGold,
+    examples: "Keripik, kerupuk, rempeyek",
+  },
+  ABK: {
+    icon: Flame,
+    accentClass: styles.accentRust,
+    examples: "Sambal, kecap, saus, cuko",
+  },
+  AK: {
+    icon: Soup,
+    accentClass: styles.accentRose,
+    examples: "Mie bakso, soto ayam, rawon, burger, kentang goreng",
+  },
+  MDL: {
+    icon: Droplet,
+    accentClass: styles.accentTerracotta,
+    examples: "Minyak goreng, mentega, margarin, santan",
+  },
+  GK: {
+    icon: Candy,
+    accentClass: styles.accentViolet,
+    examples: "Gula, susu kental manis, cokelat, es krim",
+  },
+  AH: {
+    icon: Utensils,
+    accentClass: styles.accentSlate,
+    examples: "Piring, mangkuk, gelas, sendok, centong",
+  },
+};
+
+const DEFAULT_CATEGORY_META: CategoryVisualMeta = {
+  icon: UtensilsCrossed,
+  accentClass: styles.accentDefault,
+  examples: "Daftar referensi porsi pangan",
+};
+
+type PhotoFilter = "all" | "series" | "range" | "guide";
+type FoodTypeFilter = "" | "food" | "drink";
 
 function FindFoodBody() {
   const searchParams = useSearchParams();
   const { send, isConnected, isViewer } = useCollab();
-  const followingUserId = useCollabStore((s) => s.followingUserId);
-  const remoteSearch = useCollabStore((s) => s.remoteSearch);
+  const followingUserId = useCollabStore((state) => state.followingUserId);
+  const remoteSearch = useCollabStore((state) => state.remoteSearch);
+
   const queryFromUrl = searchParams.get("q") ?? "";
-  const [searchTerm, setSearchTerm] = useState(queryFromUrl);
-  const [prevQuery, setPrevQuery] = useState(queryFromUrl);
-  if (queryFromUrl !== prevQuery) {
-    setPrevQuery(queryFromUrl);
-    setSearchTerm(queryFromUrl);
-  }
-  const debouncedSearch = useDebounce(searchTerm, 300);
-  const canSearch = debouncedSearch.trim().length >= 2;
   const roomParam = searchParams.get("room");
   const inviteParam = searchParams.get("invite");
   const isFollowing = Boolean(followingUserId);
 
-  const { data: categories = [] } = useQuery({
-    queryKey: ["public-categories"],
-    queryFn: getCategoriesPublic,
-  });
+  const remoteQuery =
+    isFollowing &&
+    remoteSearch?.query &&
+    remoteSearch.userId === followingUserId
+      ? remoteSearch.query
+      : null;
 
-  const { data: searchResults = [], isLoading: isSearching } = useQuery({
-    queryKey: ["public-search", debouncedSearch],
-    queryFn: () => searchFoodsPublic(debouncedSearch.trim()),
-    enabled: canSearch,
-  });
+  const sourceQuery = remoteQuery ?? queryFromUrl;
+  const [searchTerm, setSearchTerm] = useState(sourceQuery);
+  const [previousSourceQuery, setPreviousSourceQuery] =
+    useState(sourceQuery);
 
-  // Saat follow: mirror query leader ke search bar (awareness instan, ala Figma).
-  //
-  // Disesuaikan saat render (pola yang sama dengan blok ?q= di atas), bukan di
-  // dalam useEffect: dengan effect, search bar sempat merender nilai lama satu
-  // frame sebelum dikoreksi — terlihat sebagai kedipan saat mengikuti leader.
-  // Blok ini sengaja setelah blok ?q= supaya query leader menang selama follow.
-  const [prevRemoteSearch, setPrevRemoteSearch] = useState(remoteSearch);
-  if (remoteSearch !== prevRemoteSearch) {
-    setPrevRemoteSearch(remoteSearch);
-    if (isFollowing && remoteSearch?.query && remoteSearch.userId === followingUserId) {
-      setSearchTerm(remoteSearch.query);
-    }
+  // [DIUBAH] URL browser dan leader kolaborasi boleh menjadi sumber query.
+  if (sourceQuery !== previousSourceQuery) {
+    setPreviousSourceQuery(sourceQuery);
+    setSearchTerm(sourceQuery);
   }
 
-  // Leader menulis ?q= ke URL + push viewport agar follower ikut (replaceState
-  // tidak memicu useSearchParams Next.js, jadi broadcast eksplisit wajib).
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedPhotoType, setSelectedPhotoType] =
+    useState<PhotoFilter>("all");
+  const [selectedFoodType, setSelectedFoodType] =
+    useState<FoodTypeFilter>("");
+
+  const controlsLocked = isViewer || isFollowing;
+  const debouncedSearch = useDebounce(searchTerm, 300);
+  const normalizedQuery = debouncedSearch.trim();
+  const canSearch = normalizedQuery.length >= MIN_SEARCH_LENGTH;
+
+  const {
+    data: categories = [],
+    isLoading: isCategoriesLoading,
+    isError: isCategoriesError,
+  } = useQuery<PublicCategory[]>({
+    queryKey: ["public-categories"],
+    queryFn: getCategoriesPublic,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Alat makan (AH) bukan kelompok pangan: grid utama hanya berisi 12 kategori
+  // makanan, sedangkan AH dirender di bawahnya dengan judul tersendiri.
+  const foodCategories = categories.filter(
+    (category) => !isUtensilCategory(category.code)
+  );
+  const utensilCategories = categories.filter((category) =>
+    isUtensilCategory(category.code)
+  );
+
+  const { data: dynamicSuggestions = [] } = useQuery<string[]>({
+    queryKey: ["public-food-suggestions"],
+    queryFn: getFoodSearchSuggestions,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const suggestionsList = useMemo(() => {
+    return dynamicSuggestions.length > 0
+      ? dynamicSuggestions
+      : FALLBACK_SEARCH_SUGGESTIONS;
+  }, [dynamicSuggestions]);
+
+  const {
+    data: searchResults = [],
+    isFetching: isSearching,
+    isError: isSearchError,
+  } = useQuery<FoodSearchResult[]>({
+    queryKey: ["public-search", normalizedQuery, selectedFoodType],
+    queryFn: () =>
+      searchFoodsPublic(normalizedQuery, selectedFoodType, 100),
+    enabled: canSearch,
+    staleTime: 30 * 1000,
+  });
+
+  const filteredResults = useMemo(() => {
+    return searchResults.filter((food) => {
+      const categoryMatches =
+        selectedCategory === "all" ||
+        food.category?.code === selectedCategory;
+
+      const photoTypeMatches =
+        selectedPhotoType === "all" ||
+        food.photo_type === selectedPhotoType;
+
+      return categoryMatches && photoTypeMatches;
+    });
+  }, [searchResults, selectedCategory, selectedPhotoType]);
+
+  const hasActiveFilters =
+    selectedCategory !== "all" ||
+    selectedPhotoType !== "all" ||
+    selectedFoodType !== "";
+
+  const resetFilters = () => {
+    setSelectedCategory("all");
+    setSelectedPhotoType("all");
+    setSelectedFoodType("");
+  };
+
+  const clearSearch = () => {
+    setSearchTerm("");
+    resetFilters();
+  };
+
+  // q tetap dapat dibagikan dan dipertahankan saat refresh/navigasi.
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (isViewer || isFollowing) return;
+    if (typeof window === "undefined" || isViewer || isFollowing) return;
+
     const url = new URL(window.location.href);
-    const q = debouncedSearch.trim();
-    const current = url.searchParams.get("q") ?? "";
+    const currentQuery = url.searchParams.get("q") ?? "";
     let changed = false;
-    if (q.length >= 2) {
-      if (current !== q) {
-        url.searchParams.set("q", q);
-        changed = true;
-      }
-    } else if (url.searchParams.has("q")) {
+
+    if (
+      normalizedQuery.length >= MIN_SEARCH_LENGTH &&
+      currentQuery !== normalizedQuery
+    ) {
+      url.searchParams.set("q", normalizedQuery);
+      changed = true;
+    }
+
+    if (
+      normalizedQuery.length < MIN_SEARCH_LENGTH &&
+      url.searchParams.has("q")
+    ) {
       url.searchParams.delete("q");
       changed = true;
     }
+
     if (!changed) return;
-    const qs = url.searchParams.toString();
-    window.history.replaceState(null, "", `${url.pathname}${qs ? `?${qs}` : ""}`);
+
+    const queryString = url.searchParams.toString();
+    window.history.replaceState(
+      null,
+      "",
+      `${url.pathname}${queryString ? `?${queryString}` : ""}`
+    );
+
     if (isConnected) {
       send("viewport_update", {
         page: window.location.pathname,
@@ -93,196 +311,556 @@ function FindFoodBody() {
         scroll_y: window.scrollY,
       });
     }
-  }, [debouncedSearch, isViewer, isFollowing, isConnected, send]);
+  }, [normalizedQuery, isViewer, isFollowing, isConnected, send]);
 
   useEffect(() => {
-    // Viewer / follower tidak menyiarkan pencarian — layarnya mengikuti leader
     if (!isConnected || !canSearch || isViewer || isFollowing) return;
-    send("food_search", { query: debouncedSearch.trim(), filters: {} });
-  }, [debouncedSearch, canSearch, isConnected, isViewer, isFollowing, send]);
 
-  return (
-    <>
-      {/* ── Hero banner ── */}
-      <div className="bg-primary text-white pt-10 pb-16 px-4 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-[0.07] pointer-events-none bg-[radial-gradient(rgba(255,255,255,0.8)_1.5px,transparent_1.5px)] bg-[length:24px_24px]" />
+    send("food_search", {
+      query: normalizedQuery,
+      filters: {},
+    });
+  }, [
+    normalizedQuery,
+    canSearch,
+    isConnected,
+    isViewer,
+    isFollowing,
+    send,
+  ]);
 
-        <div className={cn(CONTAINER_CLASS, "relative z-[1] text-center")}>
-          <h1 className="text-[clamp(1.875rem,5vw,2.75rem)] font-bold font-sans text-white mb-3 mt-0 tracking-[-0.025em]">
-            Find Your Food
-          </h1>
-          <p className="text-white/85 text-base mx-auto mb-8 max-w-[480px] leading-relaxed">
-            Temukan estimasi ukuran porsi dan kandungan gizi lengkap dari makanan Indonesia.
-          </p>
+  // Satu renderer kartu dipakai untuk grid pangan dan bagian Alat Makan agar
+  // perilaku kolaborasi (kunci viewer, parameter room/invite) tetap identik.
+  const renderCategoryCard = (category: PublicCategory) => {
+    const meta = CATEGORY_META[category.code] ?? DEFAULT_CATEGORY_META;
+    const IconComp = meta.icon;
 
-          <div className="relative max-w-[600px] mx-auto">
-            <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none flex items-center">
-              <Search size={18} className="text-text-muted" />
-            </div>
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder={
-                isViewer || isFollowing
-                  ? isFollowing
-                    ? "Mengikuti pencarian rekan…"
-                    : "Pencarian dikunci — mode Can view"
-                  : "Cari makanan (nama / kode, misal: Nasi, MP-01…)"
-              }
-              {...viewerLockProps(isViewer || isFollowing)}
-              className={cn(
-                "shadow-xl-focus-ring block w-full pl-12 pr-12 py-4 rounded-xl border-none bg-surface text-text-primary text-base outline-none shadow-xl transition-base font-sans box-border",
-                (isViewer || isFollowing) && "cursor-not-allowed opacity-60"
-              )}
-            />
-            {isSearching && (
-              <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center">
-                <Loader2 size={18} className="animate-spin text-primary" />
-              </div>
-            )}
+    return (
+      <Link
+        key={category.id}
+        href={withCollabParams(`/find-food/category/${category.code}`, {
+          room: roomParam,
+          invite: inviteParam,
+        })}
+        {...viewerLockLinkProps(isViewer)}
+        className={`${styles.categoryCard} ${meta.accentClass} ${
+          isViewer ? styles.lockedLink : ""
+        }`}
+      >
+        <div className={styles.categoryCardHeader}>
+          <div className={styles.categoryIconWrap}>
+            <IconComp size={20} aria-hidden className={styles.categoryIcon} />
           </div>
         </div>
-      </div>
 
-      <div className={cn(CONTAINER_CLASS, "-mt-8 relative z-10 pb-16 flex-1")}>
-        {isViewer && (
-          <div className="card mb-4 border-warning-border bg-warning-light p-4 text-sm text-warning">
-            {VIEWER_LOCK_HINT}
+        <div className={styles.categoryCardBody}>
+          <h3 className={styles.categoryName}>{category.name}</h3>
+          <p className={styles.categoryExamples}>{meta.examples}</p>
+        </div>
+
+        <div className={styles.categoryCardFooter}>
+          <span className={styles.categoryActionText}>Lihat porsi</span>
+          <ArrowRight size={15} aria-hidden className={styles.categoryArrow} />
+        </div>
+      </Link>
+    );
+  };
+
+  return (
+    <main className={styles.catalogPage}>
+      {/* ── Hero Search Section ── */}
+      <section className={styles.heroSection} aria-labelledby="find-food-title">
+        <div className={styles.heroInner}>
+          <h1 id="find-food-title" className={styles.heroTitle}>
+            Temukan Referensi Porsi Makanan
+          </h1>
+
+          <p className={styles.heroDescription}>
+            Cari makanan berdasarkan nama atau kode untuk melihat referensi
+            visual porsi dan informasi gizinya.
+          </p>
+
+          <div className={styles.searchPanel}>
+            <Search
+              size={20}
+              aria-hidden
+              className={styles.searchIcon}
+            />
+
+            <input
+              type="search"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              placeholder={
+                controlsLocked
+                  ? isFollowing
+                    ? "Mengikuti pencarian rekan…"
+                    : "Pencarian dikunci (mode Can view)"
+                  : "Cari nama atau kode makanan, misal: Nasi Goreng, MP-01..."
+              }
+              {...viewerLockProps(controlsLocked)}
+              className={styles.searchInput}
+              aria-label="Cari makanan"
+            />
+
+            {isSearching ? (
+              <Loader2
+                size={18}
+                className={styles.searchLoader}
+                aria-label="Memuat hasil"
+              />
+            ) : normalizedQuery.length > 0 ? (
+              <button
+                type="button"
+                className={styles.clearSearchButton}
+                onClick={clearSearch}
+                disabled={controlsLocked}
+                aria-label="Hapus pencarian"
+              >
+                <X size={16} aria-hidden />
+              </button>
+            ) : null}
           </div>
-        )}
 
-        {debouncedSearch.trim().length > 0 && debouncedSearch.trim().length < 2 && (
-          <div className="card p-6 text-center text-text-muted text-sm">
-            Ketik minimal 2 karakter untuk mencari…
-          </div>
-        )}
-
-        {debouncedSearch.trim().length === 0 && (
-          <div className="card animate-fade-in p-6">
-            <h2 className="text-lg font-semibold text-text-primary mb-5 mt-0 flex items-center gap-2">
-              <UtensilsCrossed size={20} className="text-primary" />
-              Kategori Makanan
-            </h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-              {categories.map((cat: { id: string; code: string; name: string; icon?: string }) => (
-                <Link
-                  key={cat.id}
-                  href={withCollabParams(`/find-food/category/${cat.code}`, {
-                    room: roomParam,
-                    invite: inviteParam,
-                  })}
-                  {...viewerLockLinkProps(isViewer)}
-                  className={cn(
-                    "flex flex-col items-center gap-2 p-4 rounded-xl border-[1.5px] border-border no-underline text-center transition-base bg-surface hover:border-primary-border hover:bg-primary-light hover:-translate-y-0.5 hover:shadow-sm",
-                    isViewer && VIEWER_LOCK_CLASS
-                  )}
+          {/* Quick suggestions chips */}
+          <div className={styles.suggestionsRow}>
+            <span className={styles.suggestionsLabel}>Sering dicari:</span>
+            <div className={styles.suggestionsList}>
+              {suggestionsList.slice(0, 8).map((keyword) => (
+                <button
+                  key={keyword}
+                  type="button"
+                  disabled={controlsLocked}
+                  onClick={() => {
+                    if (!controlsLocked) {
+                      setSearchTerm(keyword);
+                    }
+                  }}
+                  className={styles.suggestionChip}
                 >
-                  <span className="text-[2rem] leading-none">
-                    {cat.icon ? (
-                      <span>{cat.icon}</span>
-                    ) : (
-                      <UtensilsCrossed size={30} className="text-primary" />
-                    )}
-                  </span>
-                  <span className="text-sm font-medium text-text-primary">{cat.name}</span>
-                </Link>
+                  {keyword}
+                </button>
               ))}
             </div>
           </div>
-        )}
+        </div>
+      </section>
 
-        {canSearch && (
-          <div className="card animate-fade-in p-6">
-            <div className="flex items-center justify-between mb-5 flex-wrap gap-2">
-              <h2 className="text-lg font-semibold text-text-primary m-0">
-                Hasil: &ldquo;{debouncedSearch}&rdquo;
-              </h2>
-              <span className="badge badge-default">{searchResults.length} hasil</span>
-            </div>
+      {/* ── Main Content Section ── */}
+      <section className={styles.contentSection} aria-live="polite">
+        <div className={styles.contentInner}>
+          {isViewer ? (
+            <p className={styles.viewerNotice}>{VIEWER_LOCK_HINT}</p>
+          ) : null}
 
-            {searchResults.length === 0 && !isSearching && (
-              <div className="text-center py-12 px-4">
-                <div className="flex justify-center mb-4">
-                  <Search size={48} className="text-text-muted" />
-                </div>
-                <h3 className="text-base font-semibold text-text-primary mb-2 mt-0">
-                  Makanan tidak ditemukan
-                </h3>
-                <p className="text-sm text-text-muted m-0">Coba gunakan kata kunci lain.</p>
+          {normalizedQuery.length > 0 && !canSearch ? (
+            <section className={styles.noticeCard}>
+              <Search size={20} aria-hidden />
+              <div>
+                <h2>Masukkan kata kunci yang lebih lengkap</h2>
+                <p>
+                  Ketik minimal {MIN_SEARCH_LENGTH} karakter untuk mencari
+                  makanan.
+                </p>
               </div>
-            )}
+            </section>
+          ) : null}
 
-            {searchResults.length > 0 && (
-              <div className="grid md:grid-cols-2 gap-3">
-                {searchResults.map((food: FoodSearchResult) => (
-                  <Link
-                    key={food.id}
-                    href={withCollabParams(`/find-food/${food.id}`, {
-                      room: roomParam,
-                      invite: inviteParam,
-                    })}
-                    {...viewerLockLinkProps(isViewer)}
-                    onClick={(e) => {
-                      if (isViewer) {
-                        e.preventDefault();
-                        return;
-                      }
-                      if (isConnected && !isFollowing) {
-                        send("food_select", {
-                          food_id: food.id,
-                          food_name: food.name,
-                        });
-                      }
-                    }}
-                    className={cn(
-                      "flex items-center gap-4 p-4 rounded-xl border-[1.5px] border-border no-underline bg-surface transition-base hover:border-primary-border hover:shadow-md hover:-translate-y-px",
-                      isViewer && VIEWER_LOCK_CLASS
-                    )}
-                  >
-                    <div className="w-12 h-12 rounded-lg bg-primary-light flex items-center justify-center shrink-0">
-                      {food.category?.icon ? (
-                        <span className="text-xl">{food.category.icon}</span>
-                      ) : (
-                        <UtensilsCrossed size={20} className="text-primary" />
-                      )}
-                    </div>
+          {/* ── Katalog Kategori (Saat Tidak Ada Query) ── */}
+          {normalizedQuery.length === 0 ? (
+            <section
+              className={styles.categoriesSection}
+              aria-labelledby="food-categories-title"
+            >
+              <div className={styles.sectionHeading}>
+                <div>
+                  <p className={styles.sectionEyebrow}>Jelajahi Katalog</p>
+                  <h2 id="food-categories-title">Kategori Makanan</h2>
+                </div>
 
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-sm font-semibold text-text-primary mb-1 mt-0 overflow-hidden text-ellipsis whitespace-nowrap">
-                        {food.name}
+                <p className={styles.sectionSubtext}>
+                  Pilih kategori untuk melihat daftar makanan dan referensi
+                  porsi terstandarisasi.
+                </p>
+              </div>
+
+              {isCategoriesLoading ? (
+                <div
+                  className={styles.categoryGrid}
+                  aria-label="Memuat kategori"
+                >
+                  {Array.from({ length: 8 }, (_, index) => (
+                    <span key={index} className={styles.categorySkeleton} />
+                  ))}
+                </div>
+              ) : isCategoriesError ? (
+                <section className={styles.noticeCard}>
+                  <UtensilsCrossed size={22} aria-hidden />
+                  <div>
+                    <h2>Kategori belum dapat dimuat</h2>
+                    <p>
+                      Periksa koneksi backend lalu coba muat ulang halaman ini.
+                    </p>
+                  </div>
+                </section>
+              ) : (
+                <>
+                  <div className={styles.categoryGrid}>
+                    {foodCategories.map(renderCategoryCard)}
+                  </div>
+
+                  {/* Bagian terpisah untuk AH; hanya muncul bila backend mengirimnya
+                      agar tidak ada judul tanpa kartu. */}
+                  {utensilCategories.length > 0 ? (
+                    <div className={styles.utensilBlock}>
+                      <h3 className={styles.utensilTitle}>
+                        {UTENSIL_SECTION_TITLE}
                       </h3>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-mono font-semibold bg-surface-alt text-text-muted py-[1px] px-2 rounded-sm border border-border">
-                          {food.code}
-                        </span>
-                        {food.category?.name && (
-                          <span className="badge badge-default">{food.category.name}</span>
-                        )}
-                        {food.photo_type && (
-                          <span className="text-xs text-primary">
-                            · {food.photo_type === "series" ? "Foto Series" : "Foto Range"}
-                          </span>
-                        )}
+                      <div className={styles.categoryGrid}>
+                        {utensilCategories.map(renderCategoryCard)}
                       </div>
                     </div>
+                  ) : null}
+                </>
+              )}
+            </section>
+          ) : null}
 
-                    <ChevronRight size={18} className="text-text-muted shrink-0" />
-                  </Link>
-                ))}
+          {/* ── Hasil Pencarian ── */}
+          {canSearch ? (
+            <section
+              className={styles.resultsSection}
+              aria-labelledby="search-results-title"
+            >
+              <div className={styles.resultsTopbar}>
+                <div>
+                  <p className={styles.sectionEyebrow}>Hasil pencarian</p>
+                  <h2 id="search-results-title">
+                    {isSearching
+                      ? "Mencari makanan…"
+                      : `Hasil untuk “${normalizedQuery}”`}
+                  </h2>
+                </div>
+
+                {!isSearching ? (
+                  <span className={styles.resultsCount}>
+                    {filteredResults.length} hasil
+                  </span>
+                ) : null}
               </div>
-            )}
-          </div>
-        )}
-      </div>
-    </>
+
+              {/* ── Interactive Filter Bar ── */}
+              <div className={styles.filterBar}>
+                {/* Tipe Pangan Segment */}
+                <div className={styles.filterGroup}>
+                  <span className={styles.filterLabel}>Jenis:</span>
+                  <div className={styles.pillGroup}>
+                    <button
+                      type="button"
+                      disabled={controlsLocked}
+                      onClick={() => setSelectedFoodType("")}
+                      className={`${styles.filterPill} ${
+                        selectedFoodType === "" ? styles.filterPillActive : ""
+                      }`}
+                    >
+                      Semua
+                    </button>
+                    <button
+                      type="button"
+                      disabled={controlsLocked}
+                      onClick={() => setSelectedFoodType("food")}
+                      className={`${styles.filterPill} ${
+                        selectedFoodType === "food" ? styles.filterPillActive : ""
+                      }`}
+                    >
+                      Makanan
+                    </button>
+                    <button
+                      type="button"
+                      disabled={controlsLocked}
+                      onClick={() => setSelectedFoodType("drink")}
+                      className={`${styles.filterPill} ${
+                        selectedFoodType === "drink" ? styles.filterPillActive : ""
+                      }`}
+                    >
+                      Minuman
+                    </button>
+                  </div>
+                </div>
+
+                <div className={styles.filterDivider} />
+
+                {/* Referensi Visual Segment */}
+                <div className={styles.filterGroup}>
+                  <span className={styles.filterLabel}>Format Porsi:</span>
+                  <div className={styles.pillGroup}>
+                    <button
+                      type="button"
+                      disabled={controlsLocked}
+                      onClick={() => setSelectedPhotoType("all")}
+                      className={`${styles.filterPill} ${
+                        selectedPhotoType === "all" ? styles.filterPillActive : ""
+                      }`}
+                    >
+                      Semua
+                    </button>
+                    <button
+                      type="button"
+                      disabled={controlsLocked}
+                      onClick={() => setSelectedPhotoType("series")}
+                      className={`${styles.filterPill} ${
+                        selectedPhotoType === "series" ? styles.filterPillActive : ""
+                      }`}
+                    >
+                      Series (A-D)
+                    </button>
+                    <button
+                      type="button"
+                      disabled={controlsLocked}
+                      onClick={() => setSelectedPhotoType("range")}
+                      className={`${styles.filterPill} ${
+                        selectedPhotoType === "range" ? styles.filterPillActive : ""
+                      }`}
+                    >
+                      Rentang
+                    </button>
+                    <button
+                      type="button"
+                      disabled={controlsLocked}
+                      onClick={() => setSelectedPhotoType("guide")}
+                      className={`${styles.filterPill} ${
+                        selectedPhotoType === "guide" ? styles.filterPillActive : ""
+                      }`}
+                    >
+                      Panduan
+                    </button>
+                  </div>
+                </div>
+
+                <div className={styles.filterDivider} />
+
+                {/* Kategori Dropdown */}
+                <div className={styles.categorySelectWrap}>
+                  <select
+                    value={selectedCategory}
+                    onChange={(event) =>
+                      setSelectedCategory(event.target.value)
+                    }
+                    disabled={controlsLocked}
+                    className={styles.categorySelect}
+                    aria-label="Filter kategori"
+                  >
+                    <option value="all">Semua Kategori</option>
+                    {categories.map((category) => (
+                      <option key={category.id} value={category.code}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    size={14}
+                    aria-hidden
+                    className={styles.selectArrow}
+                  />
+                </div>
+
+                {hasActiveFilters ? (
+                  <button
+                    type="button"
+                    className={styles.resetFiltersButton}
+                    onClick={resetFilters}
+                    disabled={controlsLocked}
+                  >
+                    Reset Filter
+                  </button>
+                ) : null}
+              </div>
+
+              {isSearchError ? (
+                <section className={styles.noticeCard}>
+                  <Search size={22} aria-hidden />
+                  <div>
+                    <h2>Hasil pencarian belum dapat dimuat</h2>
+                    <p>
+                      Pastikan backend Atlas Makananku aktif, lalu coba ulangi
+                      pencarian.
+                    </p>
+                  </div>
+                </section>
+              ) : null}
+
+              {!isSearchError &&
+              !isSearching &&
+              filteredResults.length === 0 ? (
+                <section className={styles.emptyState}>
+                  <div className={styles.emptyIcon}>
+                    <Search size={24} aria-hidden />
+                  </div>
+
+                  <h3>
+                    {searchResults.length === 0
+                      ? "Makanan tidak ditemukan"
+                      : "Tidak ada hasil yang sesuai dengan filter"}
+                  </h3>
+
+                  <p>
+                    {searchResults.length === 0
+                      ? "Coba gunakan kata kunci umum (misal: 'nasi', 'buncis', 'ayam'), nama lokal, atau kode kategori."
+                      : "Ubah atau reset filter untuk menampilkan kembali semua hasil pencarian."}
+                  </p>
+
+                  {searchResults.length === 0 ? (
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-xs text-text-muted">
+                      <span>Rekomendasi kata kunci:</span>
+                      {suggestionsList.slice(0, 7).map((suggestion) => (
+                        <button
+                          key={suggestion}
+                          type="button"
+                          onClick={() => setSearchTerm(suggestion)}
+                          className="rounded-md border border-border bg-surface px-2.5 py-1 font-medium text-primary hover:border-primary cursor-pointer transition-colors"
+                        >
+                          {suggestion}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  {hasActiveFilters ? (
+                    <button
+                      type="button"
+                      className={styles.emptyAction}
+                      onClick={resetFilters}
+                      disabled={controlsLocked}
+                    >
+                      Reset Filter
+                    </button>
+                  ) : null}
+                </section>
+              ) : null}
+
+              {!isSearchError &&
+              (isSearching || filteredResults.length > 0) ? (
+                <div className={styles.foodGrid}>
+                  {isSearching && searchResults.length === 0
+                    ? Array.from({ length: 8 }, (_, index) => (
+                        <span key={index} className={styles.foodSkeleton} />
+                      ))
+                    : filteredResults.map((food) => {
+                        const foodHref = withCollabParams(
+                          `/find-food/${food.id}`,
+                          {
+                            room: roomParam,
+                            invite: inviteParam,
+                          },
+                          {
+                            q: normalizedQuery,
+                          }
+                        );
+
+                        return (
+                          <Link
+                            key={food.id}
+                            href={foodHref}
+                            {...viewerLockLinkProps(isViewer)}
+                            onClick={(event) => {
+                              if (isViewer) {
+                                event.preventDefault();
+                                return;
+                              }
+
+                              if (isConnected && !isFollowing) {
+                                send("food_select", {
+                                  food_id: food.id,
+                                  food_name: food.name,
+                                });
+                              }
+                            }}
+                            className={`${styles.foodCard} ${
+                              isViewer ? styles.lockedLink : ""
+                            }`}
+                          >
+                            <div className={styles.foodVisual} aria-hidden>
+                              {food.image_url || food.thumbnail_url ? (
+                                <img
+                                  src={getImageUrl(
+                                    food.image_url || food.thumbnail_url
+                                  )}
+                                  alt={food.name}
+                                  className={styles.foodRealImg}
+                                  loading="lazy"
+                                />
+                              ) : (
+                                <div className={styles.foodPlaceholder}>
+                                  <UtensilsCrossed size={28} />
+                                  <span>{food.code}</span>
+                                </div>
+                              )}
+
+                              <span
+                                className={`${styles.photoBadge} ${
+                                  food.photo_type === "series"
+                                    ? styles.seriesBadge
+                                    : food.photo_type === "range"
+                                      ? styles.rangeBadge
+                                      : styles.guideBadge
+                                }`}
+                              >
+                                {food.photo_type === "series"
+                                  ? "Series"
+                                  : food.photo_type === "range"
+                                    ? "Range"
+                                    : "Guide"}
+                              </span>
+                            </div>
+
+                            <div className={styles.foodInfo}>
+                              <div className={styles.foodMeta}>
+                                <span className={styles.foodCode}>
+                                  {food.code}
+                                </span>
+
+                                <span className={styles.foodCategoryTag}>
+                                  {food.category?.name ?? "Umum"}
+                                </span>
+                              </div>
+
+                              <h3 className={styles.foodTitle}>{food.name}</h3>
+
+                              {food.local_name ? (
+                                <p className={styles.foodLocalName}>
+                                  {food.local_name}
+                                </p>
+                              ) : null}
+
+                              <div className={styles.foodCardFooter}>
+                                <span className={styles.viewDetailText}>
+                                  Lihat porsi
+                                </span>
+                                <ArrowRight
+                                  size={14}
+                                  aria-hidden
+                                  className={styles.foodArrow}
+                                />
+                              </div>
+                            </div>
+                          </Link>
+                        );
+                      })}
+                </div>
+              ) : null}
+            </section>
+          ) : null}
+        </div>
+      </section>
+    </main>
   );
 }
 
 export function FindFoodContent() {
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className={styles.pageShell}>
       <AppHeader />
+
       <Suspense fallback={null}>
         <FindFoodBody />
       </Suspense>

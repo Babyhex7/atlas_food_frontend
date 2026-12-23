@@ -25,6 +25,8 @@ export type RegisterRequest = {
   email: string;
   password: string;
   name: string;
+  gender?: "male" | "female";
+  birth_date?: string;
 };
 
 export type LoginRequest = {
@@ -69,4 +71,16 @@ export type UpdateProfileRequest = {
 export type ChangePasswordRequest = {
   current_password: string;
   new_password: string;
+};
+
+// DTO cocok dengan ResetPasswordRequest di backend (tag json)
+export type ResetPasswordRequest = {
+  email: string;
+  birth_date: string; // format "YYYY-MM-DD"
+  new_password: string;
+};
+
+// Endpoint hanya mengembalikan pesan untuk ditampilkan apa adanya ke pengguna
+export type PasswordResetMessageResponse = {
+  message: string;
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { API_ASSET_ORIGIN } from "@/internal/pkg/api";
 import { areaColor } from "../constants/annotationStatus";
 import { polygonCentroid, toSvgPoints } from "../utils/polygonMath";
@@ -16,6 +16,8 @@ type AnnotatedFoodViewerProps = {
   showLabels?: boolean;
   /** ID area yang sedang disorot/dipilih dari komponen luar (misal chip list) */
   selectedAreaId?: string | null;
+  /** Override warna garis & indikator hover (misal berdasarkan tipe foto: series/guide/range) */
+  highlightColor?: string;
   onAreaSelect?: (area: FoodImage["areas"][number]) => void;
 };
 
@@ -29,17 +31,50 @@ export function AnnotatedFoodViewer({
   visiblePolygons = true,
   showLabels = true,
   selectedAreaId = null,
+  highlightColor,
   onAreaSelect,
 }: AnnotatedFoodViewerProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
+  // Sentuhan (touch) tidak punya hover: tampilkan poligon sesaat setelah ditekan
+  const [pressId, setPressId] = useState<string | null>(null);
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [trackedSelectedId, setTrackedSelectedId] = useState(selectedAreaId);
+  if (trackedSelectedId !== selectedAreaId) {
+    setTrackedSelectedId(selectedAreaId);
+    if (selectedAreaId) setActiveId(selectedAreaId);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (pressTimer.current) clearTimeout(pressTimer.current);
+    };
+  }, []);
+
+  // Ganti foto = bersihkan sisa hover/tekan agar poligon tidak tertinggal menyala
+  const [trackedImageId, setTrackedImageId] = useState(image.id);
+  if (trackedImageId !== image.id) {
+    setTrackedImageId(image.id);
+    setHoverId(null);
+    setPressId(null);
+  }
+
+  function flashPress(areaId: string) {
+    if (pressTimer.current) clearTimeout(pressTimer.current);
+    setPressId(areaId);
+    pressTimer.current = setTimeout(() => setPressId(null), 1500);
+  }
 
   const src = image.image_url.startsWith("http")
     ? image.image_url
     : `${API_ASSET_ORIGIN}${image.image_url}`;
 
   const areas = image.areas ?? [];
-  const highlightedId = hoverId ?? activeId ?? selectedAreaId;
+  // Mode overlay (find-food & recall): hanya hover/tekan yang menyalakan poligon.
+  // Pilihan porsi (selectedAreaId) tetap disinkronkan, tetapi tidak membuat garis menempel.
+  const transientId = visiblePolygons ? (hoverId ?? pressId) : null;
+  const highlightedId = overlay ? transientId : hoverId ?? selectedAreaId ?? activeId;
   const highlighted = areas.find((area) => area.id === highlightedId) ?? null;
 
   function handleSelect(area: FoodImage["areas"][number]) {
@@ -68,13 +103,13 @@ export function AnnotatedFoodViewer({
           )}
 
           {areas.map((area, index) => {
-            const color = areaColor(index);
-            const isHot = area.id === highlightedId;
-
-            // Garis tajam dihilangkan total — murni pendaran kabut blur lembut (full blur glow)
-            const isVisible = overlay ? (visiblePolygons && isHot) : (visiblePolygons || isHot);
-            const strokeOpacity = isVisible ? (isHot ? 0.85 : 0.5) : 0;
-            const strokeWidth = isHot ? 5 : 2;
+            const color = highlightColor ?? areaColor(index);
+            // Mode overlay: menyala saat kursor hover di atas makanan atau saat porsi dipilih dari tombol
+            const isSelected = area.id === selectedAreaId || area.id === activeId;
+            const isHot = overlay ? area.id === transientId : hoverId === area.id || isSelected;
+            const isVisible = overlay ? isHot : (visiblePolygons || isHot);
+            const strokeOpacity = isVisible ? (isHot ? 1 : 0.85) : 0;
+            const strokeWidth = isHot ? 3.5 : 2;
 
             return (
               <polygon
@@ -85,24 +120,33 @@ export function AnnotatedFoodViewer({
                 stroke={color}
                 strokeOpacity={strokeOpacity}
                 strokeWidth={strokeWidth}
+                vectorEffect="non-scaling-stroke"
                 strokeLinejoin="round"
                 strokeLinecap="round"
-                className="cursor-pointer transition-[stroke-width,stroke-opacity,filter] duration-200 ease-out pointer-events-auto"
+                className="cursor-pointer transition-[stroke-width,stroke-opacity] duration-150 ease-out pointer-events-auto"
                 style={{
-                  pointerEvents: visiblePolygons ? "all" : "none",
+                  pointerEvents: "all",
                   filter: isHot
-                    ? `blur(4px) drop-shadow(0 0 8px ${color}) drop-shadow(0 0 18px ${color})`
+                    ? `drop-shadow(0 0 6px ${color})`
                     : isVisible
-                    ? `blur(2px) drop-shadow(0 0 6px ${color}88)`
+                    ? `drop-shadow(0 0 2px ${color}88)`
                     : "none",
                 }}
                 tabIndex={0}
                 role="button"
                 aria-label={area.name}
-                aria-pressed={area.id === activeId}
-                onMouseEnter={() => setHoverId(area.id)}
-                onMouseLeave={() => setHoverId(null)}
-                onFocus={() => setHoverId(area.id)}
+                aria-pressed={isSelected}
+                onPointerEnter={(event) => {
+                  if (event.pointerType !== "touch") setHoverId(area.id);
+                }}
+                onPointerLeave={() => setHoverId(null)}
+                onPointerDown={(event) => {
+                  if (event.pointerType === "touch") flashPress(area.id);
+                }}
+                onFocus={(event) => {
+                  // Fokus dari klik mouse tidak dihitung; hanya navigasi keyboard
+                  if (event.currentTarget.matches(":focus-visible")) setHoverId(area.id);
+                }}
                 onBlur={() => setHoverId(null)}
                 onClick={() => handleSelect(area)}
                 onKeyDown={(event) => {
@@ -126,13 +170,14 @@ export function AnnotatedFoodViewer({
 
               if (!isLabelVisible) return null;
 
-              const color = areaColor(index);
+              const color = highlightColor ?? areaColor(index);
               const labelText =
                 area.weight_gram != null && area.weight_gram > 0
                   ? `${area.name} (${area.weight_gram}g)`
                   : area.name;
-              const pillWidth = Math.max(70, Math.min(150, labelText.length * 7.5 + 24));
-              const pillHeight = 24;
+              const charCount = Math.min(labelText.length, 24);
+              const pillWidth = Math.max(80, Math.min(200, charCount * 8 + 28));
+              const pillHeight = 26;
 
               return (
                 <g key={`label-${area.id}`} className="pointer-events-none transition-opacity animate-fade-in">
@@ -142,50 +187,58 @@ export function AnnotatedFoodViewer({
                     width={pillWidth}
                     height={pillHeight}
                     rx={pillHeight / 2}
-                    fill="rgba(0, 0, 0, 0.85)"
+                    fill="rgba(15, 23, 42, 0.9)"
                     stroke={color}
-                    strokeWidth={isHot ? 2 : 1}
+                    strokeWidth={isHot ? 2.5 : 1.5}
+                    vectorEffect="non-scaling-stroke"
                     className="backdrop-blur-sm"
                   />
+                  <circle
+                    cx={centroid[0] - pillWidth / 2 + 12}
+                    cy={centroid[1]}
+                    r={3.5}
+                    fill={color}
+                  />
                   <text
-                    x={centroid[0]}
-                    y={centroid[1] + 1}
+                    x={centroid[0] + 5}
+                    y={centroid[1]}
                     textAnchor="middle"
                     dominantBaseline="central"
                     fill="#ffffff"
-                    fontSize={11}
+                    fontSize={12}
                     fontWeight="600"
-                    className="select-none"
+                    className="select-none font-sans"
                   >
-                    {labelText.length > 18 ? `${labelText.slice(0, 17)}…` : labelText}
+                    {labelText.length > 20 ? `${labelText.slice(0, 19)}…` : labelText}
                   </text>
                 </g>
               );
             })}
         </svg>
 
-        {(() => {
-          if (!overlay || !highlighted) return null;
-          // Hilangkan nama jika generik seperti "Area 1", "Area 2", dsb.
-          const isGenericAreaName = /^area(\s*\d+)?$/i.test(highlighted.name.trim());
-          const hasWeight = highlighted.weight_gram != null && highlighted.weight_gram > 0;
-          const displayName = isGenericAreaName ? null : highlighted.name;
-
-          if (!displayName && !hasWeight) return null;
-
-          return (
-            <div className="absolute left-3 bottom-3 z-10 pointer-events-none animate-fade-in">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/85 text-white text-sm font-semibold shadow-md backdrop-blur-sm border border-white/20">
-                {displayName && <span>{displayName}</span>}
-                {hasWeight && (
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-primary text-white font-medium">
-                    {highlighted.weight_gram} g
-                  </span>
-                )}
-              </span>
-            </div>
-          );
-        })()}
+        {overlay && highlighted && (
+          <div className="absolute left-3 bottom-3 z-10 pointer-events-none transition-all duration-200 animate-fade-in">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 text-white text-xs font-semibold shadow-lg backdrop-blur-md border border-white/20">
+              <span
+                className="w-2.5 h-2.5 rounded-full"
+                style={{
+                  backgroundColor:
+                    highlightColor ??
+                    areaColor(Math.max(0, areas.findIndex((a) => a.id === highlighted.id))),
+                }}
+              />
+              <span>{highlighted.name}</span>
+              {highlighted.weight_gram != null && highlighted.weight_gram > 0 && (
+                <span
+                  className="text-[11px] px-2 py-0.5 rounded-full text-white font-bold"
+                  style={{ backgroundColor: highlightColor ?? "var(--color-primary)" }}
+                >
+                  {highlighted.weight_gram} g
+                </span>
+              )}
+            </span>
+          </div>
+        )}
       </div>
 
       {!overlay && (

@@ -9,6 +9,7 @@ import {
   ImageIcon,
   LayoutDashboard,
   LogOut,
+  Sparkles,
   UtensilsCrossed,
 } from "lucide-react";
 import { useAuth } from "@/internal/domain/auth/hooks/useAuth";
@@ -39,7 +40,9 @@ const NAV_GROUPS: AdminNavGroup[] = [
     label: "Data",
     items: [
       { href: "/admin/foods", label: "Makanan", icon: UtensilsCrossed },
+      { href: "/admin/annotations", label: "Anotasi Foto", icon: ImageIcon },
       { href: "/admin/categories", label: "Kategori", icon: FolderOpen },
+      { href: "/admin/missing-foods", label: "Missing & AI", icon: Sparkles },
     ],
   },
 ];
@@ -60,7 +63,7 @@ export function AdminSidebar() {
           href="/"
           className="text-[15px] font-bold tracking-tight text-text-primary no-underline"
         >
-          Atlas Food
+          Atlas Makananku
         </Link>
         <span className="rounded border border-border bg-surface-alt px-1.5 py-px font-mono text-[9px] font-semibold uppercase tracking-wider text-text-muted">
           Admin

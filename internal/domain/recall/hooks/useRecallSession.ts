@@ -174,6 +174,16 @@ export function useRecallSession(
     });
   }, [update]);
 
+  /** Ubah estimasi berat / kategori item manual (dicocokkan lewat nama). */
+  const updateMissingFood = useCallback((name: string, patch: Partial<MissingFood>) => {
+    update((prev) => ({
+      ...prev,
+      missing_foods: prev.missing_foods.map(m =>
+        m.name === name ? { ...m, ...patch, name: m.name } : m
+      ),
+    }));
+  }, [update]);
+
   const removeMissingFood = useCallback((name: string) => {
     update((prev) => ({
       ...prev,
@@ -279,6 +289,7 @@ export function useRecallSession(
     addFood,
     removeFood,
     addMissingFood,
+    updateMissingFood,
     removeMissingFood,
     // Step 3
     setPortion,

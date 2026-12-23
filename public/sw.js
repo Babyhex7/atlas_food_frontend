@@ -1,4 +1,4 @@
-// Atlas Food Service Worker (Offline-First PWA Engine)
+// Atlas Makananku Service Worker (Offline-First PWA Engine)
 const CACHE_NAME = "atlas-food-v1";
 const STATIC_ASSETS = [
   "/",
@@ -74,7 +74,7 @@ self.addEventListener("fetch", (event) => {
           const cachedResponse = await caches.match(request);
           if (cachedResponse) return cachedResponse;
           const fallback = await caches.match("/");
-          return fallback || new Response("Offline Mode — Atlas Food", { status: 503, headers: { "Content-Type": "text/html" } });
+          return fallback || new Response("Offline Mode: Atlas Makananku", { status: 503, headers: { "Content-Type": "text/html" } });
         })
     );
     return;

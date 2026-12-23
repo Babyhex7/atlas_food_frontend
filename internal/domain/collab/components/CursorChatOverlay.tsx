@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LocalCursorChat } from "../hooks/useCursorChat";
 import type { CursorChatBubble } from "../types/collab";
+import { getScrollContext } from "../lib/scrollContext";
 
 function inViewport(x: number, y: number) {
   if (typeof window === "undefined") return true;
@@ -31,6 +32,19 @@ export function CursorChatOverlay({
   remoteBubbles,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [, setScrollTick] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrollTick((t) => (t + 1) % 10000);
+    };
+
+    window.addEventListener("scroll", handleScroll, { capture: true, passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll, { capture: true } as any);
+    };
+  }, []);
 
   useEffect(() => {
     if (local?.phase === "editing") inputRef.current?.focus();
@@ -38,8 +52,13 @@ export function CursorChatOverlay({
 
   if (!local && remoteBubbles.length === 0) return null;
 
-  const localClientX = local ? local.x - (typeof window !== "undefined" ? window.scrollX : 0) : 0;
-  const localClientY = local ? local.y - (typeof window !== "undefined" ? window.scrollY : 0) : 0;
+  // Baca scroll offset aktif (baik window maupun scrollable main)
+  const scrollCtx = getScrollContext(null, true);
+  const currentScrollX = scrollCtx.scrollLeft;
+  const currentScrollY = scrollCtx.scrollTop;
+
+  const localClientX = local ? local.x - currentScrollX : 0;
+  const localClientY = local ? local.y - currentScrollY : 0;
 
   return (
     // Tidak aria-hidden di container: saat "editing" ada <input> fokusable di

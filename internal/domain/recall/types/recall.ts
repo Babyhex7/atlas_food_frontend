@@ -12,16 +12,36 @@ export type RecallStep =
 
 /** Bahan tambahan / topping (Step 4) */
 export type AdditionalItem = {
+  food_id?: string;     // ID makanan jika dipilih dari DB melalui search
   name: string;
-  amount: string;       // display: "3g", "10ml"
+  amount: string;       // display: "3g", "10ml", "Secukupnya"
   amount_value: number; // numerik
-  unit: string;         // "g" | "ml" | "mg" | "sdm"
+  unit: string;         // "g" | "ml" | "mg" | "sdm" | "sdt" | "buah" | "porsi"
+  source?: "recommendation" | "search" | "custom" | "prompt";
+  /** Label foto porsi atlas (A, B, ...) bila takaran dipilih dari foto, bukan diketik. */
+  portion_label?: string;
 };
 
-/** Makanan yang tidak ditemukan di DB */
+/** Makanan/minuman yang tidak ditemukan di DB (dicatat manual) */
 export type MissingFood = {
   name: string;
   description?: string;
+  /** Jenis kotak pencarian asal: menentukan satuan estimasi (g / ml). */
+  food_type?: "food" | "drink";
+  /** Estimasi berat (g) atau volume (ml) yang dikonsumsi. */
+  estimated_gram?: number;
+  category_id?: string;
+  category_name?: string;
+  /**
+   * Estimasi porsi di Step 3 boleh meminjam foto porsi makanan setara dari
+   * database (mis. "nasi liwet" memakai foto "Nasi"), karena item manual
+   * tidak punya foto sendiri. Disimpan agar peneliti tahu dasar estimasinya.
+   */
+  equivalent_food_id?: string;
+  equivalent_food_name?: string;
+  portion_label?: string;
+  /** Snapshot nutrisi per 100g dari makanan acuan (equivalent_food_id). */
+  equivalent_nutrients?: FoodDetail["nutrients"];
 };
 
 /** Makanan yang ditambahkan user di Step 2 */
@@ -75,4 +95,9 @@ export type RecallSession = {
    * analisis gizi AI ke POST /ai/nutrition-analysis.
    */
   submission_id?: string;
+  /**
+   * Terisi saat recall dibuka dari Riwayat untuk diperbaiki. Kirim di Step 5
+   * menjadi PUT ke submission ini, bukan submission baru.
+   */
+  editing_submission_id?: string;
 };

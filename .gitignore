@@ -18,3 +18,17 @@ tsconfig.tsbuildinfo
 playwright-report/
 
 test-results/
+
+# AI Agent Instructions
+agent.md
+AGENTS.md
+
+# Documents & backups (dokumen skripsi tetap ikut di-commit)
+docs/*.bak
+*.bak
+*.docx
+docs/*.pdf
+*.pdf
+~$*
+!docs/[Ss]kripsi*
+!docs/SKRIPSI*

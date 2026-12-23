@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Copy, Eye, Link2, Pencil, X } from "lucide-react";
+import { Check, Copy, Eye, Link2, Pencil, Users, X } from "lucide-react";
 import { createCollabInvite, type InviteRole } from "../services/inviteService";
+import { useCollab } from "./CollabSession";
+import { useCollabStore } from "../store/collabStore";
 import { cn } from "@/internal/lib/cn";
 
 type Props = {
@@ -20,6 +22,10 @@ type Props = {
 export function ShareModal({ open, roomId, onClose }: Props) {
   const [role, setRole] = useState<InviteRole>("editor");
   const [copied, setCopied] = useState(false);
+  const { updateUserRole } = useCollab();
+  const users = useCollabStore((s) => s.users);
+  const selfUserId = useCollabStore((s) => s.selfUserId);
+  const otherUsers = users.filter((u) => u.userId !== selfUserId);
   // createPortal butuh document, jadi render pertama (server / hidrasi) harus
   // menghasilkan null. Ditentukan saat render — pola yang sama dipakai
   // CollabSession — bukan lewat efek yang memicu render berantai.
@@ -201,6 +207,76 @@ export function ShareModal({ open, roomId, onClose }: Props) {
             )}
             {error ? <p className="mt-1 m-0 text-[10px] text-warning">{error}</p> : null}
           </div>
+
+          {otherUsers.length > 0 ? (
+            <div className="border-t border-border pt-3">
+              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.07em] text-text-muted">
+                <Users className="h-3.5 w-3.5" aria-hidden />
+                Peserta di room ({otherUsers.length})
+              </p>
+              <div className="flex max-h-40 flex-col gap-1.5 overflow-y-auto">
+                {otherUsers.map((u) => {
+                  const isOwnerTarget = u.roomRole === "owner";
+                  const currentRole: InviteRole = u.roomRole === "editor" ? "editor" : "viewer";
+                  return (
+                    <div
+                      key={u.userId}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-alt/60 px-2.5 py-1.5"
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white"
+                          style={{ backgroundColor: u.color }}
+                        >
+                          {(u.displayName || "?").charAt(0).toUpperCase()}
+                        </span>
+                        <span className="truncate text-xs font-medium text-text-primary">
+                          {u.displayName}
+                        </span>
+                      </div>
+                      {updateUserRole && !isOwnerTarget ? (
+                        <div className="inline-flex shrink-0 rounded-md border border-border bg-surface p-0.5">
+                          <button
+                            type="button"
+                            onClick={() => updateUserRole(u.userId, "editor")}
+                            className={cn(
+                              "cursor-pointer rounded px-2 py-0.5 text-[10px] font-semibold border-none transition-fast font-sans",
+                              currentRole === "editor"
+                                ? "bg-primary text-white"
+                                : "bg-transparent text-text-muted hover:text-text-primary"
+                            )}
+                          >
+                            Can edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => updateUserRole(u.userId, "viewer")}
+                            className={cn(
+                              "cursor-pointer rounded px-2 py-0.5 text-[10px] font-semibold border-none transition-fast font-sans",
+                              currentRole === "viewer"
+                                ? "bg-primary text-white"
+                                : "bg-transparent text-text-muted hover:text-text-primary"
+                            )}
+                          >
+                            Can view
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="shrink-0 text-[10px] font-medium text-text-muted capitalize">
+                          {u.roomRole ?? u.role}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              {updateUserRole ? (
+                <p className="mt-1.5 m-0 text-[10px] text-text-muted">
+                  Perubahan izin peserta di atas langsung berlaku otomatis tanpa refresh.
+                </p>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
     </div>,

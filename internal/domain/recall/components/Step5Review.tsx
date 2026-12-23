@@ -1,23 +1,32 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   AlertCircle,
   ClipboardList,
   CupSoda,
+  Droplets,
+  Drumstick,
+  Flame,
   Loader2,
   Pencil,
   Plus,
   Send,
   UtensilsCrossed,
+  Wheat,
 } from "lucide-react";
-import { submitSurvey } from "@/internal/domain/submission/services/submissionService";
+import {
+  submitSurvey,
+  updateMySubmission,
+} from "@/internal/domain/submission/services/submissionService";
 import type { CreateSubmissionRequest } from "@/internal/domain/submission/types/submission";
 import type { RecallSession, RecallFood, AdditionalItem } from "../types/recall";
 import { calcNutrientsForPortion } from "../utils/nutrients";
 import { getApiErrorMessage } from "@/internal/pkg/utils/apiError";
 import { useCollab } from "@/internal/domain/collab";
 import { Button, Card, StepHeader, StepNav, StepShell } from "./ui/Primitives";
+import { cn } from "@/internal/lib/cn";
+import { getImageUrl } from "@/internal/lib/image";
 
 interface Props {
   session: RecallSession;
@@ -88,6 +97,16 @@ function buildSubmitPayload(session: RecallSession): CreateSubmissionRequest {
     };
   });
 
+  // Tambahkan estimasi gizi dari item manual yang memiliki makanan acuan
+  session.missing_foods.forEach((mf) => {
+    if (!mf.equivalent_nutrients || !mf.estimated_gram) return;
+    const n = calcNutrientsForPortion(mf.equivalent_nutrients, mf.estimated_gram);
+    dailyEnergy += n.energy;
+    dailyProtein += n.protein;
+    dailyCarbs += n.carbs;
+    dailyFat += n.fat;
+  });
+
   return {
     survey_id: session.survey_id,
     participant_id: session.participant_id,
@@ -108,8 +127,8 @@ function validateSession(session: RecallSession): string | null {
     return "Survei belum diinisialisasi. Silakan mulai ulang dari halaman join.";
   }
   const filledMeals = session.meals.filter((m) => m.foods.length > 0);
-  if (filledMeals.length === 0) {
-    return "Minimal satu waktu makan harus diisi sebelum mengirim.";
+  if (filledMeals.length === 0 && session.missing_foods.length === 0) {
+    return "Minimal satu waktu makan atau catatan makanan harus diisi sebelum mengirim.";
   }
   const incomplete = filledMeals.some((m) =>
     m.foods.some((f) => !f.portion || f.portion.portion_gram <= 0)
@@ -128,6 +147,7 @@ export function Step5Review({
   onAddMealTime,
   submitRef,
 }: Props) {
+  const isEditing = Boolean(session.editing_submission_id);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { send, isConnected } = useCollab();
@@ -136,12 +156,17 @@ export function Step5Review({
   // waktu makan, jadi identitas baris harus mencakup meal agar key tetap unik.
   const rows = session.meals.flatMap((meal) => meal.foods.map((food) => ({ meal, food })));
 
+  const allFoodNames = useMemo(
+    () => session.meals.flatMap((m) => m.foods.map((f) => f.food.name)),
+    [session.meals]
+  );
+
   const allAdditionals: AdditionalItem[] = rows
     .flatMap(({ food }) => food.additionals ?? [])
     .filter((a) => a.amount_value > 0);
 
   const validationError = validateSession(session);
-  const canSubmit = !validationError && rows.length > 0;
+  const canSubmit = !validationError && (rows.length > 0 || session.missing_foods.length > 0);
 
   const totals = session.meals.reduce(
     (acc, meal) => {
@@ -157,6 +182,15 @@ export function Step5Review({
     { energy: 0, protein: 0, carbs: 0, fat: 0 }
   );
 
+  session.missing_foods.forEach((mf) => {
+    if (!mf.equivalent_nutrients || !mf.estimated_gram) return;
+    const n = calcNutrientsForPortion(mf.equivalent_nutrients, mf.estimated_gram);
+    totals.energy += n.energy;
+    totals.protein += n.protein;
+    totals.carbs += n.carbs;
+    totals.fat += n.fat;
+  });
+
   const handleSubmit = useCallback(async () => {
     const err = validateSession(session);
     if (err) {
@@ -167,7 +201,11 @@ export function Step5Review({
     setSubmitting(true);
     setError(null);
     try {
-      const result = await submitSurvey(buildSubmitPayload(session));
+      const payload = buildSubmitPayload(session);
+      // Dibuka dari Riwayat → perbarui laporan yang sama, jangan buat baru.
+      const result = session.editing_submission_id
+        ? await updateMySubmission(session.editing_submission_id, payload)
+        : await submitSurvey(payload);
       if (isConnected) {
         send("review_submit", { survey_id: session.survey_id });
       }
@@ -175,11 +213,16 @@ export function Step5Review({
       // analisis gizi AI karena endpoint-nya mewajibkan submission_id.
       onSubmitted(result.submission_id);
     } catch (e) {
-      setError(getApiErrorMessage(e, "Gagal mengirim. Silakan coba lagi."));
+      setError(
+        getApiErrorMessage(
+          e,
+          isEditing ? "Gagal menyimpan perubahan. Silakan coba lagi." : "Gagal mengirim. Silakan coba lagi."
+        )
+      );
     } finally {
       setSubmitting(false);
     }
-  }, [session, isConnected, send, onSubmitted]);
+  }, [session, isEditing, isConnected, send, onSubmitted]);
 
   useEffect(() => {
     if (submitRef) {
@@ -193,16 +236,19 @@ export function Step5Review({
   return (
     <StepShell>
       <StepHeader
-        title="Tinjau laporan Anda"
-        subtitle="Rincian makanan dan perkiraan kandungan gizi berdasarkan data yang Anda isi."
+        title={isEditing ? "Ubah Laporan Recall" : "Tinjau Laporan Recall"}
+        subtitle={
+          isEditing
+            ? "Perbaiki isian yang salah, lalu simpan. Total gizi akan dihitung ulang."
+            : "Rincian makanan dan perkiraan kandungan gizi berdasarkan data yang Anda isi."
+        }
       />
 
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         {/* ── Daftar item ────────────────────────────────────────────── */}
         <Card padded={false}>
-          <div className="flex items-center gap-3 border-b border-border px-5 py-4">
-            <ClipboardList aria-hidden className="h-4 w-4 shrink-0 text-primary" />
-            <h3 className="flex-1 text-base font-semibold text-text-primary">Item makanan</h3>
+          <div className="flex items-center justify-between border-b border-border px-5 py-4">
+            <h3 className="text-base font-semibold text-text-primary">Item Makanan</h3>
             <button
               type="button"
               onClick={onEditPortions}
@@ -215,12 +261,34 @@ export function Step5Review({
           <ul>
             {rows.map(({ meal, food }) => {
               const ItemIcon = food.food_type === "drink" ? CupSoda : UtensilsCrossed;
+              const photoUrl =
+                food.portion?.image_url ||
+                food.detail?.portion_photos?.find(
+                  (p) => p.id === food.portion?.image_id || p.label === food.portion?.image_label
+                )?.image_url ||
+                food.detail?.portion_photos?.find(
+                  (p) => p.id === food.portion?.image_id || p.label === food.portion?.image_label
+                )?.thumbnail_url ||
+                food.food.image_url ||
+                food.food.thumbnail_url;
+
               return (
                 <li
                   key={`${meal.name}-${food.food.id}`}
-                  className="flex items-start gap-3 border-b border-border px-5 py-4 last:border-b-0"
+                  className="flex items-center gap-3.5 border-b border-border px-5 py-3.5 last:border-b-0"
                 >
-                  <ItemIcon aria-hidden className="mt-px h-4 w-4 shrink-0 text-text-muted" />
+                  {photoUrl ? (
+                    <img
+                      src={getImageUrl(photoUrl)}
+                      alt=""
+                      className="h-12 w-12 rounded-lg object-cover border border-border shrink-0 bg-surface-alt shadow-2xs"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-alt text-text-muted">
+                      <ItemIcon aria-hidden className="h-5 w-5" />
+                    </div>
+                  )}
                   <div className="flex min-w-0 flex-1 flex-col">
                     <span className="text-sm font-medium text-text-primary">{food.food.name}</span>
                     <span className="text-xs text-text-muted">
@@ -255,17 +323,34 @@ export function Step5Review({
           {session.missing_foods.length > 0 ? (
             <div className="border-t border-warning-border bg-warning-light px-5 py-4">
               <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.07em] text-warning">
-                Dicatat manual · tanpa nilai gizi
+                {session.missing_foods.some((mf) => mf.equivalent_nutrients && mf.estimated_gram)
+                  ? "Dicatat manual · gizi mengikuti acuan"
+                  : "Dicatat manual · tanpa nilai gizi"}
               </span>
               <div className="flex flex-wrap gap-2">
-                {session.missing_foods.map((mf) => (
-                  <span
-                    key={mf.name}
-                    className="rounded-full border border-warning-border bg-surface px-3 py-1 text-xs font-medium text-text-secondary"
-                  >
-                    {mf.name}
-                  </span>
-                ))}
+                {session.missing_foods.map((mf) => {
+                  const details = [
+                    mf.estimated_gram
+                      ? `≈${mf.estimated_gram} ${mf.food_type === "drink" ? "ml" : "g"}`
+                      : null,
+                    mf.category_name || null,
+                    // Acuan foto setara dari Step 3 ikut ditampilkan agar bisa dicek ulang.
+                    mf.equivalent_food_name
+                      ? `setara ${mf.equivalent_food_name}${mf.portion_label ? ` porsi ${mf.portion_label}` : ""}`
+                      : null,
+                  ].filter(Boolean);
+                  return (
+                    <span
+                      key={mf.name}
+                      className="rounded-full border border-warning-border bg-surface px-3 py-1 text-xs font-medium text-text-secondary"
+                    >
+                      {mf.name}
+                      {details.length > 0 ? (
+                        <span className="ml-1 text-text-muted">· {details.join(" · ")}</span>
+                      ) : null}
+                    </span>
+                  );
+                })}
               </div>
             </div>
           ) : null}
@@ -293,18 +378,40 @@ export function Step5Review({
         {/* ── Ringkasan & aksi ───────────────────────────────────────── */}
         <div className="flex flex-col gap-4">
           <Card>
-            <span className="mb-3 block text-xs font-semibold uppercase tracking-[0.07em] text-text-muted">
-              Perkiraan total harian
-            </span>
+            <div className="mb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
+                Perkiraan Total Gizi Harian
+              </span>
+            </div>
             <dl className="grid grid-cols-2 gap-3">
-              <NutrientStat label="Energi" value={Math.round(totals.energy)} unit="kkal" />
-              <NutrientStat label="Protein" value={Math.round(totals.protein * 10) / 10} unit="g" />
+              <NutrientStat
+                label="Energi"
+                value={Math.round(totals.energy)}
+                unit="kkal"
+                icon={Flame}
+                tone="text-amber-500"
+              />
+              <NutrientStat
+                label="Protein"
+                value={Math.round(totals.protein * 10) / 10}
+                unit="g"
+                icon={Drumstick}
+                tone="text-rose-500"
+              />
               <NutrientStat
                 label="Karbohidrat"
                 value={Math.round(totals.carbs * 10) / 10}
                 unit="g"
+                icon={Wheat}
+                tone="text-emerald-500"
               />
-              <NutrientStat label="Lemak" value={Math.round(totals.fat * 10) / 10} unit="g" />
+              <NutrientStat
+                label="Lemak"
+                value={Math.round(totals.fat * 10) / 10}
+                unit="g"
+                icon={Droplets}
+                tone="text-blue-500"
+              />
             </dl>
           </Card>
 
@@ -329,18 +436,6 @@ export function Step5Review({
               {error ?? validationError}
             </p>
           ) : null}
-
-          <Button
-            size="lg"
-            fullWidth
-            icon={submitting ? Loader2 : Send}
-            iconPosition="right"
-            onClick={handleSubmit}
-            disabled={submitting || !canSubmit}
-            className={submitting ? "[&>svg]:animate-spin" : undefined}
-          >
-            {submitting ? "Mengirim…" : "Kirim laporan"}
-          </Button>
         </div>
       </div>
 
@@ -353,28 +448,52 @@ export function Step5Review({
           Kembali
         </Button>
         <Button
-          icon={Send}
+          size="lg"
+          icon={submitting ? Loader2 : Send}
           iconPosition="right"
           onClick={handleSubmit}
           disabled={!canSubmit || submitting}
+          className={submitting ? "[&>svg]:animate-spin" : undefined}
         >
-          {submitting ? "Mengirim..." : "Kirim Laporan Recall"}
+          {submitting
+            ? isEditing
+              ? "Menyimpan..."
+              : "Mengirim..."
+            : isEditing
+              ? "Simpan Perubahan"
+              : "Kirim Laporan Recall"}
         </Button>
       </StepNav>
     </StepShell>
   );
 }
 
-function NutrientStat({ label, value, unit }: { label: string; value: number; unit: string }) {
+function NutrientStat({
+  label,
+  value,
+  unit,
+  icon: Icon,
+  tone,
+}: {
+  label: string;
+  value: number;
+  unit: string;
+  icon: typeof Flame;
+  tone: string;
+}) {
   return (
-    <div className="rounded-lg bg-surface-alt p-3">
-      <dt className="text-[10px] font-semibold uppercase tracking-[0.07em] text-text-muted">
-        {label}
-      </dt>
-      <dd className="mt-1 font-mono text-base font-bold text-text-primary">
+    <div className="rounded-xl border border-border/80 bg-surface-alt/70 p-3 shadow-2xs">
+      <div className="flex items-center justify-between gap-1 mb-1">
+        <dt className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
+          {label}
+        </dt>
+        <Icon className={cn("h-3.5 w-3.5", tone)} />
+      </div>
+      <dd className="font-mono text-base font-bold text-text-primary">
         {value}
-        <span className="ml-1 text-xs font-medium text-text-muted">{unit}</span>
+        <span className="ml-1 text-xs font-semibold text-text-muted">{unit}</span>
       </dd>
     </div>
   );
 }
+

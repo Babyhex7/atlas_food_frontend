@@ -53,11 +53,13 @@ export function PortionAdjustModal({
   customGram = "",
   onCustomGram,
 }: PortionAdjustModalProps) {
+  const [prevPhoto, setPrevPhoto] = useState(photo);
   const [imgErrored, setImgErrored] = useState(false);
 
-  useEffect(() => {
+  if (photo !== prevPhoto) {
+    setPrevPhoto(photo);
     setImgErrored(false);
-  }, [photo]);
+  }
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -77,7 +79,7 @@ export function PortionAdjustModal({
 
   if (!isOpen) return null;
 
-  const resolvedImgUrl = getImageUrl(photo.thumbnail_url || photo.image_url);
+  const resolvedImgUrl = getImageUrl(photo.image_url || photo.thumbnail_url);
   const totalWeight = Math.round(photo.weight_gram * currentTotalQty * 10) / 10;
   const isCustomMode = customGram.trim() !== "";
 
@@ -123,7 +125,7 @@ export function PortionAdjustModal({
 
             {/* Left Column: Photo Preview & Dominant Calculated Weight Card */}
             <div className="md:col-span-5 flex flex-col justify-between gap-3">
-              <div className="relative h-44 sm:h-52 w-full overflow-hidden rounded-2xl border border-border bg-surface-alt shadow-sm flex items-center justify-center shrink-0">
+              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-border bg-surface-alt shadow-sm flex items-center justify-center shrink-0">
                 {resolvedImgUrl && !imgErrored ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
@@ -286,12 +288,18 @@ export function PortionAdjustModal({
 
                     <div className="flex items-center gap-1.5">
                       <input
-                        type="number"
-                        min={1}
-                        max={10000}
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        maxLength={4}
                         placeholder={`mis. ${photo.weight_gram}`}
                         value={customGram}
-                        onChange={(e) => onCustomGram(e.target.value)}
+                        onChange={(e) => {
+                          const cleaned = e.target.value.replace(/[^\d]/g, "").slice(0, 4);
+                          const parsed = Number.parseInt(cleaned, 10);
+                          const clamped = Number.isFinite(parsed) && parsed > 3000 ? "3000" : cleaned;
+                          onCustomGram(clamped);
+                        }}
                         className={cn(
                           "h-8 flex-1 rounded-lg border bg-surface px-2.5 text-center font-sans text-xs font-bold text-text-primary outline-none transition-all min-w-0",
                           "focus:border-primary focus:ring-2 focus:ring-primary/20",

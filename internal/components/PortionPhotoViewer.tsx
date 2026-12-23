@@ -2,16 +2,23 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import type { PortionPhoto } from "@/internal/types/food.types";
-import { getImageUrl, isGuideType } from "@/internal/lib/image";
-import { Image as ImageIcon, ChevronLeft, ChevronRight, LayoutGrid, Eye, EyeOff } from "lucide-react";
+import { getImageUrl, isGuideType, isRangeType } from "@/internal/lib/image";
+import { Image as ImageIcon, ChevronLeft, ChevronRight, Eye, EyeOff } from "lucide-react";
 import { AnnotationHoverOverlay } from "@/internal/domain/annotation/components/AnnotationHoverOverlay";
-import { useCollab } from "@/internal/domain/collab";
 import { usePublishedAnnotationsByFood } from "@/internal/domain/annotation/hooks/useAnnotationQueries";
 import type { FoodImage } from "@/internal/domain/annotation/types/annotation";
+import { cn } from "@/internal/lib/cn";
+import { findAreaForPhoto, findPhotoIndexForArea } from "@/internal/lib/portionAreaMatch";
+
+const PHOTO_TYPE_COLORS = {
+  series: "#2563EB", // blue-600
+  guide: "#D97706",  // amber-600
+  range: "#059669",  // emerald-600
+} as const;
 
 interface PortionPhotoViewerProps {
   photos: PortionPhoto[];
-  photoType: "series" | "range";
+  photoType?: "series" | "range" | "guide" | string;
   foodId?: string;
   activeIndex?: number;
   onSelect?: (index: number) => void;
@@ -50,15 +57,16 @@ function PhotoImg({
   );
 }
 
-
-// ─── Tampilan Guide (range) — 1 foto besar, semua label sebagai overlay pill ──
-function GuidePhotoView({
+// ─── Tampilan Range — 1 foto makanan sama atau foto potongan, gradasi ukuran kecil ke besar ────
+function RangePhotoView({
   photos,
   foodId,
   visiblePolygons,
   setVisiblePolygons,
   selectedAreaId,
   setSelectedAreaId,
+  activeIndex,
+  onSelect,
 }: {
   photos: PortionPhoto[];
   foodId?: string;
@@ -66,30 +74,272 @@ function GuidePhotoView({
   setVisiblePolygons: (v: boolean) => void;
   selectedAreaId: string | null;
   setSelectedAreaId: (id: string | null) => void;
+  activeIndex: number;
+  onSelect: (i: number) => void;
+}) {
+  const [currentAreas, setCurrentAreas] = useState<FoodImage["areas"]>([]);
+
+  // 1. Deteksi apakah ada foto potongan komposit (seperti Gurame LH-34_cut.jpg atau Patin LH-31_cut.jpg)
+  const cutPhoto = photos.find((p) => p.image_url?.includes('_cut.'));
+  // 2. Deteksi apakah porsi memiliki foto piring yang berbeda per tingkatan (seperti Kakap LH-32, Nila LH-33, Lele LH-35)
+  const hasDistinctPerPortionImages = !cutPhoto && photos.some((p) => p.image_url !== photos[0]?.image_url);
+
+  // Foto yang aktif ditampilkan di hero canvas
+  const activePhoto = photos[activeIndex] || photos[0];
+  const displayedPhoto = cutPhoto || (hasDistinctPerPortionImages ? activePhoto : photos[0]);
+  const foodImageId = displayedPhoto?.food_image_id || activePhoto?.food_image_id || photos[0]?.food_image_id;
+
+  // Sinkronisasi dua arah: Saat user hover/klik bagian di foto, otomatis pilih porsi terkait
+  const handleAreaSelect = useCallback((area: FoodImage["areas"][number]) => {
+    setSelectedAreaId(area.id);
+    // Label diprioritaskan agar kepala & ekor yang beratnya sama (mis. Patin 59g) tidak tertukar
+    const matchedIdx = findPhotoIndexForArea(photos, area);
+    if (matchedIdx !== -1 && matchedIdx !== activeIndex) {
+      onSelect(matchedIdx);
+    }
+  }, [photos, activeIndex, onSelect, setSelectedAreaId]);
+
+  // Sinkronisasi terbalik: Saat activeIndex berubah dari klik tombol porsi, highlight area terkait di kanvas
+  useEffect(() => {
+    if (!currentAreas || currentAreas.length === 0) return;
+    const curr = photos[activeIndex];
+    if (!curr) return;
+
+    const matchedArea = findAreaForPhoto(currentAreas, curr);
+
+    if (matchedArea && matchedArea.id !== selectedAreaId) {
+      setSelectedAreaId(matchedArea.id);
+    }
+  }, [activeIndex, currentAreas, photos, selectedAreaId, setSelectedAreaId]);
+
+  if (!displayedPhoto) return null;
+
+  return (
+    <div className="space-y-6">
+      {/* Main foto aktif — seragam & clean seperti Series */}
+      <div className="bg-white rounded-xl border border-border overflow-hidden shadow-xs">
+        <div className="aspect-[16/9] min-h-[320px] max-h-[480px] md:max-h-[520px] w-full bg-slate-50/40 relative flex items-center justify-center">
+          <PhotoImg
+            src={displayedPhoto.image_url}
+            alt="Foto porsi range"
+            className="w-full h-full object-contain animate-fade-in"
+          />
+
+          {/* Interactive Polygons Overlay */}
+          <AnnotationHoverOverlay
+            foodImageId={foodImageId}
+            foodId={foodId}
+            visiblePolygons={visiblePolygons}
+            selectedAreaId={selectedAreaId}
+            highlightColor={PHOTO_TYPE_COLORS.range}
+            onAreaSelect={handleAreaSelect}
+            onLoadedAreas={setCurrentAreas}
+          />
+
+          {/* Toggle Polygon Visibility */}
+          {currentAreas.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setVisiblePolygons(!visiblePolygons)}
+              className="absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md bg-white/95 text-text-primary border border-border hover:bg-white transition-fast shadow-xs cursor-pointer"
+              title={visiblePolygons ? "Sembunyikan batas area" : "Tampilkan batas area"}
+            >
+              {visiblePolygons ? <Eye size={13} className="text-emerald-600" /> : <EyeOff size={13} className="text-text-muted" />}
+              <span>{visiblePolygons ? "Area: ON" : "Area: OFF"}</span>
+            </button>
+          )}
+
+          {/* Navigasi panah kiri/kanan pada foto utama */}
+          {activeIndex > 0 && (
+            <button
+              type="button"
+              onClick={() => onSelect(activeIndex - 1)}
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 text-text-primary border border-border hover:bg-white transition-fast shadow-xs cursor-pointer"
+              aria-label="Porsi sebelumnya"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+          )}
+          {activeIndex < photos.length - 1 && (
+            <button
+              type="button"
+              onClick={() => onSelect(activeIndex + 1)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 text-text-primary border border-border hover:bg-white transition-fast shadow-xs cursor-pointer"
+              aria-label="Porsi berikutnya"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Clean Info Strip di bawah foto */}
+        {activePhoto && (
+          <div className="px-4 py-2.5 bg-surface border-t border-border flex items-center justify-between text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="font-bold text-sm text-text-primary shrink-0">
+                Porsi {activePhoto.label}
+              </span>
+              <span className="text-text-muted">·</span>
+              <span className="font-bold text-emerald-600 font-mono text-sm shrink-0">
+                {activePhoto.weight_gram} gram
+              </span>
+              {activePhoto.description && !activePhoto.description.startsWith("food_image:") && (
+                <>
+                  <span className="text-text-muted">·</span>
+                  <span className="text-text-muted truncate max-w-[220px]">
+                    {activePhoto.description}
+                  </span>
+                </>
+              )}
+            </div>
+
+            <span className="text-[11px] text-text-muted font-medium shrink-0">
+              {activeIndex + 1} dari {photos.length} porsi
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Pilihan ukuran / bagian potongan */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-medium text-text-secondary">
+            {cutPhoto ? "Pilih bagian potongan:" : "Pilih ukuran porsi:"}
+          </span>
+          <span className="text-text-muted text-[11px] font-mono">{photos.length} porsi</span>
+        </div>
+
+        {hasDistinctPerPortionImages ? (
+          <div className="flex gap-3 overflow-x-auto py-1 px-0.5 snap-x snap-mandatory scroll-smooth hide-scrollbar">
+            {photos.map((photo, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <button
+                  key={photo.id}
+                  type="button"
+                  onClick={() => onSelect(index)}
+                  className={cn(
+                    "relative shrink-0 snap-center rounded-lg overflow-hidden border transition-fast outline-none w-32 md:w-40 aspect-[16/9] bg-surface-alt cursor-pointer",
+                    isActive
+                      ? "border-emerald-600 ring-2 ring-emerald-600/20 shadow-xs"
+                      : "border-border hover:border-text-muted/40 opacity-75 hover:opacity-100"
+                  )}
+                  aria-label={`Porsi ${photo.label} — ${photo.weight_gram}g`}
+                  aria-pressed={isActive}
+                >
+                  <PhotoImg
+                    src={photo.image_url || photo.thumbnail_url}
+                    alt=""
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute bottom-0 inset-x-0 bg-black/75 backdrop-blur-[2px] py-1 px-2 flex items-center justify-between text-[11px] text-white">
+                    <span className="font-bold text-white leading-none">Porsi {photo.label}</span>
+                    <span className="font-mono text-white/95 font-semibold leading-none">{photo.weight_gram}g</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+            {photos.map((p, idx) => {
+              const isSelected = activeIndex === idx;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => onSelect(idx)}
+                  className={cn(
+                    "flex items-center gap-2.5 p-2.5 rounded-lg border text-left transition-fast cursor-pointer",
+                    isSelected
+                      ? "border-emerald-600 bg-emerald-50/60 ring-2 ring-emerald-600/15 shadow-xs"
+                      : "border-border bg-surface hover:border-text-muted/40"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "w-7 h-7 rounded-md flex items-center justify-center shrink-0 font-bold text-xs",
+                      isSelected ? "bg-emerald-600 text-white" : "bg-surface-alt text-text-secondary"
+                    )}
+                  >
+                    {p.label}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold font-mono text-text-primary m-0 leading-tight">
+                      {p.weight_gram}g
+                    </p>
+                    {p.description && !p.description.startsWith("food_image:") && (
+                      <p className="text-[11px] text-text-muted m-0 truncate">{p.description}</p>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Tampilan Guide — 1 foto panduan komposit memuat berbagai ragam jenis ───
+function GuidePhotoView({
+  photos,
+  foodId,
+  visiblePolygons,
+  setVisiblePolygons,
+  selectedAreaId,
+  setSelectedAreaId,
+  activeIndex,
+  onSelect,
+}: {
+  photos: PortionPhoto[];
+  foodId?: string;
+  visiblePolygons: boolean;
+  setVisiblePolygons: (v: boolean) => void;
+  selectedAreaId: string | null;
+  setSelectedAreaId: (id: string | null) => void;
+  activeIndex?: number;
+  onSelect?: (i: number) => void;
 }) {
   const guidePhoto = photos[0];
-  const { send } = useCollab();
   const [currentAreas, setCurrentAreas] = useState<FoodImage["areas"]>([]);
+  const safeIndex = activeIndex ?? 0;
+  const activePhoto = photos[safeIndex] || guidePhoto;
+
+  // Sinkronisasi dua arah: Saat user hover/klik bagian di foto, otomatis pilih varian terkait
+  const handleAreaSelect = useCallback((area: FoodImage["areas"][number]) => {
+    setSelectedAreaId(area.id);
+    // Label diprioritaskan agar varian yang beratnya sama tidak tertukar
+    const matchedIdx = findPhotoIndexForArea(photos, area);
+    if (matchedIdx !== -1 && matchedIdx !== activeIndex) {
+      onSelect?.(matchedIdx);
+    }
+  }, [photos, activeIndex, onSelect, setSelectedAreaId]);
+
+  // Sinkronisasi terbalik: Saat activeIndex berubah dari klik tombol varian, highlight area terkait di kanvas
+  useEffect(() => {
+    if (!currentAreas || currentAreas.length === 0) return;
+    const curr = activeIndex !== undefined ? photos[activeIndex] : null;
+    if (!curr) return;
+
+    const matchedArea = findAreaForPhoto(currentAreas, curr);
+
+    if (matchedArea && matchedArea.id !== selectedAreaId) {
+      setSelectedAreaId(matchedArea.id);
+    }
+  }, [activeIndex, currentAreas, photos, selectedAreaId, setSelectedAreaId]);
 
   if (!guidePhoto) return null;
 
   return (
-    <div className="space-y-5">
-      {/* Badge info */}
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <LayoutGrid className="w-4 h-4 text-primary" />
-        <span>
-          Foto <span className="font-semibold text-primary">Guide</span> — satu gambar
-          memuat semua <span className="font-semibold">{photos.length}</span> ukuran porsi
-        </span>
-      </div>
-
-      {/* Hero foto guide */}
-      <div className="bg-white rounded-2xl border border-border overflow-hidden shadow-sm">
-        <div className="aspect-[4/3] md:aspect-[16/9] bg-muted/10 relative">
+    <div className="space-y-6">
+      {/* Main foto panduan — seragam & clean seperti Series */}
+      <div className="bg-white rounded-xl border border-border overflow-hidden shadow-xs">
+        <div className="aspect-[16/9] min-h-[320px] max-h-[480px] md:max-h-[520px] w-full bg-slate-50/40 relative flex items-center justify-center">
           <PhotoImg
             src={guidePhoto.image_url}
-            alt="Guide foto — semua porsi"
+            alt="Foto panduan varian makanan"
             className="w-full h-full object-contain animate-fade-in"
           />
 
@@ -99,7 +349,8 @@ function GuidePhotoView({
             foodId={foodId}
             visiblePolygons={visiblePolygons}
             selectedAreaId={selectedAreaId}
-            onAreaSelect={(area) => setSelectedAreaId(area.id)}
+            highlightColor={PHOTO_TYPE_COLORS.guide}
+            onAreaSelect={handleAreaSelect}
             onLoadedAreas={setCurrentAreas}
           />
 
@@ -108,64 +359,107 @@ function GuidePhotoView({
             <button
               type="button"
               onClick={() => setVisiblePolygons(!visiblePolygons)}
-              className="absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-md bg-black/75 text-white border border-white/20 hover:bg-black/90 transition-fast shadow-md"
+              className="absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md bg-white/95 text-text-primary border border-border hover:bg-white transition-fast shadow-xs cursor-pointer"
               title={visiblePolygons ? "Sembunyikan batas area" : "Tampilkan batas area"}
             >
-              {visiblePolygons ? <Eye size={12} className="text-primary" /> : <EyeOff size={12} />}
+              {visiblePolygons ? <Eye size={13} className="text-amber-600" /> : <EyeOff size={13} className="text-text-muted" />}
               <span>{visiblePolygons ? "Area: ON" : "Area: OFF"}</span>
             </button>
           )}
 
-          {/* Overlay semua label porsi */}
-          <div className="absolute top-3 right-3 flex flex-wrap gap-1 justify-end max-w-[60%]">
-            {photos.map((p) => (
-              <span
-                key={p.id}
-                className="inline-flex items-center gap-1 bg-black/70 text-white text-[10px] font-bold px-2 py-[3px] rounded-full leading-none"
-              >
-                <span className="text-primary">{p.label}</span>
-                <span className="text-white/70">·</span>
-                <span>{p.weight_gram}g</span>
-              </span>
-            ))}
-          </div>
+          {/* Navigasi panah kiri/kanan */}
+          {safeIndex > 0 && (
+            <button
+              type="button"
+              onClick={() => onSelect?.(safeIndex - 1)}
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 text-text-primary border border-border hover:bg-white transition-fast shadow-xs cursor-pointer"
+              aria-label="Varian sebelumnya"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+          )}
+          {safeIndex < photos.length - 1 && (
+            <button
+              type="button"
+              onClick={() => onSelect?.(safeIndex + 1)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 text-text-primary border border-border hover:bg-white transition-fast shadow-xs cursor-pointer"
+              aria-label="Varian berikutnya"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          )}
+        </div>
 
-          {/* Badge tipe */}
-          <div className="absolute bottom-3 left-3">
-            <span className="bg-primary text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-              Guide
+        {/* Clean Info Strip di bawah foto */}
+        {activePhoto && (
+          <div className="px-4 py-2.5 bg-surface border-t border-border flex items-center justify-between text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="font-bold text-sm text-text-primary shrink-0">
+                Porsi {activePhoto.label}
+              </span>
+              <span className="text-text-muted">·</span>
+              <span className="font-bold text-amber-600 font-mono text-sm shrink-0">
+                {activePhoto.weight_gram} gram
+              </span>
+              {activePhoto.description && !activePhoto.description.startsWith("food_image:") && (
+                <>
+                  <span className="text-text-muted">·</span>
+                  <span className="text-text-muted truncate max-w-[220px]">
+                    {activePhoto.description}
+                  </span>
+                </>
+              )}
+            </div>
+
+            <span className="text-[11px] text-text-muted font-medium shrink-0">
+              {safeIndex + 1} dari {photos.length} porsi
             </span>
           </div>
-        </div>
+        )}
       </div>
 
-
-      {/* Tabel porsi */}
-      <div>
-        <p className="text-sm font-medium text-muted-foreground mb-3">
-          Semua ukuran porsi dalam foto ini:
-        </p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-          {photos.map((p) => (
-            <div
-              key={p.id}
-              className="flex items-center gap-3 p-3 rounded-xl border border-border bg-surface-alt"
-            >
-              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shrink-0">
-                <span className="text-white text-xs font-bold">{p.label}</span>
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-text-primary m-0 leading-none mb-[3px]">
-                  {p.weight_gram}g
-                </p>
-                {p.description && !p.description.startsWith("food_image:") && (
-                  <p className="text-[11px] text-text-muted m-0 overflow-hidden text-ellipsis whitespace-nowrap">
-                    {p.description}
-                  </p>
+      {/* Pilihan varian porsi */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-medium text-text-secondary">Pilih varian porsi:</span>
+          <span className="text-text-muted text-[11px] font-mono">{photos.length} porsi</span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+          {photos.map((p, idx) => {
+            const isSelected = safeIndex === idx;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => onSelect?.(idx)}
+                className={cn(
+                  "flex items-center gap-2.5 p-2.5 rounded-lg border text-left transition-fast cursor-pointer",
+                  isSelected
+                    ? "border-amber-600 bg-amber-50/60 ring-2 ring-amber-600/15 shadow-xs"
+                    : "border-border bg-surface hover:border-text-muted/40"
                 )}
-              </div>
-            </div>
-          ))}
+              >
+                <span
+                  className={cn(
+                    "w-7 h-7 rounded-md flex items-center justify-center shrink-0 font-bold text-xs",
+                    isSelected ? "bg-amber-600 text-white" : "bg-surface-alt text-text-secondary"
+                  )}
+                >
+                  {p.label}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold font-mono text-text-primary m-0 leading-tight">
+                    {p.weight_gram}g
+                  </p>
+                  {p.description && !p.description.startsWith("food_image:") && (
+                    <p className="text-[11px] text-text-muted m-0 truncate">
+                      {p.description}
+                    </p>
+                  )}
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
@@ -195,7 +489,6 @@ function SeriesPhotoView({
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showLeft, setShowLeft] = useState(false);
   const [showRight, setShowRight] = useState(false);
-  const { send } = useCollab();
   const [currentAreas, setCurrentAreas] = useState<FoodImage["areas"]>([]);
 
   const checkArrows = useCallback(() => {
@@ -235,14 +528,24 @@ function SeriesPhotoView({
   const activePhoto = photos[activeIndex];
   const needsScroll = photos.length > 5;
 
+  useEffect(() => {
+    if (currentAreas.length > 0) {
+      // Label dulu, berat sebagai cadangan (hindari tertukar saat berat dua porsi sama)
+      const match = findAreaForPhoto(currentAreas, activePhoto);
+      setSelectedAreaId(match ? match.id : currentAreas[0].id);
+    } else {
+      setSelectedAreaId(null);
+    }
+  }, [currentAreas, activePhoto, setSelectedAreaId]);
+
   return (
     <div className="space-y-6">
       {/* Main foto aktif */}
-      <div className="bg-white rounded-2xl border border-border overflow-hidden shadow-sm">
-        <div className="aspect-[4/3] md:aspect-[16/9] bg-muted/10 relative">
+      <div className="bg-white rounded-xl border border-border overflow-hidden shadow-xs">
+        <div className="aspect-[16/9] min-h-[320px] max-h-[480px] md:max-h-[520px] w-full bg-slate-50/40 relative flex items-center justify-center">
           <PhotoImg
             src={activePhoto?.image_url}
-            alt={activePhoto?.label ?? "foto porsi"}
+            alt=""
             className="w-full h-full object-contain animate-fade-in"
           />
 
@@ -252,6 +555,7 @@ function SeriesPhotoView({
             foodId={foodId}
             visiblePolygons={visiblePolygons}
             selectedAreaId={selectedAreaId}
+            highlightColor={PHOTO_TYPE_COLORS.series}
             onAreaSelect={(area) => setSelectedAreaId(area.id)}
             onLoadedAreas={setCurrentAreas}
           />
@@ -261,10 +565,10 @@ function SeriesPhotoView({
             <button
               type="button"
               onClick={() => setVisiblePolygons(!visiblePolygons)}
-              className="absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-md bg-black/75 text-white border border-white/20 hover:bg-black/90 transition-fast shadow-md"
+              className="absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md bg-white/95 text-text-primary border border-border hover:bg-white transition-fast shadow-xs cursor-pointer"
               title={visiblePolygons ? "Sembunyikan batas area" : "Tampilkan batas area"}
             >
-              {visiblePolygons ? <Eye size={12} className="text-primary" /> : <EyeOff size={12} />}
+              {visiblePolygons ? <Eye size={13} className="text-blue-600" /> : <EyeOff size={13} className="text-text-muted" />}
               <span>{visiblePolygons ? "Area: ON" : "Area: OFF"}</span>
             </button>
           )}
@@ -274,118 +578,121 @@ function SeriesPhotoView({
             <button
               type="button"
               onClick={() => onSelect(activeIndex - 1)}
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-full bg-black/50 text-white border border-white/20 hover:bg-black/70 transition-colors"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 text-text-primary border border-border hover:bg-white transition-fast shadow-xs cursor-pointer"
               aria-label="Foto sebelumnya"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
           )}
           {activeIndex < photos.length - 1 && (
             <button
               type="button"
               onClick={() => onSelect(activeIndex + 1)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-full bg-black/50 text-white border border-white/20 hover:bg-black/70 transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 text-text-primary border border-border hover:bg-white transition-fast shadow-xs cursor-pointer"
               aria-label="Foto berikutnya"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          )}
-
-          {/* Overlay info porsi aktif */}
-          {activePhoto && (
-            <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 md:p-6 pointer-events-none">
-              <div className="flex items-end justify-between">
-                <div>
-                  <h3 className="text-white font-sans font-bold text-2xl md:text-3xl mb-1">
-                    {activePhoto.label} &middot; {activePhoto.weight_gram} gram
-                  </h3>
-                  <p className="text-white/80 text-sm md:text-base">
-                    {activePhoto.description && !activePhoto.description.startsWith("food_image:")
-                      ? activePhoto.description
-                      : `Porsi ${activePhoto.label}`}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-white/60 text-xs">
-                    {activeIndex + 1}/{photos.length}
-                  </span>
-                  <span className="bg-primary text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                    Series
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-
-      {/* Thumbnail strip porsi */}
-      <div>
-        <p className="text-sm font-medium text-muted-foreground mb-3">
-          Pilih ukuran porsi:
-        </p>
-        <div className="relative">
-          {needsScroll && showLeft && (
-            <button
-              type="button"
-              onClick={() => scrollBy("left")}
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 shadow-md border border-border hover:bg-white transition-colors"
-              aria-label="Scroll kiri"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-          )}
-          {needsScroll && showRight && (
-            <button
-              type="button"
-              onClick={() => scrollBy("right")}
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 flex items-center justify-center rounded-full bg-white/90 shadow-md border border-border hover:bg-white transition-colors"
-              aria-label="Scroll kanan"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
           )}
+        </div>
 
-          <div
-            ref={scrollRef}
-            className="flex gap-3 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth hide-scrollbar"
-          >
-            {photos.map((photo, index) => {
-              const isActive = index === activeIndex;
-              return (
-                <button
-                  key={photo.id}
-                  type="button"
-                  onClick={() => onSelect(index)}
-                  className={`relative shrink-0 snap-center rounded-xl overflow-hidden border-2 transition-all duration-300 outline-none w-24 h-24 md:w-32 md:h-32 ${
-                    isActive
-                      ? "border-primary ring-4 ring-primary/20 scale-105 z-10 shadow-md"
-                      : "border-transparent hover:border-primary/50 opacity-70 hover:opacity-100"
-                  }`}
-                  aria-label={`Porsi ${photo.label} — ${photo.weight_gram}g`}
-                  aria-pressed={isActive}
-                >
-                  <PhotoImg
-                    src={photo.thumbnail_url || photo.image_url}
-                    alt={photo.label}
-                    className="w-full h-full object-cover"
-                  />
+        {/* Clean Info Strip di bawah foto (tidak menutupi makanan) */}
+        {activePhoto && (
+          <div className="px-4 py-2.5 bg-surface border-t border-border flex items-center justify-between text-xs">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-sm text-text-primary">
+                Porsi {activePhoto.label}
+              </span>
+              <span className="text-text-muted">·</span>
+              <span className="font-bold text-primary font-mono text-sm">
+                {activePhoto.weight_gram} gram
+              </span>
+              {activePhoto.description && !activePhoto.description.startsWith("food_image:") && (
+                <>
+                  <span className="text-text-muted">·</span>
+                  <span className="text-text-muted truncate max-w-[200px]">
+                    {activePhoto.description}
+                  </span>
+                </>
+              )}
+            </div>
 
-                  {isActive && <div className="absolute inset-0 bg-primary/10" />}
-
-                  <div className="absolute bottom-0 inset-x-0 bg-black/60 px-1 py-[3px] flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-primary leading-none">
-                      {photo.label}
-                    </span>
-                    <span className="text-[10px] font-semibold text-white leading-none">
-                      {photo.weight_gram}g
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
+            <span className="text-[11px] text-text-muted font-medium">
+              {activeIndex + 1} dari {photos.length} porsi
+            </span>
           </div>
+        )}
+      </div>
+
+
+      {/* Thumbnail strip porsi */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-medium text-text-secondary">Pilih ukuran porsi:</span>
+          <div className="flex items-center gap-1.5">
+            {needsScroll && (
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => scrollBy("left")}
+                  disabled={!showLeft}
+                  className="w-6 h-6 flex items-center justify-center rounded-md border border-border bg-surface hover:bg-surface-alt transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                  aria-label="Scroll kiri"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5 text-text-primary" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollBy("right")}
+                  disabled={!showRight}
+                  className="w-6 h-6 flex items-center justify-center rounded-md border border-border bg-surface hover:bg-surface-alt transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                  aria-label="Scroll kanan"
+                >
+                  <ChevronRight className="w-3.5 h-3.5 text-text-primary" />
+                </button>
+              </div>
+            )}
+            <span className="text-text-muted text-[11px] font-mono">{photos.length} porsi</span>
+          </div>
+        </div>
+
+        <div
+          ref={scrollRef}
+          className="flex gap-3 overflow-x-auto py-1 px-0.5 snap-x snap-mandatory scroll-smooth hide-scrollbar"
+        >
+          {photos.map((photo, index) => {
+            const isActive = index === activeIndex;
+            return (
+              <button
+                key={photo.id}
+                type="button"
+                onClick={() => onSelect(index)}
+                className={cn(
+                  "relative shrink-0 snap-center rounded-lg overflow-hidden border transition-fast outline-none w-32 md:w-40 aspect-[16/9] bg-surface-alt cursor-pointer",
+                  isActive
+                    ? "border-primary ring-2 ring-primary/20 shadow-xs"
+                    : "border-border hover:border-text-muted/40 opacity-75 hover:opacity-100"
+                )}
+                aria-label={`Porsi ${photo.label} — ${photo.weight_gram}g`}
+                aria-pressed={isActive}
+              >
+                <PhotoImg
+                  src={photo.image_url || photo.thumbnail_url}
+                  alt=""
+                  className="w-full h-full object-cover"
+                />
+
+                <div className="absolute bottom-0 inset-x-0 bg-black/75 backdrop-blur-[2px] py-1 px-2 flex items-center justify-between text-[11px] text-white">
+                  <span className="font-bold text-white leading-none">
+                    Porsi {photo.label}
+                  </span>
+                  <span className="font-mono text-white/95 font-semibold leading-none">
+                    {photo.weight_gram}g
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
@@ -440,7 +747,23 @@ export function PortionPhotoViewer({
     );
   }
 
-  // "range" = guide image (satu foto semua ukuran)
+  // "range" = 1 foto makanan sama dengan gradasi tingkatan ukuran (kecil -> sedang -> besar)
+  if (isRangeType(photoType)) {
+    return (
+      <RangePhotoView
+        photos={effectivePhotos}
+        foodId={foodId}
+        visiblePolygons={visiblePolygons}
+        setVisiblePolygons={setVisiblePolygons}
+        selectedAreaId={selectedAreaId}
+        setSelectedAreaId={setSelectedAreaId}
+        activeIndex={activeIndex}
+        onSelect={handleSelect}
+      />
+    );
+  }
+
+  // "guide" = 1 foto panduan komposit memuat berbagai macam ragam varian/jenis makanan
   if (isGuideType(photoType)) {
     return (
       <GuidePhotoView
@@ -450,11 +773,13 @@ export function PortionPhotoViewer({
         setVisiblePolygons={setVisiblePolygons}
         selectedAreaId={selectedAreaId}
         setSelectedAreaId={setSelectedAreaId}
+        activeIndex={activeIndex}
+        onSelect={handleSelect}
       />
     );
   }
 
-  // "series" = foto terpisah per ukuran
+  // "series" = foto terpisah per ukuran porsi
   return (
     <SeriesPhotoView
       photos={effectivePhotos}

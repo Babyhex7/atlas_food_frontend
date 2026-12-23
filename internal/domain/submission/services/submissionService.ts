@@ -169,3 +169,16 @@ export async function getMySubmissionDetail(id: string): Promise<SurveySubmissio
   const response = await axiosClient.get(`/survey/my-submissions/${id}`);
   return response.data?.data;
 }
+
+/**
+ * updateMySubmission — PUT /api/v1/survey/my-submissions/:id
+ * Simpan perbaikan hasil recall dari halaman riwayat. Gizi dihitung ulang
+ * di server; hanya bisa selama periode survei masih berjalan.
+ */
+export async function updateMySubmission(
+  id: string,
+  payload: CreateSubmissionRequest
+): Promise<{ submission_id: string; message: string }> {
+  const response = await axiosClient.put(`/survey/my-submissions/${id}`, payload);
+  return response.data.data;
+}
