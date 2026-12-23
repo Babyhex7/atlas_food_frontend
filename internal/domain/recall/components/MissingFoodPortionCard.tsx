@@ -63,7 +63,9 @@ export function MissingFoodPortionCard({ item, onUpdate }: Props) {
   }, [query, isDrink]);
 
   const onUpdateRef = useRef(onUpdate);
-  onUpdateRef.current = onUpdate;
+  useEffect(() => {
+    onUpdateRef.current = onUpdate;
+  }, [onUpdate]);
 
   // Muat ulang foto porsi bila acuan setara sudah dipilih sebelumnya (mis. dari draft).
   const equivalentId = item.equivalent_food_id;

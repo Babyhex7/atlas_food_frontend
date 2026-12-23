@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   Loader2, User, Shield, Camera, LogOut, Settings, Search,
   X, Upload, Image as ImageIcon, Eye, EyeOff, Lock, CheckCircle2,
@@ -157,7 +157,7 @@ function AdjustPhotoModal({
   onApply: (croppedFile: File) => void;
   error: string | null;
 }) {
-  const [imageSrc, setImageSrc] = useState<string>("");
+  const imageSrc = useMemo(() => URL.createObjectURL(file), [file]);
   const [naturalDim, setNaturalDim] = useState<{ width: number; height: number } | null>(null);
   const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -174,10 +174,8 @@ function AdjustPhotoModal({
   const CROP_SIZE = 260; // 260px circular viewport
 
   useEffect(() => {
-    const url = URL.createObjectURL(file);
-    setImageSrc(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    return () => URL.revokeObjectURL(imageSrc);
+  }, [imageSrc]);
 
   // Hitung scale dan batas pan agar foto selalu menutupi lingkaran
   const baseScale = naturalDim
