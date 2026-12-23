@@ -119,6 +119,11 @@ export async function deleteRecallDraft(surveyId: string): Promise<void> {
 async function hydrateRecallDetails(session: RecallSession): Promise<RecallSession> {
   const ids = new Set<string>();
   session.meals.forEach((m) => m.foods.forEach((f) => !f.detail && ids.add(f.food.id)));
+  session.missing_foods?.forEach((mf) => {
+    if (mf.equivalent_food_id && !mf.equivalent_nutrients) {
+      ids.add(mf.equivalent_food_id);
+    }
+  });
   if (ids.size === 0) return session;
 
   const details = new Map<string, FoodDetail>();
@@ -148,6 +153,15 @@ async function hydrateRecallDetails(session: RecallSession): Promise<RecallSessi
         };
       }),
     })),
+    missing_foods: (session.missing_foods ?? []).map((mf) => {
+      if (!mf.equivalent_food_id || mf.equivalent_nutrients) return mf;
+      const detail = details.get(mf.equivalent_food_id);
+      if (!detail?.nutrients) return mf;
+      return {
+        ...mf,
+        equivalent_nutrients: detail.nutrients,
+      };
+    }),
   };
 }
 

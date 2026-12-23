@@ -93,7 +93,7 @@ const USE_CASES: Array<IconItem & { href: string; comingSoon?: boolean }> = [
     description:
       "Media edukasi bagi pasien atau masyarakat dalam mengatur porsi makan sesuai kebutuhan gizi.",
     icon: GraduationCap,
-    href: "/find-food",
+    href: "/edukasi-konseling",
   },
 ];
 
