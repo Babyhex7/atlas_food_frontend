@@ -52,12 +52,19 @@ export const LANDING_NAVIGATION: Array<{ href: string; label: string; desktop?: 
   { href: "/", label: "Beranda" },
   { href: "/kategori", label: "Kategori Makanan" },
   { href: "/metodologi", label: "Metodologi" },
+  { href: "/pedoman", label: "Pedoman" },
   // Hub fitur penilaian konsumsi (Recall, FFQ, Konseling) bersifat publik, jadi aman
   // ditautkan untuk pengunjung yang belum login. desktop: false karena baris navbar
   // desktop (logo mitra + 4 menu + tombol akun) sudah penuh di lebar 1200px; menu ini
   // tetap muncul di menu mobile dan footer.
   { href: "/penilaian-konsumsi", label: "Penilaian Konsumsi", desktop: false },
-  { href: "/tim-peneliti", label: "Tim Peneliti" },
+];
+
+// Sesuai revisi reviewer: menu "Tim Peneliti" dihilangkan dari navbar utama (diganti
+// "Pedoman") dan cukup ditampilkan di footer dengan narasi "Tim".
+export const FOOTER_NAVIGATION: Array<{ href: string; label: string }> = [
+  ...LANDING_NAVIGATION.map(({ href, label }) => ({ href, label })),
+  { href: "/tim-peneliti", label: "Tim" },
 ];
 
 // Backend belum menyimpan deskripsi kategori, jadi ringkasannya dipetakan per kode.

@@ -34,6 +34,7 @@ interface Props {
   onSubmitted: (submissionId: string) => void;
   onBack: () => void;
   onEditPortions: () => void;
+  onAddFood?: () => void;
   onAddMealTime: () => void;
   submitRef?: React.MutableRefObject<(() => void) | null>;
 }
@@ -144,6 +145,7 @@ export function Step5Review({
   onSubmitted,
   onBack,
   onEditPortions,
+  onAddFood,
   onAddMealTime,
   submitRef,
 }: Props) {
@@ -239,7 +241,7 @@ export function Step5Review({
         title={isEditing ? "Ubah Laporan Recall" : "Tinjau Laporan Recall"}
         subtitle={
           isEditing
-            ? "Perbaiki isian yang salah, lalu simpan. Total gizi akan dihitung ulang."
+            ? "Tambahkan makanan yang belum/lupa terinput atau perbaiki porsi yang salah, lalu klik Simpan Perubahan. Total gizi akan dihitung ulang."
             : "Rincian makanan dan perkiraan kandungan gizi berdasarkan data yang Anda isi."
         }
       />
@@ -247,15 +249,27 @@ export function Step5Review({
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         {/* ── Daftar item ────────────────────────────────────────────── */}
         <Card padded={false}>
-          <div className="flex items-center justify-between border-b border-border px-5 py-4">
+          <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-4">
             <h3 className="text-base font-semibold text-text-primary">Item Makanan</h3>
-            <button
-              type="button"
-              onClick={onEditPortions}
-              className="rounded-md text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              Ubah
-            </button>
+            <div className="flex items-center gap-3">
+              {onAddFood ? (
+                <button
+                  type="button"
+                  onClick={onAddFood}
+                  className="inline-flex items-center gap-1 rounded-md text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <Plus aria-hidden className="h-3.5 w-3.5" />
+                  Tambah Makanan
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={onEditPortions}
+                className="rounded-md text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                Ubah Porsi
+              </button>
+            </div>
           </div>
 
           <ul>
@@ -419,6 +433,11 @@ export function Step5Review({
             <span className="text-xs font-semibold uppercase tracking-[0.07em] text-text-muted">
               Aksi cepat
             </span>
+            {onAddFood ? (
+              <Button variant="secondary" fullWidth icon={Plus} onClick={onAddFood}>
+                Tambah makanan / minuman
+              </Button>
+            ) : null}
             <Button variant="secondary" fullWidth icon={Pencil} onClick={onEditPortions}>
               Ubah porsi
             </Button>

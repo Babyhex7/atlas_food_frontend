@@ -175,7 +175,7 @@ export function RecallWizard({ guest = false }: WizardProps) {
 
   const handleCancelEdit = () => {
     clearRecallSession();
-    router.push("/profile");
+    router.push("/profile?tab=history");
   };
 
   const currentStep = session.current_step;
@@ -583,6 +583,9 @@ export function RecallWizard({ guest = false }: WizardProps) {
                 // harus melompatinya (kalau tidak, muncul layar Step 4 kosong).
                 onBack={foods.length === 0 && hasMissing ? () => goToStep("portion") : prevStep}
                 onEditPortions={() => goToStep("portion")}
+                onAddFood={() =>
+                  goToStep(session.current_meal.type ? "add_food" : "select_meal")
+                }
                 onAddMealTime={() => goToStep("select_meal")}
               />
             )}
