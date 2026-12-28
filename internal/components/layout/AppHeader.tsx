@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, User, LogOut, ClipboardList, ClipboardCheck } from "lucide-react";
+import { Search, User, LogOut, ClipboardList, ClipboardCheck, History } from "lucide-react";
 import { useAuth } from "@/internal/domain/auth/hooks/useAuth";
 import { useLogout } from "@/internal/domain/auth/hooks/useLogout";
 import { CollabHeaderControls } from "@/internal/domain/collab/components/CollabHeaderControls";
@@ -16,6 +16,7 @@ const NAV_ITEMS = [
   // Hub metode penilaian konsumsi (Recall, FFQ, Konseling); rute publik, lihat middleware.ts
   { href: "/penilaian-konsumsi", icon: ClipboardCheck, label: "Penilaian Konsumsi" },
   { href: "/surveys", icon: ClipboardList, label: "Survey Recall" },
+  { href: "/profile?tab=history", icon: History, label: "Riwayat Recall" },
   { href: "/edukasi-konseling", icon: User, label: "Edukasi dan Konseling" },
 ];
 
@@ -24,7 +25,10 @@ export function AppHeader() {
   const { user, isAuthenticated } = useAuth();
   const logout = useLogout();
 
-  const isActive = (href: string) => pathname.startsWith(href);
+  const isActive = (href: string) => {
+    const cleanHref = href.split("?")[0];
+    return pathname.startsWith(cleanHref);
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-surface border-b border-border shadow-xs">

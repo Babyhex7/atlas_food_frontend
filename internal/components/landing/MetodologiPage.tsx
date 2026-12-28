@@ -1,32 +1,26 @@
 "use client";
 
-// Halaman Metodologi (Pedoman Penggunaan Atlas Makananku).
-// Navbar dan footer dipakai bersama dengan Landing; hanya tab panduan yang berjalan di client.
+// Halaman Metodologi (Bagaimana Atlas Makananku Dikembangkan).
+// Disusun berdasarkan bagian "Pendahuluan — Gambaran & Metode Pengembangan Atlas Makanan"
+// pada buku Atlas Makananku cetak. Panduan penggunaan dipisahkan ke halaman /pedoman.
 
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   BadgeCheck,
-  Ban,
   BookOpenText,
+  Camera,
   ChevronDown,
-  CircleAlert,
-  CircleCheck,
-  CircleHelp,
+  ClipboardCheck,
   ExternalLink,
   GraduationCap,
   History,
   Images,
-  Layers,
-  Scale,
   Sparkles,
   Target,
-  TrendingUp,
-  TriangleAlert,
   Utensils,
   UtensilsCrossed,
 } from "lucide-react";
@@ -34,7 +28,6 @@ import { LANDING_ASSETS } from "./landingData";
 import { LandingFooter } from "./LandingFooter";
 import { LandingImage } from "./LandingImage";
 import { LandingNavbar } from "./LandingNavbar";
-import { MetodologiGuide } from "./MetodologiGuide";
 import { FadeInView, FloatingMockup, StaggerContainer, StaggerItem } from "./motion";
 import landing from "./LandingPage.module.css";
 import styles from "./MetodologiPage.module.css";
@@ -97,73 +90,59 @@ const USE_CASES: Array<IconItem & { href: string; comingSoon?: boolean }> = [
   },
 ];
 
-const PHOTO_TYPES = [
+// 3 tahap utama Metode Pengembangan Atlas Makanan dari buku Atlas Makananku cetak (hal. 11–12).
+const DEVELOPMENT_STAGES: Array<{
+  number: string;
+  title: string;
+  description: string;
+  highlights: string[];
+  icon: LucideIcon;
+}> = [
   {
-    title: "Foto Seri (Series)",
+    number: "01",
+    title: "Penyusunan Daftar Hidangan dan Penentuan Porsi",
     description:
-      "Menampilkan 3-8 foto porsi makanan yang bertahap dari kecil ke besar untuk hidangan campuran.",
-    image: LANDING_ASSETS.referenceSeries,
+      "Identifikasi sekitar 250 hidangan umum masyarakat Indonesia berdasarkan Buku Studi Diet Total ACKM (2017) dan data pengeluaran konsumsi Susenas BPS (2024), mencakup hidangan amorphous (nasi, bubur, mie) dan non-amorphous (buah, kue).",
+    highlights: [
+      "Konfirmasi porsi melalui survei lapangan pada responden dewasa dan survei pasar",
+      "Klasifikasi karakteristik foto: Series (4–8 porsi), Range (variasi alami), dan Guide (seragam)",
+      "Setiap porsi dilengkapi berat dalam gram bagian yang dapat dimakan (g BDD)",
+    ],
+    icon: ClipboardCheck,
   },
   {
-    title: "Foto Rentang (Range)",
+    number: "02",
+    title: "Penetapan Alat Makan dan Fiducial Marker",
     description:
-      "Variasi ukuran untuk bahan tunggal alami seperti potongan daging, buah, atau sayuran utuh.",
-    image: LANDING_ASSETS.referenceRange,
-  },
-  {
-    title: "Foto Panduan (Guide)",
-    description:
-      "Foto spesifik untuk makanan bermerek atau kemasan yang memiliki ukuran standar industri.",
-    image: LANDING_ASSETS.referenceGuide,
-  },
-];
-
-const UTENSILS = [
-  { name: "Piring", detail: "22cm x 3cm" },
-  { name: "Mangkok", detail: "14cm x 6cm" },
-  { name: "Gelas", detail: "220ml Std" },
-  { name: "Sendok Makan", detail: "15ml Cap" },
-  { name: "Sendok Sayur", detail: "Plastic/Wood" },
-  { name: "Centong Nasi", detail: "Traditional" },
-];
-
-const SIDE_TIPS: IconItem[] = [
-  {
-    title: "Fokus pada Isi",
-    description:
-      "Abaikan perbedaan piring atau wadah, fokuslah sepenuhnya pada volume makanan di dalamnya.",
+      "Hidangan disajikan menggunakan alat makan standar yang lazim digunakan masyarakat Indonesia—piring, mangkuk, gelas, dan sendok—untuk menjaga konsistensi skala visual di setiap foto.",
+    highlights: [
+      "Sendok makan standar berfungsi sebagai fiducial marker pembanding ukuran",
+      "Katalog alat makan rumah tangga turut didokumentasikan sebagai referensi URT",
+      "Membantu estimasi porsi untuk hidangan yang belum diilustrasikan di dalam atlas",
+    ],
     icon: Utensils,
   },
   {
-    title: "Cek Gramasi",
+    number: "03",
+    title: "Pemotretan Terstandar, Validasi Pakar, dan Digitalisasi",
     description:
-      "Pastikan melihat keterangan porsi yang tertulis pada aplikasi untuk konversi data yang tepat.",
-    icon: Scale,
-  },
-];
-
-const MORE_TIPS: IconItem[] = [
-  {
-    title: "Referensi Alat Makan",
-    description:
-      "Gunakan foto referensi alat makan untuk membantu responden membayangkan skala porsi yang sebenarnya.",
-    icon: Utensils,
-  },
-  {
-    title: "Konfirmasi Tekstur",
-    description:
-      "Tanyakan kepadatan makanan (misal: nasi pulen vs pera) karena mempengaruhi berat meskipun volume tampak sama.",
-    icon: Layers,
+      "Seluruh persiapan hidangan dan pemotretan dilakukan di Laboratorium Teaching Factory, Universitas Pendidikan Indonesia (UPI) Bandung oleh fotografer profesional dengan pencahayaan, sudut pengambilan gambar, dan tata hidang yang konsisten.",
+    highlights: [
+      "Validasi konten oleh pakar gizi dan survei konsumsi pangan (2025)",
+      "Penyusunan purwarupa Atlas Makananku versi cetak sebagai acuan standar",
+      "Pengembangan versi digital (2026) untuk memperluas akses dan pembaruan database",
+    ],
+    icon: Camera,
   },
 ];
 
 const PROCESS = [
-  "Food Selection",
-  "Field Survey",
-  "Market Survey",
-  "Photography",
-  "Expert Validation",
-  "Digital Atlas",
+  "Seleksi Hidangan",
+  "Survei Lapangan",
+  "Survei Pasar",
+  "Pemotretan Terstandar",
+  "Validasi Pakar",
+  "Atlas Digital",
 ];
 
 const REFERENCES = [
@@ -188,6 +167,7 @@ export function MetodologiPage() {
       <LandingNavbar />
 
       <main className={styles.main}>
+        {/* ================= HERO ================= */}
         <section className={styles.hero}>
           <div className={`${styles.container} ${styles.heroInner}`}>
             <FadeInView direction="left" distance={30} duration={0.6}>
@@ -196,12 +176,12 @@ export function MetodologiPage() {
                 BRIN × Universitas Pendidikan Indonesia
               </p>
               <h1 className={styles.heroTitle}>
-                Pedoman Penggunaan <em>Atlas Makananku</em>
+                Metodologi Pengembangan <em>Atlas Makananku</em>
               </h1>
               <p className={styles.heroDescription}>
-                Panduan penggunaan Atlas Makananku untuk membantu estimasi ukuran porsi makanan secara
-                lebih praktis, konsisten, dan berbasis referensi visual yang tervalidasi secara
-                ilmiah.
+                Bagaimana Atlas Makananku dikembangkan secara ilmiah—mulai dari seleksi daftar
+                hidangan, survei lapangan dan pasar, penetapan alat makan standar, pemotretan
+                terstandar, hingga validasi konten oleh pakar.
               </p>
             </FadeInView>
 
@@ -209,7 +189,7 @@ export function MetodologiPage() {
               <FloatingMockup amplitude={6} duration={5}>
                 <LandingImage
                   src={LANDING_ASSETS.methodologyHero}
-                  alt="Ilustrasi pencatatan konsumsi makanan dengan Atlas Makananku"
+                  alt="Ilustrasi pengembangan Atlas Makananku"
                   sizes="(max-width: 960px) 100vw, 552px"
                   ratio="552 / 312"
                   fit="contain"
@@ -221,6 +201,7 @@ export function MetodologiPage() {
           </div>
         </section>
 
+        {/* ================= APA ITU ATLAS MAKANANKU ================= */}
         <section className={`${styles.section} ${styles.sectionTint}`}>
           <div className={`${styles.container} ${styles.about}`}>
             <FadeInView direction="left" distance={25} duration={0.6}>
@@ -239,83 +220,73 @@ export function MetodologiPage() {
               <h2 className={styles.title}>Apa itu Atlas Makananku?</h2>
               <p className={styles.aboutText}>
                 Atlas Makananku adalah alat bantu estimasi porsi makanan berbasis foto digital yang
-                dikembangkan untuk mengatasi kendala saat penimbangan makanan tidak memungkinkan.
-                Platform ini dirancang khusus untuk mendukung peneliti, praktisi kesehatan, dan
-                edukator gizi dalam mendapatkan data asupan yang akurat.
+                dikembangkan sebagai alternatif ketika penimbangan makanan langsung tidak dapat
+                dilakukan. Platform ini menampilkan sekitar 250 hidangan umum masyarakat Indonesia
+                untuk mendukung peneliti, praktisi kesehatan, dan edukator gizi dalam memperoleh
+                data asupan yang konsisten.
               </p>
               <AboutPoints />
             </FadeInView>
           </div>
         </section>
 
+        {/* ================= METODE PENGEMBANGAN (3 TAHAP BUKU) ================= */}
         <section className={styles.section}>
           <div className={styles.container}>
             <FadeInView direction="up" distance={20} className={styles.intro}>
-              <h2 className={styles.title}>Kapan Atlas Makananku Digunakan?</h2>
+              <h2 className={styles.title}>Tahapan Metode Pengembangan Atlas</h2>
               <p className={styles.lead}>
-                Instrumen ini sangat fleksibel dan dapat diintegrasikan dalam berbagai metode
-                penilaian konsumsi pangan.
+                Pengembangan Atlas Makananku dilakukan secara bertahap dan terstandar dari riset
+                konsumsi pangan hingga penyusunan atlas cetak dan digital.
               </p>
             </FadeInView>
 
             <StaggerContainer className={styles.useGrid} staggerDelay={0.12}>
-              {USE_CASES.map(({ title, description, icon: Icon, href, comingSoon }) => (
-                <StaggerItem key={title} yOffset={25}>
-                  {/* Setiap kotak kini menjadi tautan ke fitur penilaian konsumsi terkait,
-                      sehingga pembaca metodologi bisa langsung mencoba fiturnya. */}
-                  <Link href={href} className={styles.useLink}>
-                    <motion.article
-                      className={styles.useCard}
-                      whileHover={{ y: -6, transition: { duration: 0.22, ease: "easeOut" } }}
+              {DEVELOPMENT_STAGES.map(({ number, title, description, highlights, icon: Icon }) => (
+                <StaggerItem key={number} yOffset={25}>
+                  <motion.article
+                    className={styles.useCard}
+                    whileHover={{ y: -6, transition: { duration: 0.22, ease: "easeOut" } }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        marginBottom: "0.75rem",
+                      }}
                     >
                       <span className={styles.useIcon}>
                         <Icon size={26} aria-hidden />
                       </span>
-                      <h3>{title}</h3>
-                      <p>{description}</p>
-                      {/* FFQ belum tersedia: tampilkan lencana alih-alih ajakan membuka fitur */}
-                      {comingSoon ? (
-                        <span className={styles.useBadge}>Segera hadir</span>
-                      ) : (
-                        <span className={styles.useAction}>
-                          Buka fitur
-                          <ArrowRight size={16} aria-hidden />
-                        </span>
-                      )}
-                    </motion.article>
-                  </Link>
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
-          </div>
-        </section>
-
-        <section className={`${styles.section} ${styles.sectionDark}`}>
-          <div className={styles.container}>
-            <FadeInView direction="up" distance={20}>
-              <h2 className={styles.title}>Tiga Jenis Referensi Foto</h2>
-              <p className={styles.lead}>
-                Atlas Makananku menyediakan tiga kategori visual untuk mencakup semua jenis makanan.
-              </p>
-            </FadeInView>
-
-            <StaggerContainer className={styles.photoGrid} staggerDelay={0.15}>
-              {PHOTO_TYPES.map((type) => (
-                <StaggerItem key={type.title} yOffset={25}>
-                  <motion.article
-                    className={styles.photoCard}
-                    whileHover={{ y: -6, transition: { duration: 0.22, ease: "easeOut" } }}
-                  >
-                    <LandingImage
-                      src={type.image}
-                      alt=""
-                      sizes="(max-width: 960px) 100vw, 362px"
-                      className={styles.photoImage}
-                    />
-                    <div className={styles.photoBody}>
-                      <h3>{type.title}</h3>
-                      <p>{type.description}</p>
+                      <span
+                        style={{
+                          fontSize: "0.75rem",
+                          fontWeight: 700,
+                          letterSpacing: "0.08em",
+                          opacity: 0.65,
+                        }}
+                      >
+                        TAHAP {number}
+                      </span>
                     </div>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                    <ul
+                      style={{
+                        margin: "0.75rem 0 0",
+                        paddingLeft: "1.1rem",
+                        fontSize: "0.875rem",
+                        lineHeight: 1.55,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "0.4rem",
+                      }}
+                    >
+                      {highlights.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
                   </motion.article>
                 </StaggerItem>
               ))}
@@ -323,324 +294,13 @@ export function MetodologiPage() {
           </div>
         </section>
 
-        <section className={styles.section}>
-          <div className={styles.container}>
-            <FadeInView direction="up" distance={20} className={styles.intro}>
-              <h2 className={styles.title}>Cara Menggunakan Atlas Makananku</h2>
-              <p className={styles.lead}>
-                Panduan langkah demi langkah untuk setiap kategori referensi visual.
-              </p>
-            </FadeInView>
-
-            <MetodologiGuide />
-          </div>
-        </section>
-
-        <section className={styles.section}>
-          <div className={styles.container}>
-            <FadeInView direction="up" distance={20} className={styles.intro}>
-              <h2 className={styles.flowTitle}>Bagaimana Atlas Makananku Digunakan?</h2>
-              <p className={styles.lead}>
-                Alur kerja estimasi porsi makanan dari perspektif wawancara gizi.
-              </p>
-            </FadeInView>
-
-            <StaggerContainer className={styles.flowGrid} staggerDelay={0.1}>
-              <StaggerItem yOffset={20}>
-                <FlowStep number="01" title="Responden Mengingat Konsumsi Makanan">
-                  <div className={`${styles.mock} ${styles.chat}`}>
-                    <p className={styles.chatBubble}>
-                      <small>PETUGAS</small>
-                      &quot;Apa saja makanan yang Anda konsumsi dalam 24 jam terakhir?&quot;
-                    </p>
-                    <p className={`${styles.chatBubble} ${styles.chatBubbleReply}`}>
-                      <small>RESPONDEN</small>
-                      &quot;Saya makan nasi putih, ayam goreng, tumis kangkung, dan teh manis.&quot;
-                    </p>
-                  </div>
-                </FlowStep>
-              </StaggerItem>
-
-              <StaggerItem yOffset={20}>
-                <FlowStep number="02" title="Petugas Membuka Atlas Makananku">
-                  <LandingImage
-                    src={LANDING_ASSETS.flowOpenAtlas}
-                    alt="Atlas Makananku dibuka pada perangkat petugas"
-                    sizes="(max-width: 640px) 100vw, 352px"
-                    ratio="340 / 234"
-                    className={`${styles.flowImage} ${styles.flowImageDevice}`}
-                  />
-                </FlowStep>
-              </StaggerItem>
-
-              <StaggerItem yOffset={20}>
-                <FlowStep number="03" title="Responden Membandingkan Foto">
-                  <LandingImage
-                    src={LANDING_ASSETS.flowComparePhoto}
-                    alt="Rangkaian foto porsi pisang yang dibandingkan responden"
-                    sizes="(max-width: 640px) 100vw, 352px"
-                    ratio="352 / 196"
-                    className={styles.flowImage}
-                  />
-                  <p className={styles.flowQuote}>
-                    &quot;Porsi saya paling mirip dengan gambar ini.&quot;
-                  </p>
-                </FlowStep>
-              </StaggerItem>
-
-              <StaggerItem yOffset={20}>
-                <FlowStep number="04" title="Atlas Makananku Mengonversi Estimasi">
-                  <div className={styles.mock}>
-                    <div className={styles.mockHead}>
-                      <div>
-                        <p className={styles.mockLabel}>Estimated Weight</p>
-                        <p className={styles.mockValue}>210 gram</p>
-                      </div>
-                      <Scale size={32} aria-hidden />
-                    </div>
-                    <p className={styles.mockRow}>
-                      Edible Portion <strong>100%</strong>
-                    </p>
-                    <p className={styles.mockStatus}>
-                      <BadgeCheck size={16} aria-hidden />
-                      Estimasi Berhasil
-                    </p>
-                  </div>
-                </FlowStep>
-              </StaggerItem>
-
-              <StaggerItem yOffset={20}>
-                <FlowStep number="05" title="Data Dicatat">
-                  <div className={`${styles.mock} ${styles.form}`}>
-                    <p className={styles.formHead}>Digital Recall Form</p>
-                    <ul className={styles.formRows}>
-                      <li>
-                        <span>Nasi Putih</span>
-                        <span>210 g</span>
-                      </li>
-                      <li>
-                        <span>Ayam Goreng</span>
-                        <span>---</span>
-                      </li>
-                      <li>
-                        <span>Tumis Kangkung</span>
-                        <span>---</span>
-                      </li>
-                    </ul>
-                  </div>
-                </FlowStep>
-              </StaggerItem>
-
-              <StaggerItem yOffset={20}>
-                <FlowStep number="06" title="Analisis Asupan Gizi">
-                  <div className={styles.nutrients}>
-                    <div className={`${styles.mock} ${styles.nutrient}`}>
-                      <p className={styles.mockLabel}>Energi</p>
-                      <p>
-                        350<small>kcal</small>
-                      </p>
-                      <div className={styles.meter}>
-                        <span style={{ width: "70%" }} />
-                      </div>
-                    </div>
-                    <div className={`${styles.mock} ${styles.nutrient}`}>
-                      <p className={styles.mockLabel}>Protein</p>
-                      <p>
-                        12<small>g</small>
-                      </p>
-                      <div className={`${styles.meter} ${styles.meterMuted}`}>
-                        <span style={{ width: "45%" }} />
-                      </div>
-                    </div>
-                    <p className={styles.nutrientTotal}>
-                      Total Gizi Harian
-                      <TrendingUp size={16} aria-hidden />
-                    </p>
-                  </div>
-                </FlowStep>
-              </StaggerItem>
-            </StaggerContainer>
-
-            <div className={styles.compare}>
-              <FadeInView direction="left" distance={25} duration={0.55}>
-                <article className={styles.compareCard}>
-                  <span className={styles.comparePill}>KONDISI SAAT INI</span>
-                  <span className={styles.compareIcon}>
-                    <Ban size={32} aria-hidden />
-                  </span>
-                  <h3>Tanpa Atlas Makananku</h3>
-                  <ul className={styles.compareList}>
-                    <li>
-                      <span>
-                        <CircleAlert size={20} aria-hidden />
-                      </span>
-                      Interpretasi porsi berbeda antar responden
-                    </li>
-                    <li>
-                      <span>
-                        <TriangleAlert size={20} aria-hidden />
-                      </span>
-                      Risiko bias sangat tinggi
-                    </li>
-                  </ul>
-                </article>
-              </FadeInView>
-
-              <FadeInView direction="right" distance={25} duration={0.55}>
-                <article className={`${styles.compareCard} ${styles.compareCardGood}`}>
-                  <span className={styles.comparePill}>REKOMENDASI</span>
-                  <span className={styles.compareIcon}>
-                    <BadgeCheck size={36} aria-hidden />
-                  </span>
-                  <h3>Dengan Atlas Makananku</h3>
-                  <ul className={styles.compareList}>
-                    <li>
-                      <CircleCheck size={22} aria-hidden />
-                      Referensi visual terstandarisasi
-                    </li>
-                    <li>
-                      <Sparkles size={22} aria-hidden />
-                      Konversi gramasi otomatis
-                    </li>
-                  </ul>
-                </article>
-              </FadeInView>
-            </div>
-
-            <FadeInView direction="up" distance={20} duration={0.6}>
-              <blockquote className={styles.quote}>
-                <LandingImage
-                  src={LANDING_ASSETS.methodologyQuote}
-                  alt=""
-                  sizes="(max-width: 1280px) 100vw, 1152px"
-                  className={styles.quoteBackdrop}
-                  missingClassName={styles.quoteBackdropMissing}
-                />
-                <p>
-                  Atlas Makananku membantu menjembatani persepsi visual responden dengan kebutuhan
-                  kuantifikasi objektif peneliti.
-                </p>
-              </blockquote>
-            </FadeInView>
-          </div>
-        </section>
-
-        <section className={styles.section}>
-          <div className={styles.container}>
-            <FadeInView direction="up" distance={20} className={styles.intro}>
-              <h2 className={styles.title}>Referensi Alat Makan</h2>
-              <p className={styles.lead}>
-                Standarisasi ukuran alat makan yang digunakan dalam pemotretan referensi Atlas
-                Makananku.
-              </p>
-            </FadeInView>
-
-            <FadeInView direction="up" distance={25} duration={0.6}>
-              <LandingImage
-                src={LANDING_ASSETS.utensilsCatalog}
-                alt="Alat makan referensi Atlas Makananku beserta dimensinya"
-                sizes="(max-width: 1280px) 100vw, 1152px"
-                ratio="1152 / 642"
-                fit="contain"
-                className={styles.utensilImage}
-              />
-            </FadeInView>
-
-            <StaggerContainer className={styles.utensilList} staggerDelay={0.06}>
-              {UTENSILS.map((utensil) => (
-                <StaggerItem key={utensil.name} yOffset={15}>
-                  <motion.li whileHover={{ scale: 1.03, y: -2 }}>
-                    <strong>{utensil.name}</strong>
-                    <span>{utensil.detail}</span>
-                  </motion.li>
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
-          </div>
-        </section>
-
-        <section className={styles.section}>
-          <div className={styles.container}>
-            <FadeInView direction="up" distance={20} className={styles.intro}>
-              <h2 className={styles.title}>Tips Penggunaan Profesional</h2>
-            </FadeInView>
-
-            <StaggerContainer className={styles.tips} staggerDelay={0.08}>
-              <StaggerItem
-                className={`${styles.tip} ${styles.tipMain}`}
-                yOffset={20}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              >
-                <span className={styles.tipIcon}>
-                  <Images size={40} aria-hidden />
-                </span>
-                <div>
-                  <span className={styles.tipTag}>TIPS UTAMA</span>
-                  <h3>Foto Terdekat</h3>
-                  <p>
-                    Pilih foto yang porsinya paling mendekati konsumsi responden untuk akurasi
-                    maksimal. Jika porsi berada di antara dua foto, gunakan nilai tengah
-                    (interpolasi).
-                  </p>
-                </div>
-              </StaggerItem>
-
-              {SIDE_TIPS.map(({ title, description, icon: Icon }) => (
-                <StaggerItem
-                  key={title}
-                  className={`${styles.tip} ${styles.tipSide}`}
-                  yOffset={20}
-                  whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                >
-                  <span className={styles.tipIcon}>
-                    <Icon size={22} aria-hidden />
-                  </span>
-                  <div>
-                    <h3>{title}</h3>
-                    <p>{description}</p>
-                  </div>
-                </StaggerItem>
-              ))}
-
-              {MORE_TIPS.map(({ title, description, icon: Icon }) => (
-                <StaggerItem
-                  key={title}
-                  className={styles.tip}
-                  yOffset={20}
-                  whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                >
-                  <span className={styles.tipIcon}>
-                    <Icon size={20} aria-hidden />
-                  </span>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                </StaggerItem>
-              ))}
-
-              <StaggerItem
-                className={`${styles.tip} ${styles.tipAlert}`}
-                yOffset={20}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              >
-                <span className={styles.tipIcon}>
-                  <CircleHelp size={20} aria-hidden />
-                </span>
-                <h3>Jangan Ragu</h3>
-                <p>
-                  Jangan ragu untuk bertanya kembali jika pilihan responden terasa tidak konsisten
-                  dengan deskripsi verbalnya.
-                </p>
-              </StaggerItem>
-            </StaggerContainer>
-          </div>
-        </section>
-
+        {/* ================= DASAR PENGEMBANGAN (6 LANGKAH) ================= */}
         <section className={`${styles.section} ${styles.sectionDark}`}>
           <div className={styles.container}>
             <FadeInView direction="up" distance={20} className={styles.intro}>
               <h2 className={styles.title}>Dasar Pengembangan Atlas</h2>
               <p className={styles.lead}>
-                Proses panjang di balik akurasi data Atlas Makananku Indonesia.
+                Alur riset di balik akurasi dan standardisasi data Atlas Makananku Indonesia.
               </p>
             </FadeInView>
 
@@ -657,16 +317,57 @@ export function MetodologiPage() {
           </div>
         </section>
 
+        {/* ================= KAPAN DIGUNAKAN ================= */}
         <section className={styles.section}>
+          <div className={styles.container}>
+            <FadeInView direction="up" distance={20} className={styles.intro}>
+              <h2 className={styles.title}>Kapan Atlas Makananku Digunakan?</h2>
+              <p className={styles.lead}>
+                Instrumen ini dirancang untuk diintegrasikan dalam berbagai metode penilaian
+                konsumsi pangan dan edukasi gizi.
+              </p>
+            </FadeInView>
+
+            <StaggerContainer className={styles.useGrid} staggerDelay={0.12}>
+              {USE_CASES.map(({ title, description, icon: Icon, href, comingSoon }) => (
+                <StaggerItem key={title} yOffset={25}>
+                  <Link href={href} className={styles.useLink}>
+                    <motion.article
+                      className={styles.useCard}
+                      whileHover={{ y: -6, transition: { duration: 0.22, ease: "easeOut" } }}
+                    >
+                      <span className={styles.useIcon}>
+                        <Icon size={26} aria-hidden />
+                      </span>
+                      <h3>{title}</h3>
+                      <p>{description}</p>
+                      {comingSoon ? (
+                        <span className={styles.useBadge}>Segera hadir</span>
+                      ) : (
+                        <span className={styles.useAction}>
+                          Buka fitur
+                          <ArrowRight size={16} aria-hidden />
+                        </span>
+                      )}
+                    </motion.article>
+                  </Link>
+                </StaggerItem>
+              ))}
+            </StaggerContainer>
+          </div>
+        </section>
+
+        {/* ================= REFERENSI ILMIAH ================= */}
+        <section className={`${styles.section} ${styles.sectionTint}`}>
           <div className={styles.container}>
             <div className={styles.referenceHead}>
               <FadeInView direction="left" distance={20}>
                 <h2 className={styles.title}>Referensi Ilmiah</h2>
                 <p className={styles.lead}>
-                  Metodologi kami didasarkan pada standar penelitian global terkemuka.
+                  Metodologi kami didasarkan pada standar penelitian penilaian konsumsi pangan
+                  global.
                 </p>
               </FadeInView>
-              {/* Halaman publikasi belum tersedia; tautan sementara ke kontak di footer. */}
               <motion.a
                 href="#kontak"
                 className={styles.referenceLink}
@@ -695,23 +396,24 @@ export function MetodologiPage() {
           </div>
         </section>
 
+        {/* ================= CTA ================= */}
         <section className={styles.cta}>
           <FadeInView direction="up" distance={25} duration={0.6}>
             <BookOpenText className={styles.ctaMark} strokeWidth={1.5} aria-hidden />
-            <h2 className={styles.ctaTitle}>Siap Menggunakan Atlas Makananku?</h2>
+            <h2 className={styles.ctaTitle}>Pelajari Cara Menggunakan Atlas Makananku</h2>
             <p className={styles.ctaText}>
-              Mulai survey nutrisi Anda hari ini dengan alat bantu visual tercanggih untuk kuliner
-              Indonesia.
+              Lihat pedoman lengkap penggunaan foto Series, Range, Guide, dan pendekatan alat ukur
+              rumah tangga (URT) dalam wawancara gizi.
             </p>
             <div className={styles.ctaActions}>
               <motion.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.96 }}>
-                <Link href="/find-food" className={`${styles.ctaButton} ${styles.ctaButtonLight}`}>
-                  Jelajahi Atlas
+                <Link href="/pedoman" className={`${styles.ctaButton} ${styles.ctaButtonLight}`}>
+                  Buka Pedoman Penggunaan
                 </Link>
               </motion.div>
               <motion.div whileHover={{ scale: 1.04, y: -2 }} whileTap={{ scale: 0.96 }}>
-                <Link href="/surveys" className={styles.ctaButton}>
-                  Mulai Survey Recall
+                <Link href="/find-food" className={styles.ctaButton}>
+                  Jelajahi Atlas
                 </Link>
               </motion.div>
             </div>
@@ -728,8 +430,6 @@ export function MetodologiPage() {
  * Kartu keunggulan "Apa itu Atlas Makananku?".
  * Klik kartu untuk membuka/menutup deskripsinya (satu kartu terbuka sekaligus);
  * kartu pertama dibuka sejak awal agar pengunjung langsung paham polanya.
- * Memakai <button> + aria-expanded supaya bisa dioperasikan keyboard dan di layar sentuh
- * (efek hover saja tidak berfungsi di ponsel).
  */
 function AboutPoints() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -751,7 +451,6 @@ function AboutPoints() {
               className={styles.aboutPointButton}
               aria-expanded={isOpen}
               aria-controls={panelId}
-              // Klik kartu yang sedang terbuka akan menutupnya; kartu lain menggantikan
               onClick={() => setOpenIndex(isOpen ? null : index)}
             >
               <span className={styles.aboutPointIcon}>
@@ -770,8 +469,6 @@ function AboutPoints() {
 
             <AnimatePresence initial={false}>
               {isOpen ? (
-                // Wrapper overflow hidden dianimasikan tingginya; padding ada di <p> dalam
-                // agar animasi buka/tutup tidak "melompat".
                 <motion.div
                   id={panelId}
                   key="panel"
@@ -789,28 +486,5 @@ function AboutPoints() {
         );
       })}
     </ul>
-  );
-}
-
-function FlowStep({
-  number,
-  title,
-  children,
-}: {
-  number: string;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <motion.li
-      className={styles.flowStep}
-      whileHover={{ y: -5, transition: { duration: 0.2, ease: "easeOut" } }}
-    >
-      <span className={styles.flowNumber} aria-hidden>
-        {number}
-      </span>
-      <h3>{title}</h3>
-      {children}
-    </motion.li>
   );
 }

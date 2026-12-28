@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AtSign, BookOpenText, Globe, GraduationCap } from "lucide-react";
-import { LANDING_NAVIGATION } from "./landingData";
+import { FOOTER_NAVIGATION } from "./landingData";
 import styles from "./LandingPage.module.css";
 
 // Halaman informasi belum tersedia; tautan sementara tetap di footer.
@@ -41,7 +41,7 @@ export function LandingFooter() {
           <div>
             <h3 className={styles.footerTitle}>Navigasi</h3>
             <ul className={styles.footerLinks}>
-              {LANDING_NAVIGATION.map((item) => (
+              {FOOTER_NAVIGATION.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href}>{item.label}</Link>
                 </li>

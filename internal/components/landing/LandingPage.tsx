@@ -426,7 +426,7 @@ export function LandingPage() {
                 <div>
                   <h2 className={styles.heading}>Referensi Visual Terstandarisasi</h2>
                   <p className={styles.lead}>
-                    Foto makanan terstandar, dilengkapi variasi porsi dan berat, serta melalui validasi pakar.
+                    Foto makanan terstandar, dilengkapi variasi porsi dan berat, serta melalui validasi konten oleh pakar.
                   </p>
                   {/* "Kudapan Tradisional" bukan nama kategori di atlas cetak; diganti nama
                       kategori AP agar konsisten dengan pengelompokan resmi. */}

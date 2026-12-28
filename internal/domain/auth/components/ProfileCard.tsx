@@ -1152,6 +1152,16 @@ export function ProfileCard() {
   const isLoading = !hasHydrated || (!user && Boolean(getAccessToken()));
   const [activeSection, setActiveSection] = useState<ActiveSection>("personal");
 
+  // Dukung deep-link ?tab=history (mis. dari /surveys atau navbar "Riwayat Recall")
+  // maupun ?tab=security tanpa memerlukan Suspense boundary untuk useSearchParams.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    if (tab === "history" || tab === "security" || tab === "personal") {
+      setActiveSection(tab);
+    }
+  }, []);
+
   const [photoModal, setPhotoModal] = useState<PhotoModal>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadFile, setUploadFile] = useState<File | null>(null);

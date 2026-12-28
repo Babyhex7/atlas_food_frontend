@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -14,6 +15,7 @@ import {
   X,
   Calendar,
   FilePen,
+  History,
   RotateCcw,
 } from "lucide-react";
 import { AppHeader } from "@/internal/components/layout/AppHeader";
@@ -184,9 +186,16 @@ export default function SurveysHubPage() {
                 </div>
               </div>
 
-              {/* Search Bar */}
-              <div className="w-full md:w-80 shrink-0">
-                <div className="relative">
+              {/* Search Bar & Riwayat Recall */}
+              <div className="w-full md:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+                <Link
+                  href="/profile?tab=history"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-primary/30 bg-primary/5 text-primary hover:bg-primary/10 text-sm font-semibold transition-colors whitespace-nowrap no-underline"
+                >
+                  <History className="w-4 h-4 shrink-0" />
+                  <span>Riwayat Recall</span>
+                </Link>
+                <div className="relative w-full sm:w-72">
                   <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
                   <input
                     type="text"
